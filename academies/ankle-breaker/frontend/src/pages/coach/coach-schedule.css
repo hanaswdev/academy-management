@@ -1,0 +1,82 @@
+/* 코칭스태프 > 일정 (23_COACH_SCHEDULE.md). 색 tone・월간 격자는 학원일정(29)의 SchedulePage.css를 같이 쓴다 */
+
+.csc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+.csc-coach {
+  min-width: 0;
+  flex: 1 1 calc(var(--spacing-5xl) * 2);
+  max-width: calc(var(--spacing-5xl) * 4);
+}
+.csc-add {
+  margin-left: auto;
+}
+
+/* 폰 일간 보기 위 7일 띠 */
+.csc-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--spacing-3xs);
+}
+.csc-strip__day {
+  min-height: calc(var(--size-control-md) + var(--spacing-md));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-4xs);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.csc-strip__day:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .csc-strip__day:hover {
+    background: var(--color-surface-hover);
+  }
+}
+.csc-strip__day.is-today .csc-strip__num {
+  text-decoration: underline;
+  text-underline-offset: var(--spacing-4xs);
+}
+.csc-strip__day.is-selected {
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+.csc-strip__wd {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+}
+.csc-strip__num {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-sm);
+}
+.csc-strip__dots {
+  display: flex;
+  gap: var(--spacing-4xs);
+  min-height: var(--spacing-3xs);
+}
+.csc-strip__dots .sch-dot {
+  width: var(--spacing-3xs);
+  height: var(--spacing-3xs);
+}
+.csc-strip__day.is-selected .sch-dot {
+  background: var(--color-text-inverse);
+}
+
+.csc-error {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-error);
+}

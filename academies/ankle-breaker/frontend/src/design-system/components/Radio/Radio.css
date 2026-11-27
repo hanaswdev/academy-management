@@ -1,0 +1,24 @@
+/* ── Checkbox · Radio · Switch ────────────────────────── */
+.ds-choice-group {
+  display: grid;
+}
+/* 고정 — 바 · 칸 높이 · 폭(크기 표의 값) */
+.ds-radio {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  --_edge: inset 0 0 0 1px var(--color-border-choice);
+  box-shadow: var(--_edge);
+  background: var(--color-bg-input);
+  transition: box-shadow var(--transition-fast);
+}
+/* 고정 — 고른 모양: 대표색 링 2 · 틈 3 · 가운데 점 10 */
+.ds-radio.is-on {
+  background: radial-gradient(
+    circle closest-side,
+    var(--color-action-primary) 50%,
+    var(--color-bg-input) calc(50% + 0.5px)
+  );
+  --_edge: inset 0 0 0 2px var(--color-action-primary);
+}

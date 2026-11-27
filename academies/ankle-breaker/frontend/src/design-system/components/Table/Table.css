@@ -1,0 +1,211 @@
+/* ── Table 표 — 헤더 · 줄 사이 선 · 칸이 모자라면 표 안 가로 스크롤(넘친 쪽 가장자리 흐림) · 줄이 없으면 가운데 한 줄 ── */
+/* 기본은 카드 꼴 — 루트가 놓인 면(--ds-surface · 모달 · 시트 안에서는 그림자 카드 면) 바탕과 모서리를 가짐 · surface="none" 은 바탕 없음(Card 안 등)
+   표를 flex · grid 칸에 바로 놓으면 칸을 밀어내지 않고 표 안에서 가로 스크롤(가로 넘침 박스라 자동 최소 폭이 0) · 그 flex · grid 를 감싼 요소가 다시 flex · grid 칸이면 감싼 요소에 min-width: 0 */
+/* 가로 끝에서 더 당겨도 되튀지 않음(none) — 되튐이 표를 밀면 감싸개 바탕이 드러나 헤더 띠가 끊겨 보인다 · 바깥으로 이어 스크롤하지 않음 */
+/* 카드와 같은 패널 — 투명 테두리 1(강제 색 모드에서 시스템 테두리로 보임) · 바탕은 테두리 안쪽까지 */
+.ds-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl); /* 카드와 같은 모서리 */
+  background: var(--ds-surface) padding-box;
+}
+.ds-table-wrap--surface-none {
+  border: 0;
+  background: none;
+}
+/* 패널(Card · 접히는 카드 · 모달 · 시트 · 드로어 · 팝오버) 안 표 — 표 바탕 없이 놓인 면 그대로 · 둘레 테두리 1(표 줄 선과 같은 선 · 바깥 칸에 그려 넘친 쪽 흐림이 테두리 안에서) ·
+   헤더 줄은 어디서나 불투명 표 헤더 면(고정 헤더 줄이 비치지 않게) · 패널 여백 안에 놓임(다른 내용과 같은 선) · surface="none" 도 같은 꼴 */
+:is(.ds-card, .ds-acc--contained, .ds-modal, .ds-sheet, .ds-drawer, .ds-pop)
+  .ds-table-box {
+  --ds-thead: var(--color-bg-table-head);
+  border: 1px solid var(--tone-gray-border);
+  border-radius: var(--radius-xl);
+}
+:is(.ds-card, .ds-acc--contained, .ds-modal, .ds-sheet, .ds-drawer, .ds-pop)
+  .ds-table-wrap {
+  border: 0;
+  border-radius: calc(var(--radius-xl) - 1px);
+  background: none;
+}
+.ds-table-wrap:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--color-border-focus);
+}
+/* 첫 · 끝 칸 글 여백 = 카드 왼쪽 · 오른쪽 여백 선(폰 16 · 640 이상 24 — Card 와 같은 값) */
+.ds-table {
+  --_tbl-x: var(--spacing-md);
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+} /* 숫자는 같은 폭 — 오른쪽 맞춤 칸에서 자리가 맞음 */
+/* 선은 칸 안쪽 1px 그림(box-shadow) — line 값을 바꿔도 줄 높이 · 칸 폭이 같고, 올림 · 고름 면 위에 남는다 */
+.ds-table th,
+.ds-table td {
+  --_tb-h: inset 0 -1px 0 var(--tone-gray-border);
+  --_tb-v: 0 0 transparent;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  box-shadow: var(--_tb-h), var(--_tb-v);
+  line-height: var(--line-height-sm);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+} /* 칸은 줄을 바꾸지 않음 — 좁으면 찌그러지지 않고 표 안에서 가로 스크롤 */
+.ds-table td.is-wrap {
+  min-width: 12em;
+  white-space: normal;
+  word-break: keep-all;
+} /* 긴 글 칸(columns[].wrap) */
+.ds-table th {
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+.ds-table :is(th, td):first-child {
+  padding-left: var(--_tbl-x);
+} /* 줄 사이 선은 표 끝까지 — 감싸는 패널에는 옆 여백을 두지 않고 첫 칸 · 끝 칸 글만 카드 여백만큼 띄움 */
+.ds-table :is(th, td):last-child {
+  padding-right: var(--_tbl-x);
+}
+@media (min-width: 640px) {
+  .ds-table {
+    --_tbl-x: var(--spacing-xl);
+  }
+}
+.ds-table tbody tr:last-child td,
+.ds-table--line-none :is(th, td) {
+  --_tb-h: 0 0 transparent;
+}
+.ds-table tr.is-click {
+  cursor: pointer;
+}
+/* 상태 층 — 칸 면 위 층 · 세기 사다리 올림 5 < 고름 8 < 고른 줄에 올림 10 < 누름 12 · 올림 면은 마우스 기기에서 모든 본문 줄(hover 기본 — 꺼도 누르는 줄은 올림) · 빈 줄 칸은 칠하지 않음 */
+@media (hover: hover) and (pointer: fine) {
+  :is(.ds-table--hover tbody tr, .ds-table tr.is-click):hover
+    td:not(.ds-table__empty) {
+    background-image: linear-gradient(var(--color-surface-hover) 0 0);
+  }
+  :is(.ds-table--hover tbody tr, .ds-table tr.is-click).is-selected:not(
+      :active
+    ):hover
+    td {
+    background-image: none;
+    background-color: var(--color-surface-selected-hover);
+  }
+}
+.ds-table tr.is-click:active td {
+  background-image: none;
+  background-color: var(--color-surface-pressed);
+}
+.ds-table tr.is-click:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--color-border-focus);
+}
+.ds-table td.ds-table__empty {
+  padding-block: var(--spacing-xl);
+  text-align: center;
+  color: var(--color-text-tertiary);
+}
+
+/* ── 선 · 헤더 줄 — grid 는 가로선 + 칸 사이 세로선 · tint 헤더 줄 면 ── */
+/* 칸 사이 세로선과 아래 가로선은 그림자 하나(ㄴ 꼴) — 반투명 선이 만나는 점이 두 겹으로 진해지지 않게 */
+.ds-table--line-grid :is(th, td) + :is(th, td) {
+  --_tb-h: inset 1px -1px 0 var(--tone-gray-border);
+  --_tb-sh: var(--_tb-h);
+}
+/* 마지막 줄은 아래 선 없이 세로선만 */
+.ds-table--line-grid tbody tr:last-child :is(th, td) + :is(th, td) {
+  --_tb-h: inset 1px 0 0 var(--tone-gray-border);
+}
+.ds-table--tint thead {
+  /* 헤더 줄 글 — 헤더 띠(라이트 gray-300) 위 secondary 는 4.5 아래라 한 단 진한 strong-muted(정렬 버튼 · 체크도 이 값) */
+  --color-text-secondary: var(--color-text-strong-muted);
+  --color-text-tertiary: var(--color-text-strong-muted);
+}
+.ds-table--tint thead th {
+  background: var(--ds-thead);
+}
+
+/* 정렬 헤더 — 누르면 오름 → 내림 → 처음 · 지금 정렬 칸은 화살표가 진함 */
+.ds-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ds-table__sort svg {
+  color: var(--color-text-tertiary);
+}
+.ds-table__sort.is-on svg {
+  color: var(--color-text-primary);
+}
+.ds-table__sort:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-focus-ring);
+}
+/* 줄 선택 칸 = 목록 앞 칸 자리 — 왼쪽 카드 여백 · 칸 폭은 앞 칸 폭(PC 36 · 폰 44 · 체크는 가운데 = 앞 칸 축) · 다음 칸 글은 12 뒤(글 시작선) */
+.ds-table :is(th, td).ds-table__pick {
+  --_pick-lead: var(--size-control-md);
+  width: calc(var(--_tbl-x) + var(--_pick-lead));
+  padding-inline: var(--_tbl-x) 0;
+  text-align: center;
+}
+@media (max-width: 639px) {
+  .ds-table :is(th, td).ds-table__pick {
+    --_pick-lead: var(--size-control-xl);
+  }
+}
+/* 고른 줄 — 고름 층 8(올림 5 보다 한 단 진함) */
+.ds-table tr.is-selected td {
+  background-color: var(--color-surface-selected);
+}
+
+/* ── 헤더 줄 고정 — 표가 화면 높이만큼의 세로 스크롤 칸이 되어 가로 넘김과 함께 헤더를 붙인다(감싸개가 가로 스크롤이라 페이지 스크롤에는 붙을 수 없음) ── */
+/* 고정 — 상단 바 높이 */
+.ds-table-wrap.is-sticky-head {
+  max-height: calc(100dvh - 56px - 2 * var(--spacing-md));
+  overflow: auto;
+}
+.ds-table-wrap.is-sticky-head thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ds-surface);
+  box-shadow:
+    var(--_tb-sh, inset 0 -1px 0 var(--tone-gray-border)), var(--_tb-v);
+}
+.ds-table-wrap.is-sticky-head .ds-table--tint thead th {
+  background: linear-gradient(var(--ds-thead) 0 0), var(--ds-surface);
+}
+
+/* ── 고른 줄 작업 줄 — 표 위 · 가로로 넘겨도 제자리(왼쪽에 붙음) · [고른 수 · 선택 해제] ··· [행동 버튼들] — 행동 자리는 FilterBar 행동과 같은 오른쪽 끝 ── */
+.ds-table__bulk {
+  position: sticky;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-md);
+  background: var(--color-surface-selected);
+}
+.ds-table__bulk-n {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-table__bulk-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-inline-start: auto;
+}

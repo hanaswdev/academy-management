@@ -1,0 +1,87 @@
+/* 대시보드 > 운영현황 (30_DASHBOARD.md) */
+
+.ovw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+}
+.ovw-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+.ovw-updated {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary-strong);
+}
+.ovw-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing-5xl) * 3), 1fr));
+  gap: var(--spacing-sm);
+}
+.ovw-kpi {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+}
+.ovw-kpi__help {
+  color: var(--color-text-tertiary);
+  display: inline-flex;
+}
+.ovw-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--spacing-sm);
+  align-items: start;
+}
+.ovw-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-sm);
+  align-items: start;
+}
+.ovw-count {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1023px) {
+  .ovw-row,
+  .ovw-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* 모바일: KPI 카드는 가로 스크롤 */
+  .ovw-kpis {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: var(--spacing-3xs);
+  }
+  .ovw-kpis > * {
+    flex: 0 0 calc(var(--spacing-5xl) * 3);
+    scroll-snap-align: start;
+  }
+}
+/* 모바일 순서: 오늘 할 일 → 핵심 지표 → 오늘 일정 → 차트 */
+@media (max-width: 1023px) {
+  .ovw-mobile-first {
+    display: flex;
+    flex-direction: column;
+  }
+  .ovw-mobile-first .ovw-row {
+    display: contents;
+  }
+  .ovw-mobile-first .ovw-alerts {
+    order: 1;
+  }
+  .ovw-mobile-first .ovw-kpis-section {
+    order: 2;
+  }
+  .ovw-mobile-first .ovw-today {
+    order: 3;
+  }
+}

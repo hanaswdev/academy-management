@@ -1,0 +1,511 @@
+/* 차트 — 다섯 종류가 같이 쓰는 축 · 그리드 · 범례 · 툴팁 · 값 글자. 글자 · 선 색은 여기 한 곳에서 정한다 */
+.ds-chart {
+  display: grid;
+  gap: var(--spacing-sm);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.ds-chart__plot {
+  min-width: 0;
+  contain: inline-size; /* 폭은 바깥 박스가 정한다 — 그린 SVG 폭이 박스 폭을 다시 밀지 않게 */
+}
+.ds-chart__canvas {
+  position: relative;
+  border-radius: var(--radius-sm);
+  touch-action: pan-y;
+}
+.ds-chart__canvas:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+.ds-chart svg {
+  display: block;
+  overflow: visible;
+}
+
+/* 축 · 그리드 */
+.ds-chart__grid {
+  stroke: var(--color-chart-grid);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.ds-chart__tick,
+.ds-chart__cat {
+  fill: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+.ds-chart__grid.is-zero {
+  stroke: var(--color-border-strong);
+}
+.ds-chart__cat.is-active {
+  fill: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 지금 칸 — 세로 바(라인) · 칸 바탕(바) + 도넛 점 */
+.ds-chart__pick {
+  fill: var(--color-bg-tertiary);
+  opacity: 0.8;
+}
+.ds-chart__pin circle:first-child {
+  fill: var(--color-bg-primary);
+  stroke-width: 1.5;
+}
+
+/* 기준선(목표 · 평균) */
+.ds-chart__ref line {
+  stroke: var(--color-chart-plan);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.ds-chart__ref-label {
+  fill: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  paint-order: stroke;
+  stroke: var(--color-bg-primary);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* 바 위 표시 — 계획(칸을 잇는 점선 · 칸마다 점) · 전기(칸마다 짧은 선 · 정수 굵기) */
+.ds-chart__plan path {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1;
+  stroke-dasharray: 6 4;
+  stroke-linejoin: round;
+}
+.ds-chart__plan circle {
+  fill: var(--color-bg-primary);
+  stroke: var(--c);
+  stroke-width: 1.5;
+}
+.ds-chart__target line {
+  stroke: var(--c);
+  stroke-width: 2;
+  shape-rendering: crispEdges;
+}
+
+/* 라인 */
+.ds-chart__line {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ds-chart__line.is-dash {
+  stroke-dasharray: 6 4;
+}
+
+/* 값 글자(values="hover") — 선 위에서도 읽히게 패널 색 테두리 */
+.ds-chart__value {
+  fill: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--color-bg-primary);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.ds-chart__value.is-inside {
+  fill: var(--color-bg-primary);
+  stroke: none;
+}
+.ds-chart__value.is-active {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 범례 */
+.ds-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-2xs) var(--spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.ds-chart__legend[data-align="start"] {
+  justify-content: flex-start;
+}
+.ds-chart__legend[data-align="end"] {
+  justify-content: flex-end;
+}
+.ds-chart__legend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+  padding: var(--spacing-4xs) var(--spacing-2xs);
+  margin: calc(var(--spacing-4xs) * -1) calc(var(--spacing-2xs) * -1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.ds-chart__legend-btn:not(.is-pick)[aria-pressed="false"] {
+  color: var(--color-text-disabled);
+  text-decoration: line-through;
+}
+.ds-chart__legend-btn:not(.is-pick)[aria-pressed="false"] .ds-chart__mark {
+  opacity: 0.35;
+}
+/* 고르는 범례(히트맵 단계) — 고른 항목만 진한 글자 */
+.ds-chart__legend-btn.is-pick[aria-pressed="true"] {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-chart__legend-btn[aria-disabled="true"] {
+  cursor: default;
+}
+.ds-chart__legend-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-chart__legend-btn:hover {
+    color: var(--color-text-primary);
+  }
+}
+.ds-chart__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+}
+.ds-chart__mark {
+  flex: none;
+  display: inline-block;
+}
+.ds-chart__mark--box {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--c);
+}
+.ds-chart__mark--line,
+.ds-chart__mark--dash {
+  width: 14px;
+  height: 0;
+  border-top: 2px solid var(--c);
+  border-radius: 1px;
+}
+.ds-chart__mark--dash {
+  border-top-style: dashed;
+}
+
+/* 툴팁 — 지금 칸 옆 · 값들의 가운데 높이 */
+.ds-chart__tip {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  gap: var(--spacing-2xs);
+  min-width: 128px;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ds-chart__tip--start {
+  transform: translate(var(--spacing-md), round(-50%, 1px));
+}
+.ds-chart__tip--end {
+  transform: translate(
+    round(calc(-100% - var(--spacing-md)), 1px),
+    round(-50%, 1px)
+  );
+}
+.ds-chart__tip-title {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-chart__tip-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: var(--spacing-xs);
+}
+.ds-chart__tip-row .ds-chart__mark--box {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.ds-chart__tip-row b {
+  margin-left: var(--spacing-md);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.ds-chart__tip--above {
+  transform: translate(
+    round(-50%, 1px),
+    round(calc(-100% - var(--spacing-2xs)), 1px)
+  );
+}
+.ds-chart__mark--dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+/* 파이(도넛) — 링 + 가운데 글자 */
+.ds-chart__ring {
+  margin-inline: auto;
+}
+.ds-chart__slice > path:first-child {
+  stroke: var(--color-bg-primary);
+  stroke-width: 1.5;
+}
+.ds-chart__slice.is-plain > path:first-child {
+  stroke: none;
+}
+.ds-chart__band {
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+}
+.ds-chart__slice.is-active .ds-chart__band {
+  opacity: 1;
+}
+.ds-chart__ring-blank {
+  fill: none;
+  stroke: var(--color-bg-tertiary);
+}
+.ds-chart__ring-mid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  margin: 0;
+  pointer-events: none;
+  text-align: center;
+}
+.ds-chart__ring-mid span {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.ds-chart__ring-mid b {
+  font-size: min(var(--font-size-lg), calc(var(--ring) * 0.86 / var(--len, 1)));
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 덤벨 — 줄 = 이름 | 축 | 차이 */
+.ds-chart__pairs {
+  --pair-name: 96px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--spacing-sm);
+}
+.ds-chart__pairs[data-names] {
+  grid-template-columns: var(--pair-name) minmax(0, 1fr) auto;
+}
+@media (min-width: 1024px) {
+  .ds-chart__pairs {
+    --pair-name: 112px;
+  }
+}
+.ds-chart__pair {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: var(--size-control-md);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+.ds-chart__pair:focus {
+  outline: none;
+}
+.ds-chart__pair:focus-visible {
+  box-shadow: var(--shadow-focus-ring);
+}
+.ds-chart__pair.is-axis {
+  min-height: 22px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.ds-chart__pair-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-chart__pair.is-active .ds-chart__pair-name {
+  font-weight: var(--font-weight-semibold);
+}
+.ds-chart__pair-track {
+  position: relative;
+  align-self: stretch;
+  min-height: 16px;
+  container-type: inline-size;
+}
+.ds-chart__pairs[data-grid]
+  .ds-chart__pair:not(.is-axis)
+  .ds-chart__pair-track {
+  background: linear-gradient(
+    90deg,
+    transparent calc(25% - 0.5px),
+    var(--color-chart-grid) 0 calc(25% + 0.5px),
+    transparent 0 calc(50% - 0.5px),
+    var(--color-chart-grid) 0 calc(50% + 0.5px),
+    transparent 0 calc(75% - 0.5px),
+    var(--color-chart-grid) 0 calc(75% + 0.5px),
+    transparent 0
+  );
+}
+.ds-chart__pair-tick {
+  position: absolute;
+  bottom: var(--spacing-4xs);
+  transform: translateX(round(-50%, 1px));
+  font-variant-numeric: tabular-nums;
+  /* left: 100% 자리는 남는 폭이 0 이라 줄바꿈을 막아야 한 줄로 놓임 */
+  white-space: nowrap;
+}
+.ds-chart__pair-tick:first-child {
+  transform: none;
+}
+.ds-chart__pair-tick:last-child {
+  transform: translateX(round(-100%, 1px));
+}
+@container (max-width: 200px) {
+  .ds-chart__pair-tick.is-quarter {
+    display: none;
+  }
+}
+.ds-chart__pair-line {
+  position: absolute;
+  top: calc(50% - 1px);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-chart-other);
+}
+.ds-chart__pair-dot {
+  position: absolute;
+  top: calc(50% - var(--spacing-2xs));
+  width: 12px;
+  height: 12px;
+  margin-left: calc(-1 * var(--spacing-2xs));
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--color-bg-primary);
+}
+.ds-chart__pair-val {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ds-chart__pair-val.is-start {
+  transform: translate(round(calc(-100% - 10px), 1px), round(-50%, 1px));
+}
+.ds-chart__pair-val.is-end {
+  transform: translate(10px, round(-50%, 1px));
+}
+.ds-chart__pair-gap {
+  min-width: var(--size-control-2xl);
+  text-align: right;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.ds-chart__pair.is-axis .ds-chart__pair-gap {
+  font-weight: var(--font-weight-regular);
+}
+
+/* 히트맵 — 이름 | 정사각 칸들(22 ~ 32) */
+.ds-chart__heat {
+  --heat-name: 96px;
+  display: grid;
+  grid-template-columns: repeat(var(--heat-cols), minmax(0, 32px));
+  justify-content: start;
+  gap: var(--spacing-4xs);
+}
+.ds-chart__heat[data-names] {
+  grid-template-columns: var(--heat-name) repeat(
+      var(--heat-cols),
+      minmax(0, 32px)
+    );
+}
+@media (min-width: 1024px) {
+  .ds-chart__heat {
+    --heat-name: 104px;
+  }
+}
+.ds-chart__heat-row {
+  display: contents;
+}
+.ds-chart__heat-row.is-head > span {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  height: 24px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+.ds-chart__heat-row.is-head > span.is-active,
+.ds-chart__heat-name.is-active {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-chart__heat-name {
+  align-self: center;
+  overflow: hidden;
+  padding-right: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-chart__cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-tertiary);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+/* 범례 단계를 올리거나 고르면 그 단계 칸만 또렷하게 */
+.ds-chart__cell {
+  transition: opacity var(--transition-fast);
+}
+.ds-chart__cell.is-dim {
+  opacity: 0.2;
+}
+.ds-chart__cell.is-dark {
+  color: var(--color-text-inverse);
+}
+.ds-chart__cell:focus {
+  outline: none;
+}
+/* 고른 칸 링 — 틈 1 + 링 2(정수 px · 소수 px 는 배율 1 에서 엔진마다 다르게 칠함) */
+.ds-chart__cell.is-active {
+  box-shadow:
+    0 0 0 1px var(--color-bg-primary),
+    0 0 0 3px var(--color-text-primary);
+  z-index: 1;
+}

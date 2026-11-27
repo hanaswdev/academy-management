@@ -1,0 +1,67 @@
+/* 상단 바 공통 — AppHeader · PageHeader(폰) 바 줄 · 고정(is-sticky) · 서리 유리(is-blur · Loading 덮개도 씀) · 올림(is-lifted) · 아래로 옅어짐(is-edge-fade) */
+.ds-header,
+.ds-pagehead--phone {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  height: var(--header-height);
+  padding: 0 var(--spacing-md);
+  background: var(--color-bg-primary);
+  transition: box-shadow var(--transition-normal);
+}
+.is-sticky {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+}
+.is-blur {
+  background: var(--color-bg-blur);
+  -webkit-backdrop-filter: blur(var(--blur-header));
+  backdrop-filter: blur(var(--blur-header));
+}
+.is-lifted {
+  box-shadow:
+    0 1px 0 var(--_lift-line, var(--tone-gray-border)),
+    var(--shadow-sm);
+}
+/* 폰 상단 바 — 들리면 그림자만(아래 선 없음) · 다크는 검정 화면 위에서 그림자가 보이지 않아 아래 선 + 그림자 그대로 */
+.ds-pagehead--phone {
+  --_lift-line: transparent;
+}
+@media (max-width: 639px) {
+  .ds-header {
+    --_lift-line: transparent;
+  }
+}
+[data-theme="dark"] :is(.ds-header, .ds-pagehead--phone) {
+  --_lift-line: var(--tone-gray-border);
+}
+
+/* ── 상단 바 lift="fade" — 내용이 밑으로 지나가면 선 · 그림자 대신 바 아래 16 이 바탕 색(bg-primary)으로 옅어지며 사라짐(iOS 스크롤 가장자리) ── */
+.is-edge-fade:not(.is-sticky) {
+  position: relative;
+}
+.is-edge-fade.is-lifted {
+  box-shadow: none;
+}
+.is-edge-fade::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: var(--spacing-md);
+  background: linear-gradient(
+    to bottom,
+    var(--_fade, var(--color-bg-blur)),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+  mask-image: linear-gradient(to bottom, #000, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+.is-edge-fade.is-lifted::after {
+  opacity: 1;
+}

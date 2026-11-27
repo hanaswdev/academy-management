@@ -1,0 +1,347 @@
+/* ── Tree 나무 — 줄 32(손가락 기기 44) · 한 단 24 = 셰브런 칸 · 깊이 한도 없음(넘치면 가로 스크롤) · 이름 한 줄 「…」 · 표지는 줄 오른쪽 끝
+   줄 칸(.ds-tree__row) = 누르는 칸 · 면(::before)은 줄 칸 안 위 2 · 아래 1 을 비운 박스(높이 29) — 올림 · 고름 · 누름 · 포커스가 같은 박스, 이웃한 면 사이 3 · 가로선과 면 사이 1
+   면 왼끝 = 들여쓰기(칸 왼쪽 8 + 단 × 24) · 면 안 왼쪽 2 뒤가 셰브런 칸(24) · 면 오른끝 = 칸 오른쪽 8
+   선(line) — vertical: 위 단 셰브런 칸 가운데(정수 자리 1px) · 아래 단 면과 9 · 첫 자식 줄 위 2 아래에서 시작 · 마지막 자식 줄에서 끝
+   elbow: 세로선은 마지막 자식 줄 가운데까지 + 줄마다 가로 가지(가지 끝 ↔ 펼친 셰브런 그림 약 4 · 끝 마디는 가지 끝 ↔ 이름 · 박스 · 아이콘 4)
+   horizontal: 줄 사이 선(왼쪽 = 위 · 아래 두 줄 가운데 덜 들여쓴 줄의 셰브런 칸 · 오른쪽 = 면 오른끝 2 안 · 맨 위 줄 위에는 없음) · none: 선 없이 들여쓰기만 ── */
+/* 고정 — 셰브런 칸 안 그림 16 · 가지 끝 자리(셰브런 그림에서 9 · 칸 끝에서 2) · 앞 칸 자리(박스 20 + 8 · 아이콘 16 + 6) · 박스 제 면 28 */
+.ds-tree {
+  --_h: var(--size-control-sm);
+  --_step: var(--spacing-xl);
+  --_pad: var(--spacing-xs);
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* 깊어서 이름 최소 폭까지 줄어든 줄이 놓인 칸을 넘으면 나무 안에서 가로 스크롤(높이는 내용 그대로 — 세로는 놓인 칸이 스크롤) */
+  overflow-x: auto;
+}
+@media (pointer: coarse) {
+  .ds-tree {
+    --_h: var(--size-control-xl);
+  }
+}
+.ds-tree__kids {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-tree__node {
+  position: relative;
+}
+.ds-tree__node:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* 줄 칸 — 들여쓰기 뒤부터 칸 오른쪽 8 앞까지 · 면은 ::before(위 2 · 아래 1 비움) */
+.ds-tree__row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--_h);
+  margin-left: calc(var(--_pad) + var(--_d) * var(--_step));
+  margin-right: var(--_pad);
+  padding-inline: var(--spacing-4xs) var(--spacing-xs);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ds-tree__row::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--spacing-4xs) 0 1px;
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-tree__row:hover::before {
+    background: var(--color-surface-hover);
+  }
+  .ds-tree__row.is-selected:hover::before {
+    background: var(--color-surface-selected-hover);
+  }
+}
+.ds-tree__row.is-selected {
+  font-weight: var(--font-weight-semibold);
+}
+.ds-tree__row.is-selected::before {
+  background: var(--color-surface-selected);
+}
+.ds-tree__row:active::before {
+  background: var(--color-surface-pressed);
+}
+.ds-tree__node:focus-visible > .ds-tree__row::before {
+  box-shadow: inset 0 0 0 2px var(--color-border-focus);
+}
+.ds-tree__row.is-disabled {
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+.ds-tree__row.is-disabled:is(:hover, :active)::before {
+  background: none;
+}
+/* 셰브런 칸 = 한 단(24) · 그림 16 가운데 */
+.ds-tree__chev {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--_step);
+  height: 100%;
+  margin-right: var(--spacing-4xs);
+  color: var(--color-text-tertiary);
+}
+/* › → ⌄ 회전 — 하위 줄 묶음 높이와 같은 fold(아이콘을 바꿔 끼우지 않음) */
+.ds-tree__chev svg {
+  transition: transform var(--transition-fold);
+}
+.ds-tree__chev.is-open svg {
+  transform: rotate(90deg);
+}
+/* 셰브런 제 면 — 지금 줄을 쓰는 multiple 의 하위가 있는 줄은 줄 누름(지금 줄)과 셰브런 누름(펼침)이 다른 동작이라 셰브런이 제 면을 가짐
+   면 = 셰브런 칸 + 4(PC 28 · 폰 24 · 칸 가운데 · 왼끝 = 줄 면 왼끝 · 오른끝 = 박스 칸 왼끝) · 올림 · 누름은 박스 제 면과 같은 규칙 */
+.ds-tree__chev.is-own {
+  position: relative;
+  isolation: isolate;
+  cursor: pointer;
+}
+.ds-tree__chev.is-own::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--_step) + var(--spacing-3xs));
+  height: calc(var(--_step) + var(--spacing-3xs));
+  transform: translate(-50%, -50%);
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+/* 체크박스(multiple) — 셰브런 칸 바로 뒤 하나뿐 · 박스 20 + 이름까지 8 · 누르는 칸은 줄 높이
+   줄 누름과 박스 누름이 다른 동작인 줄(하위가 있는 줄 · 지금 줄을 쓰면 모든 줄)은 박스가 제 면(28 · 둥근 모서리)을 갖고, 박스 · 셰브런에 올리거나 누르는 동안 줄 면은 칠하지 않음(고른 줄은 고른 면 그대로) */
+.ds-tree__check {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  width: calc(20px + var(--spacing-xs));
+  cursor: pointer;
+}
+.ds-tree__check.is-own::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: calc(var(--spacing-3xs) * -1);
+  width: 28px;
+  height: 28px;
+  transform: translateY(-50%);
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.ds-tree__chev, .ds-tree__check).is-own:hover::before {
+    background: var(--color-surface-hover);
+  }
+  .ds-tree__row:has(
+      > :is(.ds-tree__chev, .ds-tree__check).is-own:hover
+    )::before {
+    background: none;
+  }
+  .ds-tree__row.is-selected:has(
+      > :is(.ds-tree__chev, .ds-tree__check).is-own:hover
+    )::before {
+    background: var(--color-surface-selected);
+  }
+}
+:is(.ds-tree__chev, .ds-tree__check).is-own:active::before {
+  background: var(--color-surface-pressed);
+}
+.ds-tree__row:has(
+    > :is(.ds-tree__chev, .ds-tree__check).is-own:active
+  )::before {
+  background: none;
+}
+.ds-tree__row.is-selected:has(
+    > :is(.ds-tree__chev, .ds-tree__check).is-own:active
+  )::before {
+  background: var(--color-surface-selected);
+}
+.ds-tree__row.is-disabled .ds-check {
+  opacity: 0.5;
+}
+/* 앞 아이콘 — 체크박스 뒤 · 칸 폭 고정(16 + 이름까지 6) · 아이콘이 없는 줄도 칸은 비움(이름 시작선이 같음) */
+.ds-tree__icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: calc(16px + var(--spacing-2xs));
+  color: var(--color-text-secondary);
+}
+.ds-tree__name {
+  flex: 1;
+  min-width: calc(var(--_step) * 3);
+}
+.ds-tree__meta {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-left: var(--spacing-xs);
+}
+
+/* 경로 한 줄(stickyPath) — 놓인 스크롤 칸 맨 위에 붙어 겹침(아래 margin 으로 자리를 차지하지 않음) · 높이 = 줄 하나 · 글 시작 = 맨 위 단 셰브런 칸 · 내렸을 때만 보임
+   위 단이 넷을 넘으면 처음 · ⋯ · 끝 둘 · 칸마다 한 줄 「…」 · 끝 칸(바로 위 단)은 진한 글 · 칸을 누르면 그 줄로 */
+.ds-tree__path {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+  height: var(--_h, var(--size-control-sm));
+  margin-bottom: calc(var(--_h, var(--size-control-sm)) * -1);
+  padding-inline: calc(var(--spacing-xs) + var(--spacing-4xs));
+  background: var(--ds-surface);
+  box-shadow: 0 1px 0 var(--color-border-row);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  visibility: hidden;
+}
+.ds-tree__path.is-on {
+  visibility: visible;
+}
+/* 경로 줄이 보이는 동안 — 넘친 줄이 붙은 경로 줄 밑으로 들어가므로 경로 줄 아래 그림자(Dropdown 「전체」 줄 · 상단 바 올림과 같은 --shadow-sm) ·
+   놓인 스크롤 칸의 위 흐림은 끔(그림자가 대신 · 흐림이 경로 줄을 덮지 않음) · 아래 남은 줄은 흐림 그대로(STYLE 9.6) */
+.ds-tree__path.is-on {
+  box-shadow:
+    0 1px 0 var(--color-border-row),
+    var(--shadow-sm);
+}
+.is-more-t:not(.is-more-b):has(.ds-tree__path.is-on) {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.is-more-t.is-more-b:has(.ds-tree__path.is-on) {
+  -webkit-mask-image: linear-gradient(
+    #000 calc(100% - var(--spacing-xl)),
+    transparent
+  );
+  mask-image: linear-gradient(#000 calc(100% - var(--spacing-xl)), transparent);
+}
+.ds-tree__path-item {
+  flex: 0 1 auto;
+  min-width: 2em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ds-tree__path-item.is-last {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-tree__path-item:hover {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.ds-tree__path-sep,
+.ds-tree__path-more {
+  flex: none;
+  color: var(--color-text-tertiary);
+}
+
+/* ── 선 ── */
+/* vertical · elbow 세로선 — 마디(li)가 제 위 단 선 토막을 그린다: 마지막이 아닌 자식은 제 줄과 펼친 하위 줄 높이 전부 · 마지막 자식은 제 줄(elbow 는 줄 가운데까지) · 첫 자식은 줄 위 2 아래에서 시작 */
+.ds-tree:is([data-line="vertical"], [data-line="elbow"])
+  .ds-tree__kids
+  > .ds-tree__node::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(
+    var(--_pad) + var(--spacing-4xs) + (var(--_d) - 1) * var(--_step) +
+      var(--_step) / 2
+  );
+  width: 1px;
+  background: var(--color-border-row);
+  pointer-events: none;
+}
+.ds-tree:is([data-line="vertical"], [data-line="elbow"])
+  .ds-tree__kids
+  > .ds-tree__node:first-child::before {
+  top: var(--spacing-4xs);
+}
+.ds-tree:is([data-line="vertical"], [data-line="elbow"])
+  .ds-tree__kids
+  > .ds-tree__node:last-child::before {
+  bottom: auto;
+  height: var(--_h);
+}
+.ds-tree:is([data-line="vertical"], [data-line="elbow"])
+  .ds-tree__kids
+  > .ds-tree__node:first-child:last-child::before {
+  height: calc(var(--_h) - var(--spacing-4xs));
+}
+.ds-tree[data-line="elbow"] .ds-tree__kids > .ds-tree__node:last-child::before {
+  height: calc(var(--_h) / 2 + 1px);
+}
+.ds-tree[data-line="elbow"]
+  .ds-tree__kids
+  > .ds-tree__node:first-child:last-child::before {
+  height: calc(var(--_h) / 2 - var(--spacing-4xs) + 1px);
+}
+/* elbow 가로 가지 — 세로선과 겹치지 않게 세로선 오른쪽 1px 뒤부터(반투명 선이 겹치면 그 점이 진해짐 · 마지막 자식의 세로선이 모서리 점까지) · 위 단 선에서 줄 가운데로: 하위가 있는 마디는 펼친 셰브런 그림 4 앞까지 · 끝 마디는 셰브런 칸 끝 2 앞(이름 · 박스 · 아이콘 4 앞)까지 */
+.ds-tree[data-line="elbow"]
+  .ds-tree__kids
+  > .ds-tree__node
+  > .ds-tree__row::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--_h) / 2);
+  left: calc(var(--spacing-4xs) - var(--_step) / 2 + 1px);
+  width: calc(var(--_step) + var(--_step) / 2 - var(--spacing-4xs) - 1px);
+  height: 1px;
+  background: var(--color-border-row);
+  pointer-events: none;
+}
+/* 고정 — 하위가 있는 마디의 가지 끝 = 셰브런 칸 가운데에서 9 앞(펼친 셰브런 그림 왼끝 4 앞) */
+.ds-tree[data-line="elbow"]
+  .ds-tree__kids
+  > .ds-tree__node.has-kids
+  > .ds-tree__row::after {
+  width: calc(var(--_step) - 10px);
+}
+/* horizontal 줄 사이 선 — 줄 칸 위 1px(면과 1) · 왼쪽 = 위 · 아래 두 줄 가운데 덜 들여쓴 줄의 셰브런 칸(바로 위에 보이는 줄의 단계 --_up 보다 깊은 만큼만 왼쪽으로 당김) · 오른쪽 = 면 오른끝 2 안 · 맨 위 줄은 없음 */
+.ds-tree[data-line="horizontal"] .ds-tree__row::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(
+    var(--spacing-4xs) - max(0, var(--_d) - var(--_up)) * var(--_step)
+  );
+  right: var(--spacing-4xs);
+  height: 1px;
+  background: var(--color-border-row);
+  pointer-events: none;
+}
+.ds-tree[data-line="horizontal"]
+  > .ds-tree__node:first-child
+  > .ds-tree__row::after {
+  content: none;
+}

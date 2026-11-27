@@ -1,0 +1,20 @@
+.academy-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-width: 200px;
+}
+
+.academy-cell__text {
+  display: grid;
+  min-width: 0;
+}
+
+.academy-cell__name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.academy-cell__slug {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}

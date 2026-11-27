@@ -1,0 +1,150 @@
+/* 대시보드 > 수입・지출 (28_FINANCE.md) */
+
+.fin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+.fin-toolbar__period,
+.fin-toolbar__actions,
+.fin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.fin-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing-sm);
+}
+.fin-charts {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--spacing-sm);
+  align-items: start;
+}
+@media (max-width: 1279px) {
+  .fin-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1023px) {
+  .fin-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.fin-note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary-strong);
+}
+.fin-muted {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
+.fin-amount {
+  font-variant-numeric: tabular-nums;
+}
+.fin-amount.is-income {
+  color: var(--tone-blue-text);
+}
+.fin-amount.is-expense {
+  color: var(--tone-amber-text);
+}
+.fin-strike {
+  text-decoration: line-through;
+  color: var(--color-text-tertiary);
+}
+
+.fin-totals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--spacing-lg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary-strong);
+}
+.fin-totals strong {
+  margin-left: var(--spacing-3xs);
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.fin-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-lg);
+  align-items: start;
+}
+@media (max-width: 639px) {
+  .fin-form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 카테고리 관리 */
+.fin-cat-add {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-xs);
+}
+.fin-cat-add > .ds-field {
+  flex: 1 1 auto;
+}
+.fin-cat-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.fin-cat {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: var(--size-row-default);
+  padding: var(--spacing-3xs) 0;
+  background: var(--color-bg-primary);
+}
+.fin-cat + .fin-cat {
+  border-top: 1px solid var(--color-border-row);
+}
+.fin-cat.is-off .fin-cat__text {
+  color: var(--color-text-tertiary);
+}
+.fin-cat.is-dragging {
+  position: relative;
+  z-index: 1;
+  opacity: 0.8;
+}
+.fin-cat__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3xs);
+}
+.fin-cat__name.is-editing > .ds-field {
+  flex: 1 1 auto;
+}
+.fin-cat__text {
+  font-size: var(--font-size-sm);
+}
+.fin-cat__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+@media (max-width: 639px) {
+  .fin-cat {
+    flex-wrap: wrap;
+  }
+}

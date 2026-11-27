@@ -1,0 +1,86 @@
+.app-loading {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
+
+/* 오른쪽 위 지점 선택 · 사용자 · 로그아웃 */
+.session-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.session-controls__user {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.session-controls__user strong {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+/* 폰: 상단 바 아래 메뉴 설명 */
+.page-description {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary-strong);
+}
+
+/* 첨부 파일 한 줄 (components/FileAttach) */
+.file-attach {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+/* 첨부 파일 여러 개 (components/FilesAttach) */
+.files-attach {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3xs);
+}
+
+/* 주소 입력 (components/AddressField): 기본 주소 칸 + 주소 검색 버튼. 버튼은 칸 선에 맞춘다 */
+.address-field__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+}
+
+.address-field__row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.address-field__row > button {
+  margin-top: calc(var(--font-size-sm) * 1.5 + var(--spacing-3xs));
+}
+
+/* 브라우저 자동 완성: 입력 칸 안쪽(input)만 하늘색으로 칠하는 브라우저 기본 색을 지운다.
+   배경색 전환을 아주 길게 두어 칸 자체의 면이 그대로 보이게 한다 */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-text-primary);
+  caret-color: var(--color-text-primary);
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+
+/* 드래그 정렬 (components/Sortable) */
+.sortable-handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.is-dragging {
+  position: relative;
+  z-index: 2;
+  opacity: 0.85;
+}

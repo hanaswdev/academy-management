@@ -1,0 +1,121 @@
+/* ── Toast ────────────────────────────────────────────── */
+/* 창 가운데는 transform 이 아니라 배치로 — 왼쪽을 정수 px 로 내려 글이 반 픽셀에 걸리지 않게(홀수 창 폭 · Safari) */
+.ds-toast-layer {
+  --_toast-w: min(calc(100% - 2 * var(--spacing-md)), var(--max-width-mobile));
+  position: fixed;
+  left: round(down, calc((100% - var(--_toast-w)) / 2), 1px);
+  z-index: var(--z-toast);
+  width: var(--_toast-w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+/* 고정 — 바 · 칸 높이 · 폭(크기 표의 값) */
+.ds-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  width: fit-content;
+  max-width: 100%;
+  min-height: 48px;
+  padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs)
+    var(--spacing-md);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--font-size-sm);
+  touch-action: pan-y;
+  animation: ds-rise var(--transition-smooth) both;
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
+}
+/* 고정 — 나타날 때 움직이는 거리 · 밑줄 거리 */
+.ds-toast.is-out {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.ds-toast.is-plain {
+  padding-left: var(--spacing-lg);
+}
+/* 아이콘 — 뒤집힌 면 위 표식(색 짝 dot-inverse) */
+.ds-toast__icon {
+  flex: none;
+  display: block;
+  color: var(--tone-dot-inverse);
+}
+.ds-toast__acts {
+  flex: none;
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+}
+.ds-toast__action,
+.ds-toast__close {
+  height: var(--size-control-sm);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+/* 행동 — 토스트 글자색으로 채운 작은 버튼 · 글자는 토스트 면 색 */
+.ds-toast__action {
+  height: var(--size-control-xs);
+  margin-inline-end: var(--spacing-3xs);
+  padding: 0 var(--spacing-xs);
+  background: var(--color-text-inverse);
+  color: var(--color-bg-inverse);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-toast__close {
+  width: var(--size-control-sm);
+  display: grid;
+  place-items: center;
+  opacity: 0.7;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-toast__close:hover {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    opacity: 1;
+  }
+  .ds-toast__action:hover {
+    background: color-mix(in srgb, var(--color-text-inverse) 86%, currentColor);
+  }
+}
+@keyframes ds-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ── Toast 폭 — 글 길이만큼 · 최대는 층 폭(480 · 폰 화면 − 32) · 글은 두 줄까지 · 넘치면 끝 「…」 · 폭이 정해지면 버튼은 오른쪽 끝 ── */
+.ds-toast__msg {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: var(--line-height-sm);
+  overflow-wrap: anywhere;
+}
+
+/* ── Toast 자리 — 화면 아래 가운데 · 아래 줄(BottomBar · TabBar) · 떠 있는 버튼 · 키보드가 있으면 그 위 16 ── */
+.ds-toast-layer {
+  bottom: calc(
+    max(
+        var(--ds-bar-inset, var(--safe-b, env(safe-area-inset-bottom, 0px))) +
+          var(--ds-dock-h, 0px),
+        var(--ds-kb, 0px)
+      ) +
+      var(--spacing-md)
+  );
+  transition: bottom var(--transition-normal);
+}

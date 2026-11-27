@@ -1,0 +1,41 @@
+.mobile-nav {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  width: min(280px, 85vw);
+  padding: var(--spacing-md) var(--spacing-sm);
+  background: var(--color-bg-primary);
+  box-shadow: var(--shadow-xl);
+}
+
+.mobile-nav__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+}
+
+.mobile-nav[data-state="open"] {
+  animation: mobile-nav-in var(--transition-smooth);
+}
+
+.mobile-nav[data-state="closed"] {
+  animation: mobile-nav-out var(--transition-smooth);
+}
+
+@keyframes mobile-nav-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes mobile-nav-out {
+  to {
+    transform: translateX(-100%);
+  }
+}

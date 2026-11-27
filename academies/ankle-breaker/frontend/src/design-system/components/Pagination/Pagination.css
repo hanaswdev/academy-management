@@ -1,0 +1,106 @@
+/* ── Pagination ───────────────────────────────────────── */
+.ds-pg-wrap {
+  container-type: inline-size;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+.ds-pg {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4xs);
+}
+.ds-pg__n {
+  min-width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  display: inline-grid;
+  place-items: center;
+  padding: 0 var(--spacing-2xs);
+  border: 0;
+  border-radius: var(--ds-shape-r, var(--radius-md));
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--control-text-sm);
+  line-height: var(--control-leading-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+/* size md — 페이지 번호 · 화살표 36(크기 표 md) */
+.ds-pg--md .ds-pg__n {
+  min-width: var(--size-control-md);
+  height: var(--size-control-md);
+  font-size: var(--control-text-md);
+  line-height: var(--control-leading-md);
+}
+.ds-pg__pad {
+  visibility: hidden;
+}
+/* 페이지 번호 칸 폭 견본(끝 쪽 · 지금 쪽 굵기) — 자리를 차지하지 않고 폭만 잰다 */
+.ds-pg {
+  position: relative;
+}
+.ds-pg__probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+  font-weight: var(--font-weight-semibold);
+}
+.ds-pg__n:disabled {
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+/* 지금 쪽 — primary 는 Button primary(대표색 채움) · secondary 는 Button secondary(대표색 옅은 면) */
+.ds-pg__n[aria-current="page"] {
+  background: var(--color-action-primary);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-pg--secondary .ds-pg__n[aria-current="page"] {
+  box-shadow: inset 0 0 0 1px var(--color-action-primary-border);
+  background: var(--color-action-primary-light);
+  color: var(--color-action-primary-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-pg__n:hover:not(:disabled):not([aria-current]) {
+    background: var(--color-surface-hover);
+    color: var(--color-text-primary);
+  }
+}
+.ds-pg__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+/* 고정 — 쪽 크기 고르기 칸 폭 */
+.ds-pg__size {
+  flex: none;
+  width: 112px;
+}
+@container (max-width: 380px) {
+  .ds-pg {
+    gap: 0;
+  }
+  .ds-pg__n {
+    min-width: var(--size-control-xs);
+    padding: 0 var(--spacing-4xs);
+  }
+}
+
+/* ── 모바일 — 페이지 번호도 크기 표의 터치 높이(sm 36 · md 44) ── */
+[data-platform="mobile"] .ds-pg__n {
+  min-width: var(--size-control-md);
+  height: var(--size-control-md);
+}
+[data-platform="mobile"] .ds-pg--md .ds-pg__n {
+  min-width: var(--size-control-xl);
+  height: var(--size-control-xl);
+}

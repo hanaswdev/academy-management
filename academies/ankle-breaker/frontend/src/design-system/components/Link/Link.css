@@ -1,0 +1,34 @@
+/* ── Link — 글자 링크 · 밑줄은 올림 · 포커스 때(underline 이면 늘) · external 은 끝에 새 창 아이콘(글자 크기 따라감) ── */
+.ds-link {
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.ds-link--primary {
+  color: var(--color-action-primary-strong);
+}
+.ds-link--neutral {
+  color: inherit;
+}
+.ds-link--underline,
+.ds-link:focus-visible {
+  text-decoration: underline;
+}
+/* 포커스 — 글자 박스에 붙지 않게 2 띄운 2 줄(outline 은 여러 줄로 넘친 링크도 줄마다 따라감) · 색은 안쪽 링과 같은 --color-border-focus */
+.ds-link:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-link:hover {
+    text-decoration: underline;
+  }
+}
+.ds-link__ext {
+  width: 0.9em;
+  height: 0.9em;
+  margin-inline-start: var(--spacing-4xs);
+  vertical-align: -0.1em;
+}

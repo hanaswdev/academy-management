@@ -1,0 +1,163 @@
+/* ── Gallery — 한 장씩 · 넘김은 가로 스크롤 맞춤(쓸기 · 관성 · 한 장씩 멈춤은 브라우저) · 화살표는 마우스 기기 · 폭 200 이상만 · 점은 지금 장이 넓은 무채색 ── */
+.ds-gallery {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-tertiary);
+  aspect-ratio: 1;
+  user-select: none;
+}
+/* 패널 비율(ratio) — 폭은 놓는 칸 · 높이는 비율 */
+.ds-gallery--4x3 {
+  aspect-ratio: 4 / 3;
+}
+.ds-gallery--16x9 {
+  aspect-ratio: 16 / 9;
+}
+.ds-gallery--3x4 {
+  aspect-ratio: 3 / 4;
+}
+.ds-gallery.is-openable {
+  cursor: zoom-in;
+}
+/* 넘김 — 그림을 가로로 놓은 스크롤 칸 · 한 장씩 멈춤(빠르게 쓸어도 한 장 — scroll-snap-stop) · 끝에서 문서 · 뒤로 가기 손짓으로 이어지지 않음 · 바 없음 */
+.ds-gallery__track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  outline: none;
+}
+.ds-gallery__track::-webkit-scrollbar {
+  display: none;
+}
+.ds-gallery__slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  background: var(--gradient-skeleton) 0 0 / 200% 100%;
+  animation: ds-sk 1.2s linear infinite;
+  color: var(--color-text-tertiary);
+}
+.ds-gallery__slide.is-ok,
+.ds-gallery__slide.is-fail {
+  background: var(--color-bg-tertiary);
+  animation: none;
+}
+.ds-gallery__slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+.ds-gallery__slide.is-ok img {
+  opacity: 1;
+}
+/* 화살표 — 그림 위에서 보이게 불투명 면 · 손가락 기기는 쓸기라 감춤 */
+/* 세로 가운데는 top 50% + translate(누름 transform 과 별개 속성) · 폭 · 높이는 버튼 크기로 둘 다 정함 — 위아래를 붙여 자동 여백으로 가운데 잡으면 WebKit 이 누를 때 높이를 다시 푼다 */
+.ds-gallery__nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: var(--_btn-h);
+  height: var(--_btn-h);
+  display: none;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-sm);
+}
+/* 화살표는 틀에 고정 — 버튼 누름(0.5px 내려감)도 끔 */
+.ds-gallery .ds-gallery__nav:active:not(:disabled) {
+  transform: none;
+}
+.ds-gallery__nav--prev {
+  left: var(--spacing-xs);
+}
+.ds-gallery__nav--next {
+  right: var(--spacing-xs);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-gallery__nav {
+    display: inline-grid;
+  }
+  .ds-gallery__nav:hover:not(:disabled) {
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+  }
+}
+/* 포커스 — 버튼 그림자와 링을 한 목록으로 */
+.ds-gallery__nav:focus-visible {
+  box-shadow: var(--shadow-sm), var(--shadow-focus-ring);
+}
+.ds-gallery__nav:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+/* 좁은 칸(폭 200 미만) — 두 화살표가 가운데 줄의 절반 이상 · 넓이 10% 이상을 가리므로 감춤(점 · 쓸기 · ← → 키는 그대로) */
+@container (max-width: 199px) {
+  .ds-gallery__nav {
+    display: none;
+  }
+}
+/* 가운데는 배치로(left · right 0 + margin auto · 내용 폭) — 장 수 글이 반 픽셀에 걸리지 않게 */
+.ds-gallery__dots,
+.ds-gallery__count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin-inline: auto;
+  bottom: var(--spacing-xs);
+}
+.ds-gallery__dots {
+  display: flex;
+  gap: var(--spacing-3xs);
+}
+/* 고정 — 점 크기(누름 자리는 버튼 높이) */
+.ds-gallery__dots button {
+  display: grid;
+  place-items: center;
+  height: var(--size-control-xs);
+  padding: 0 var(--spacing-4xs);
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ds-gallery__dots button::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-media-fg-muted);
+  box-shadow: 0 0 0 1px var(--color-media-ring);
+  transition: width var(--transition-normal);
+}
+.ds-gallery__dots button[aria-current="true"]::before {
+  width: 16px;
+  background: var(--color-text-inverse);
+}
+.ds-gallery__count {
+  padding: var(--spacing-4xs) var(--spacing-xs);
+  border-radius: var(--radius-full);
+  background: var(--color-media-scrim);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-gallery__dots button::before {
+    transition: none;
+  }
+  .ds-gallery__slide {
+    animation: none;
+  }
+}

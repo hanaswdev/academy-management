@@ -1,0 +1,91 @@
+/* 움직임 공통 — 동작 줄이기 · 상태 전환(누르는 컴포넌트의 색 · 자리 · 새로 생기는 것) · 컴포넌트 규칙 뒤에 와서 transition 을 정한다 */
+/* ── 동작 줄이기 — 움직임을 끄고 결과만(도는 표시는 그대로) ── */
+@media (prefers-reduced-motion: reduce) {
+  :is([class^="ds-"], [class*=" ds-"]):not(.ds-spinner),
+  :is([class^="ds-"], [class*=" ds-"])::before,
+  :is([class^="ds-"], [class*=" ds-"])::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ── 펼침 · 접힘 — 줄 · 가지 · 내용 칸은 한 규칙(Collapse 한 곳 — Accordion · Tree · Sidebar 묶음 · CodeBlock · CheckboxGroup 나무 · OrgPicker 고른 목록 묶음): 높이만 0 → 내용 높이로 열리고 내용은 제자리(옮기거나 옅게 하지 않음) · 셰브런 회전.
+   시간 · 곡선은 --transition-fold — 내용이 240 보다 길면 늘린다(500 에서 멈춤 · foldMs — Collapse 가 여닫을 때 묶음에 줌). 안 칸은 제 높이(align-self: start)라 여닫을 때 내용 높이를 잰다. 움직임 없이 바로 열 때는 is-instant ── */
+.ds-collapse {
+  transition: grid-template-rows var(--transition-fold);
+}
+.ds-collapse > div {
+  align-self: start;
+}
+.ds-collapse.is-instant {
+  transition: none;
+}
+/* 보기 전환(ViewSwitch) 높이도 같은 규칙 — 바뀌기 전 높이 → 새 높이 · 값이 바뀔 때는 넘기며 같이(전환 꼴의 토큰은 컴포넌트가 줌) */
+.ds-views.is-sizing {
+  transition: height var(--transition-normal);
+}
+:is(.ds-check-tree__row, .ds-li--line-vertical) > * {
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    outline-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+/* 셰브런 회전 — 펼침과 같은 토큰(Tree · Banner · OrgPicker 더 보기 · ShowMore 셰브런도 제 CSS 에서 fold) · 목록 팝업 셰브런은 normal */
+.ds-acc__chev,
+.ds-li__fold,
+.ds-code__toggle svg,
+.ds-sidebar__chev {
+  transition: transform var(--transition-fold);
+}
+.ds-dd__chev {
+  transition: transform var(--transition-normal);
+}
+
+/* ── 상태 전환 — 누르는 컴포넌트의 색 · 바탕 · 테두리는 fast, 자리 · 회전은 normal, 새로 생기는 것은 옅게 나타남 ── */
+.ds-ib,
+.ds-chip,
+.ds-chip__x,
+.ds-tabs button,
+.ds-tabbar button,
+.ds-opt,
+.ds-cal__cell,
+.ds-cal__arrow,
+.ds-wheel__item,
+.ds-li,
+.ds-table tbody tr,
+.ds-pg__n,
+.ds-acc__head,
+.ds-sidebar__item,
+.ds-sidebar__ri,
+.ds-search-btn,
+.ds-toast__close,
+.ds-banner__close,
+.ds-sidebar__toggle,
+.ds-sidebar__acc,
+.ds-header__me,
+.ds-banner__action,
+.ds-field__clear,
+.ds-file--drop,
+.ds-stepper__dot,
+.ds-stepper__text b,
+.ds-stepper li::before,
+.ds-stepper li::after {
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    outline-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+.ds-dd[aria-haspopup="listbox"][aria-expanded="true"] .ds-dd__chev {
+  transform: rotate(180deg);
+}
+.ds-field__clear,
+.ds-chip > svg,
+.ds-banner,
+.ds-file__list li {
+  animation: ds-fade var(--transition-fast) both;
+}

@@ -1,0 +1,61 @@
+/* ── FieldGroup — 묶음 이름 · 설명(오류) · 칸 사이 16 · 가로는 640 이상에서만 ── */
+.ds-fieldgroup {
+  display: grid;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* legend 는 fieldset 의 격자 칸이 아니어서 gap 이 닿지 않는다 — 이름표 ↔ 내용 xs 는 margin 으로 · 설명은 이름표에 3xs */
+.ds-fieldgroup__label {
+  margin-bottom: var(--spacing-xs);
+  padding: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+.ds-fieldgroup__desc {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.ds-fieldgroup__label + .ds-fieldgroup__desc {
+  margin-top: calc(var(--spacing-3xs) - var(--spacing-xs));
+}
+.ds-fieldgroup.is-error .ds-fieldgroup__desc {
+  color: var(--tone-red-text);
+}
+.ds-fieldgroup__body {
+  display: grid;
+  gap: var(--spacing-md);
+}
+@media (min-width: 640px) {
+  .ds-fieldgroup--row .ds-fieldgroup__body {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+/* inline — 이름표 왼쪽 · 이름표 칸 = 묶음에서 가장 긴 이름표(상한 40%) · 이름표 ↔ 칸 12 · 이름표 첫 줄을 칸 박스 가운데에 맞추고 여러 줄이면 아래로 */
+@media (min-width: 640px) {
+  .ds-fieldgroup--inline .ds-fieldgroup__body {
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    column-gap: var(--spacing-sm);
+  }
+  .ds-fieldgroup--inline .ds-fieldgroup__body > * {
+    grid-column: 1 / -1;
+  }
+  .ds-fieldgroup--inline .ds-field {
+    grid-template-columns: subgrid;
+    column-gap: var(--spacing-sm);
+    align-items: start;
+  }
+  .ds-fieldgroup--inline .ds-field > * {
+    grid-column: 2;
+  }
+  .ds-fieldgroup--inline .ds-field > .ds-field__label {
+    grid-column: 1;
+    padding-top: calc((var(--size-field) - var(--line-height-sm)) / 2);
+  }
+}

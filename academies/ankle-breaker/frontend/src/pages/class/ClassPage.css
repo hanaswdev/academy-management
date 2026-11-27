@@ -1,0 +1,629 @@
+/* 수업관리: 커리큘럼(13)・할인(14)・가격(15) */
+
+.cls-toolbar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+.cls-strong {
+  font-weight: var(--font-weight-semibold);
+}
+.cls-muted {
+  color: var(--color-text-tertiary);
+}
+.cls-note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary-strong);
+}
+.cls-hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.cls-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3xs);
+}
+.cls-two {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-4xs);
+}
+.cls-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-lg);
+  align-items: start;
+}
+.cls-form-row--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cls-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-xl);
+  align-items: start;
+}
+@media (max-width: 1023px) {
+  .cls-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .cls-form-row,
+  .cls-form-row--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── 커리큘럼: 과목 목록 + 상세 ── */
+.cls-curriculum {
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--spacing-5xl) * 6)) minmax(0, 1fr);
+  gap: var(--spacing-xl);
+  align-items: start;
+}
+@media (max-width: 1023px) {
+  .cls-curriculum {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cls-subjects {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.cls-subject {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-xs) var(--spacing-2xs);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  cursor: pointer;
+}
+.cls-subject:hover {
+  background: var(--color-surface-hover);
+}
+.cls-subject.is-selected {
+  background: var(--color-surface-selected);
+}
+.cls-subject.is-dragging {
+  position: relative;
+  z-index: 1;
+  opacity: 0.8;
+}
+.cls-subject.is-off .cls-subject__name {
+  color: var(--color-text-tertiary);
+}
+.cls-subject__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4xs);
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cls-subject__name {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cls-subject__count {
+  flex: none;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.cls-subject-head {
+  display: flex;
+  gap: var(--spacing-lg);
+  align-items: flex-start;
+}
+.cls-subject-head__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .cls-subject-head {
+    flex-direction: column;
+  }
+}
+.cls-image {
+  flex: none;
+  width: calc(var(--spacing-5xl) * 2.5);
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  background: var(--color-fill);
+  color: var(--color-text-tertiary);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.cls-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cls-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+.cls-step {
+  display: flex;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-primary);
+}
+.cls-step.is-dragging {
+  position: relative;
+  z-index: 1;
+  opacity: 0.85;
+}
+.cls-step.is-off {
+  background: var(--color-fill);
+  color: var(--color-text-secondary);
+}
+.cls-step__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+.cls-step__title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+.cls-step__title h3 {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+.cls-step__seq {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.cls-step__actions {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-3xs);
+}
+.cls-check {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-md);
+  background: var(--tone-green-soft);
+}
+.cls-check__label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--tone-green-text);
+}
+.cls-check__item {
+  display: flex;
+  gap: var(--spacing-3xs);
+  font-size: var(--font-size-sm);
+}
+.cls-check__item svg {
+  flex: none;
+  margin-top: var(--spacing-4xs);
+  color: var(--tone-green-text);
+}
+.cls-curr__label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+.cls-curr {
+  margin: 0;
+  padding-left: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4xs);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+}
+
+/* 클래스 체크리스트 */
+.cls-guides {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.cls-guide {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: var(--size-row-default);
+  background: var(--color-bg-primary);
+}
+.cls-guide + .cls-guide {
+  border-top: 1px solid var(--color-border-row);
+}
+.cls-guide.is-dragging {
+  position: relative;
+  z-index: 1;
+  opacity: 0.8;
+}
+.cls-guide.is-off .cls-guide__text {
+  color: var(--color-text-tertiary);
+}
+.cls-guide > svg {
+  flex: none;
+  color: var(--tone-green-text);
+}
+.cls-guide__text,
+.cls-guide__edit {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+}
+.cls-guide__actions {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+}
+.cls-add {
+  display: flex;
+  gap: var(--spacing-xs);
+  align-items: flex-start;
+}
+.cls-add > :first-child {
+  flex: 1 1 auto;
+}
+
+/* 나란히 놓는 두 칸(최소・최대 나이)은 같은 폭 */
+.cls-pair {
+  display: flex;
+  gap: var(--spacing-xs);
+  align-items: flex-start;
+}
+.cls-pair > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* ── 할인 ── */
+.cls-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xl);
+  align-items: flex-end;
+}
+.cls-rules__rate {
+  flex: none;
+  width: calc(var(--spacing-5xl) * 2.5);
+}
+.cls-order {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3xs);
+  font-size: var(--font-size-xs);
+}
+.cls-order li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+}
+.cls-order svg {
+  color: var(--color-text-tertiary);
+}
+.cls-tiers {
+  width: 100%;
+}
+.cls-tiers input {
+  min-width: 0;
+}
+.cls-tier-cell {
+  display: block;
+  min-width: calc(var(--spacing-5xl) * 1.5);
+}
+.cls-calc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3xs);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.cls-calc__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+.cls-calc__row--total {
+  padding-top: var(--spacing-xs);
+  border-top: 1px solid var(--color-border-row);
+  font-weight: var(--font-weight-bold);
+}
+.cls-calc__row--minus > :last-child {
+  color: var(--tone-red-text);
+}
+
+/* ── 가격 ── */
+.cls-num {
+  font-variant-numeric: tabular-nums;
+}
+.cls-error {
+  font-size: var(--font-size-xs);
+  color: var(--color-error);
+}
+.cls-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+.cls-field-clear {
+  margin-top: calc(var(--font-size-sm) * 1.5 + var(--spacing-4xs));
+}
+.cls-subject-pick {
+  flex: none;
+  min-width: calc(var(--spacing-5xl) * 2);
+  align-self: center;
+  font-size: var(--font-size-sm);
+}
+
+/* ── 수업시간표(17) ── */
+.cls-toolbar--bar {
+  display: flex;
+  justify-content: space-between;
+}
+.cls-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm) var(--spacing-lg);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary-strong);
+}
+.cls-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+}
+.cls-legend__dot {
+  width: var(--spacing-xs);
+  height: var(--spacing-xs);
+  border-radius: var(--radius-full);
+  background: var(--coach, var(--color-border-strong));
+}
+.cls-legend__private {
+  margin-left: auto;
+}
+.cls-legend__box {
+  width: var(--spacing-sm);
+  height: var(--spacing-xs);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.cls-week {
+  --cls-slot: var(--size-control-md);
+  --cls-time: calc(var(--spacing-5xl) + var(--spacing-xs));
+  overflow-x: auto;
+}
+.cls-week__head,
+.cls-week__body {
+  display: grid;
+  grid-template-columns: var(--cls-time) repeat(7, minmax(calc(var(--spacing-5xl) * 2), 1fr));
+  min-width: calc(var(--spacing-5xl) * 15);
+}
+.cls-week__head {
+  border-bottom: 1px solid var(--color-border-row);
+  background: var(--color-bg-subtle);
+}
+.cls-week__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-4xs);
+  padding: var(--spacing-2xs) var(--spacing-3xs);
+  border-left: 1px solid var(--color-border-row);
+  min-width: 0;
+}
+.cls-week__dow {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+.cls-week__date {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  padding: 0 var(--spacing-2xs);
+  border-radius: var(--radius-full);
+}
+.cls-week__day.is-red .cls-week__dow,
+.cls-week__day.is-red .cls-week__date,
+.cls-week__hol {
+  color: var(--tone-red-text);
+}
+.cls-week__day.is-today .cls-week__date {
+  background: var(--color-action-primary);
+  color: var(--color-text-inverse);
+}
+.cls-week__hol {
+  font-size: var(--font-size-xs);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cls-week__times {
+  display: grid;
+  grid-template-rows: repeat(var(--rows), var(--cls-slot));
+}
+.cls-week__times span {
+  padding-right: var(--spacing-2xs);
+  text-align: right;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-50%);
+}
+.cls-week__col {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(var(--rows), var(--cls-slot));
+  border-left: 1px solid var(--color-border-row);
+  cursor: cell;
+}
+.cls-week__col.is-today {
+  background: var(--color-surface-selected);
+}
+.cls-week__line {
+  border-top: 1px dashed var(--color-border-row);
+}
+.cls-week__line.is-hour {
+  border-top-style: solid;
+}
+
+.cls-block {
+  --coach: var(--color-border-strong);
+  position: absolute;
+  top: calc(var(--top) * var(--cls-slot) / 30);
+  height: calc(var(--len) * var(--cls-slot) / 30 - var(--spacing-4xs));
+  left: calc(100% / var(--lanes) * var(--lane) + var(--spacing-4xs));
+  width: calc(100% / var(--lanes) - var(--spacing-4xs) * 2);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-4xs);
+  padding: var(--spacing-4xs) var(--spacing-2xs);
+  overflow: hidden;
+  border: 0;
+  border-left: var(--spacing-4xs) solid var(--coach);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--coach) 14%, var(--color-bg-primary));
+  font: inherit;
+  text-align: left;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.cls-block:hover {
+  background: color-mix(in srgb, var(--coach) 24%, var(--color-bg-primary));
+}
+.cls-block:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+.cls-block.is-private {
+  background: var(--color-bg-primary);
+  border: 1px dashed var(--coach);
+  border-left: var(--spacing-4xs) solid var(--coach);
+}
+.cls-block.is-cancelled {
+  background: repeating-linear-gradient(135deg, var(--color-fill) 0 var(--spacing-3xs), var(--color-bg-primary) var(--spacing-3xs) var(--spacing-xs));
+  border-left-color: var(--color-border-strong);
+  color: var(--color-text-secondary);
+}
+.cls-block.is-cancelled .cls-block__title {
+  text-decoration: line-through;
+}
+/* 레슨 종류 뱃지 — Tag sm보다 작게(블록 안 전용), 톤 색은 data-tone */
+.cls-block__type {
+  flex: none;
+  padding: 0 var(--spacing-3xs);
+  border-radius: var(--radius-full);
+  background: var(--tone-soft);
+  color: var(--tone-text);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
+  white-space: nowrap;
+}
+.cls-block.is-cancelled .cls-block__type {
+  background: var(--color-fill);
+  color: var(--color-text-secondary);
+}
+.cls-block__title,
+.cls-block__meta,
+.cls-block__count {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cls-block__title {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+.cls-block__meta,
+.cls-block__count {
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-secondary-strong);
+  font-variant-numeric: tabular-nums;
+}
+.cls-more {
+  position: absolute;
+  top: calc(var(--top) * var(--cls-slot) / 30 + var(--spacing-4xs));
+  right: var(--spacing-4xs);
+  z-index: 1;
+  padding: 0 var(--spacing-2xs);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+.cls-more-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.cls-more-list button {
+  width: 100%;
+  padding: var(--spacing-2xs) var(--spacing-xs);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.cls-more-list button:hover {
+  background: var(--color-surface-hover);
+}

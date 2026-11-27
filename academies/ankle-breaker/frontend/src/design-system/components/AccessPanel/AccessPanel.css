@@ -1,0 +1,109 @@
+/* ── AccessPanel — 리스트 카드 하나(variant plain 은 끝에서 끝): 헤더(사람 · 「n / N 접근 가능」) · 도구 줄(찾기 · 세그먼트) · 줄 칸(스크롤 · 줄 사이 선 없음)
+   좌우는 줄 좌우(폰 16 · PC 24) · 헤더 위아래는 목록 헤더 띠 값(폰 12 · PC 10) · 놓인 곳에 높이가 있으면 채우고 줄 칸만 스크롤 ── */
+.ds-access {
+  --_ap-x: var(--_lc-x);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+/* plain — 끝에서 끝 · 헤더 · 도구 줄 좌우 = 카드 없는 묶음 줄 좌우(PC 24 · 폰 16) · 패널 몸통(시트 · 창 · 드로어 · 팝오버) 안은 옆 여백 목록이라 0 */
+.ds-access.ds-list--plain {
+  --_ap-x: var(--spacing-xl);
+}
+@media (max-width: 639px) {
+  .ds-access.ds-list--plain {
+    --_ap-x: var(--spacing-md);
+  }
+}
+:is(
+    .ds-sheet__body,
+    .ds-modal__body,
+    .ds-drawer__body,
+    .ds-popover__body,
+    [data-list="inset"]
+  )
+  .ds-access.ds-list--plain {
+  --_ap-x: 0;
+}
+.ds-access > .ds-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.ds-access__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  min-width: 0;
+  padding: var(--spacing-md) var(--_ap-x) 0;
+}
+.ds-access__who {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+.ds-access__name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3xs);
+  min-width: 0;
+}
+.ds-access__name > :is(strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-access__name > strong {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-base);
+}
+.ds-access__name > small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+/* 「n / N 접근 가능」 — 허용 수는 크게 · 나머지는 보조 글 · 숫자 자릿수 폭 고정 */
+.ds-access__count {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-2xs);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ds-access__count > b {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+.ds-access__count > span {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+/* 도구 줄 — 검색 필드가 남는 폭(최소 160 · 모자라면 세그먼트가 아래 줄로) */
+.ds-access__tools {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--_ap-x) var(--spacing-xs);
+}
+.ds-access__find {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.ds-access__body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ds-access__empty {
+  padding: var(--spacing-xl) var(--_ap-x);
+}

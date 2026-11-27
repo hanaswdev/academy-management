@@ -1,0 +1,123 @@
+/* 스크림 · 창 공통 — Modal · BottomSheet · Sidebar 드로어 · 폰 고르기 창의 스크림 · 열고 닫는 움직임 · 키보드 위 자리 */
+/* ── Scrim · Modal · Bottom Sheet ─────────────────────── */
+.ds-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-md);
+  background: var(--color-bg-overlay);
+  animation: ds-fade var(--transition-fast) both;
+}
+.ds-scrim--top {
+  z-index: calc(var(--z-overlay) + 1);
+}
+@keyframes ds-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ds-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@media (max-width: 639px) {
+  .ds-scrim {
+    align-items: end;
+    padding: 0;
+  }
+}
+@keyframes ds-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+.ds-scrim--sheet {
+  align-items: end;
+  padding: 0;
+}
+@media (min-width: 640px) {
+  .ds-scrim--sheet:has(.ds-sheet) {
+    place-items: center;
+    padding: var(--spacing-md);
+  }
+}
+
+/* ── Sidebar ──────────────────────────────────────────── */
+/* 드로어(1024 미만 · open) — 왼쪽에서 밀려 나오는 펼친 패널 · 들어올 때 smooth · 나갈 때 normal(창과 같은 값) */
+.ds-scrim.ds-scrim--drawer {
+  place-items: stretch start;
+  padding: 0;
+}
+
+/* ── 나갈 때 움직임(usePresence) — 닫는 동안 is-closing · 들어온 뒤 is-in(폭 경계를 넘어도 들어오는 움직임이 다시 돌지 않게) ── */
+@keyframes ds-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ds-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes ds-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+.ds-scrim.is-closing {
+  animation: ds-fade-out var(--transition-normal) both;
+  pointer-events: none;
+}
+.ds-modal.is-closing,
+.ds-sheet.is-closing {
+  animation: ds-pop-out var(--transition-normal) both;
+}
+.ds-pop.is-closing {
+  animation: ds-fade-out var(--transition-fast) both;
+  pointer-events: none;
+}
+@media (max-width: 639px) {
+  .ds-modal.is-closing,
+  .ds-sheet.is-closing {
+    animation: ds-sheet-out var(--transition-normal) both;
+  }
+}
+.ds-scrim.is-in,
+.ds-modal.is-in,
+.ds-sheet.is-in,
+.ds-pop.is-in {
+  animation: none;
+}
+
+/* ── Modal — 639px 이하에서도 가운데 모달(OS 경고창 꼴) · 아래 시트는 BottomSheet 몫 ── */
+@media (max-width: 639px) {
+  .ds-scrim.ds-scrim--center {
+    align-items: center;
+    padding: var(--spacing-lg);
+  }
+}
+
+/* ── 화면 키보드 위로 — 키보드가 화면을 줄이지 않고 덮는 기기(iOS 웹뷰)에서 모달 · 시트 · 폰 고르기 창을 키보드 위 · 보이는 높이 안으로 ── */
+.ds-scrim.is-kb {
+  padding-bottom: var(--ds-kb);
+}
+.ds-scrim.is-kb > :is(.ds-sheet, .ds-modal, .ds-pop--dialog) {
+  max-height: calc(100dvh - var(--ds-kb) - var(--spacing-xl));
+}
+
+/* ── 모달 · 시트 — 긴 글이 창을 화면 밖으로 넓히지 않음 ── */
+.ds-scrim {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ds-sheet__head h2,
+.ds-modal h2,
+.ds-modal p,
+.ds-opt__text {
+  overflow-wrap: anywhere;
+}

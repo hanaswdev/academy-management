@@ -1,0 +1,192 @@
+/* 회원관리: 멤버・등록(19)・상담(20) */
+
+.mbr-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+}
+.mbr-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+.mbr-strong {
+  font-weight: var(--font-weight-semibold);
+}
+.mbr-muted {
+  color: var(--color-text-tertiary);
+}
+.mbr-note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary-strong);
+}
+.mbr-hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.mbr-two {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-4xs);
+}
+.mbr-overdue {
+  color: var(--color-error);
+  font-weight: var(--font-weight-semibold);
+}
+.mbr-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-lg);
+  align-items: start;
+}
+.mbr-form-row--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 767px) {
+  .mbr-form-row,
+  .mbr-form-row--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.mbr-pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 금액 요약 */
+.mbr-sum {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--spacing-3xs) var(--spacing-md);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.mbr-sum dt {
+  color: var(--color-text-secondary);
+}
+.mbr-sum dd {
+  margin: 0;
+  text-align: right;
+}
+.mbr-sum .is-total {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+/* 월간 달력(멤버 상세, 그룹 수강 날짜 고르기) */
+.mbr-cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--spacing-4xs);
+}
+.mbr-cal__head {
+  padding: var(--spacing-3xs) 0;
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.mbr-cal__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-4xs);
+  min-height: var(--spacing-3xl);
+  padding: var(--spacing-3xs) 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+.mbr-cal__day.is-empty {
+  visibility: hidden;
+}
+.mbr-cal__day:disabled {
+  color: var(--color-text-tertiary);
+}
+.mbr-cal__day:not(:disabled) {
+  cursor: pointer;
+}
+.mbr-cal__day:not(:disabled):hover {
+  background: var(--color-fill);
+}
+.mbr-cal__day:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+.mbr-cal__day.is-today .mbr-cal__num {
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+}
+.mbr-cal__day.is-selected {
+  background: var(--color-surface-selected);
+}
+.mbr-cal__day.is-picked {
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+.mbr-cal__day.is-full {
+  text-decoration: line-through;
+}
+.mbr-cal__dots {
+  display: inline-flex;
+  gap: var(--spacing-4xs);
+  min-height: var(--spacing-3xs);
+}
+.mbr-dot {
+  width: var(--spacing-3xs);
+  height: var(--spacing-3xs);
+  border-radius: var(--radius-full);
+  background: var(--tone-dot, var(--color-text-tertiary));
+}
+.mbr-cal__sub {
+  font-size: var(--font-size-2xs);
+  color: inherit;
+  opacity: 0.8;
+}
+.mbr-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.mbr-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+}
+
+/* 날짜 고르기 목록(체험・보강・이월) */
+.mbr-pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3xs);
+  max-height: calc(var(--spacing-3xl) * 6);
+  overflow: auto;
+}
+
+/* 개인 수업 시간 */
+.mbr-slot-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: var(--spacing-xs);
+  align-items: end;
+}
+.mbr-slot-add--3 {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+@media (max-width: 767px) {
+  .mbr-slot-add {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

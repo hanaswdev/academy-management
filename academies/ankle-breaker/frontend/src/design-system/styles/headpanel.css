@@ -1,0 +1,166 @@
+/* ── 상단 바 펼침 패널 — AppHeader · PageHeader `panel`: 헤더 아래 화면 폭 패널 · 본문을 밀지 않고 덮음 · 열린 동안 바도 패널과 같은 불투명 면 ──
+   겹침은 헤더의 쌓임 맥락(--z-header) 안 — 바 > 패널 > 스크림(폰) > 본문.
+   움직임은 BottomSheet 와 같은 결 — 열 때 --transition-sheet · 닫을 때 --transition-normal. 바 면 · 패널 · 스크림이 같은 길이로 바뀐다 */
+.has-panel {
+  transition:
+    background-color var(--transition-normal),
+    box-shadow var(--transition-normal),
+    border-color var(--transition-normal),
+    -webkit-backdrop-filter var(--transition-normal),
+    backdrop-filter var(--transition-normal);
+}
+.has-panel.is-panel-open {
+  transition:
+    background-color var(--transition-sheet),
+    box-shadow var(--transition-sheet),
+    border-color var(--transition-sheet),
+    -webkit-backdrop-filter var(--transition-sheet),
+    backdrop-filter var(--transition-sheet);
+}
+.has-panel:not(.is-sticky) {
+  position: relative;
+}
+.has-panel.is-panel-open:not(.is-sticky) {
+  z-index: var(--z-header);
+}
+/* 열린 동안 바 — 패널과 한 면(불투명 bg-primary) · 바와 패널 사이 선 · 그림자 없음(그림자는 패널 아래로) */
+.ds-header.is-panel-open,
+.ds-pagehead.is-panel-open {
+  border-bottom-color: transparent;
+  background-color: var(--color-bg-primary);
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+  box-shadow: none;
+}
+.is-panel-open.is-edge-fade::after {
+  opacity: 0;
+}
+.is-panel-press {
+  cursor: pointer;
+}
+.ds-hpanel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(
+    100dvh - var(--ds-hpanel-top, 0px) -
+      var(--safe-b, env(safe-area-inset-bottom, 0px))
+  );
+  background: var(--color-bg-primary);
+  box-shadow:
+    0 1px 0 var(--tone-gray-border),
+    var(--shadow-lg);
+  cursor: auto;
+  --_hp-shade: calc(-1 * var(--spacing-2xl));
+  animation: ds-hpanel-in var(--transition-sheet) backwards;
+}
+.ds-hpanel.is-closing {
+  animation: ds-hpanel-out var(--transition-normal) both;
+}
+/* 패널은 높이 0 에서 아래로 드러나고(clip-path — 배치 · 안쪽 스크롤 자리는 그대로 · 끝 자리에 남는 것 없음),
+   내용은 패널보다 늦게 나타나 겹쳐 끝난다. 닫을 때는 내용이 먼저 사라지고 패널이 위로 접힌다.
+   잘라 내는 틀은 옆 · 아래로 --spacing-2xl 넓혀 패널 그림자가 움직임 끝에 튀지 않게 한다 */
+/* 몸통 — 스크롤 칸(ScrollArea · 겹쳐 뜨는 핸들)이 패널 높이 안에서 넘기고 보는 칸이 여백을 가짐 */
+.ds-hpanel__scroll {
+  flex: 1 1 auto;
+}
+.ds-hpanel__body {
+  padding: var(--spacing-md) var(--spacing-md)
+    calc(var(--spacing-md) + var(--safe-b, env(safe-area-inset-bottom, 0px)));
+  overscroll-behavior: contain;
+  animation: ds-hpanel-body-in var(--transition-sheet) backwards;
+}
+.ds-hpanel.is-closing .ds-hpanel__body {
+  animation: ds-hpanel-body-out var(--transition-normal) both;
+}
+@keyframes ds-hpanel-in {
+  from {
+    clip-path: inset(0 var(--_hp-shade) 100% var(--_hp-shade));
+  }
+  to {
+    clip-path: inset(0 var(--_hp-shade) var(--_hp-shade) var(--_hp-shade));
+  }
+}
+@keyframes ds-hpanel-out {
+  0%,
+  30% {
+    clip-path: inset(0 var(--_hp-shade) var(--_hp-shade) var(--_hp-shade));
+  }
+  100% {
+    clip-path: inset(0 var(--_hp-shade) 100% var(--_hp-shade));
+  }
+}
+@keyframes ds-hpanel-body-in {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ds-hpanel-body-out {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+/* 폰 스크림 — 바 아래부터 화면 끝까지 · 누르면 닫힘(헤더 쌓임 맥락 안 맨 아래) */
+.ds-hpanel__scrim {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  height: 100dvh;
+  background: var(--color-bg-overlay);
+  cursor: auto;
+  animation: ds-fade var(--transition-sheet) both;
+}
+.ds-hpanel__scrim.is-closing {
+  animation: ds-fade-out var(--transition-normal) both;
+}
+/* 제목을 여는 버튼(panelTrigger title · header) — 제목 글 + ⌄ */
+.ds-header__toggle:not(.ds-ib) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+  min-width: 0;
+  max-width: 100%;
+  margin-inline-start: calc(-1 * var(--spacing-3xs));
+  padding: 0 var(--spacing-3xs);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ds-header__title.ds-header__toggle {
+  flex: 0 1 auto;
+  margin-inline-start: 0;
+}
+.ds-header__toggle span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ds-header__toggle svg {
+  flex: none;
+  transition: transform var(--transition-fast);
+}
+.ds-header__toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-header__toggle:not(.ds-ib):hover {
+    background: var(--color-surface-hover);
+  }
+}

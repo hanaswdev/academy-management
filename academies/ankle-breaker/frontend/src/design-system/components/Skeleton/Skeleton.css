@@ -1,0 +1,43 @@
+/* ── Loading · Skeleton ───────────────────────────────── */
+/* 고정 — 글 한 줄 뼈대 높이 */
+.ds-sk {
+  display: block;
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--gradient-skeleton) 0 0 / 200% 100%;
+  animation: ds-sk 1.2s linear infinite;
+}
+.ds-sk--circle {
+  flex: none;
+  border-radius: 50%;
+}
+@keyframes ds-sk {
+  to {
+    background-position: -200% 0;
+  }
+}
+.ds-sk-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs);
+}
+.ds-sk-row > span {
+  flex: 1;
+  display: grid;
+  gap: var(--spacing-xs);
+}
+.ds-sk-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs);
+}
+.ds-sk-cards > div,
+.ds-sk-text {
+  display: grid;
+  gap: var(--spacing-xs);
+}
+.ds-sk-text {
+  padding: var(--spacing-sm);
+}

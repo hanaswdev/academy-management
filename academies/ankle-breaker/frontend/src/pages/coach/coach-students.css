@@ -1,0 +1,62 @@
+/* 코칭스태프 > 수강생 (24_COACH_STUDENTS.md) — 폰 우선 */
+
+.cst-guide,
+.cst-check {
+  margin: 0;
+  padding-left: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--color-text-primary);
+}
+
+.cst-plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cst-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-xs) var(--spacing-sm);
+}
+
+.cst-toolbar__coach {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: var(--dialog-width-sm);
+}
+
+.cst-sub {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--color-text-secondary);
+}
+
+.cst-label {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.cst-pre {
+  white-space: pre-line;
+}
+
+/* 신장・체중, 과목・step 두 칸(360 폭에서도 나란히) */
+.cst-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--spacing-sm);
+}
+
+/* 보강・이월로 빠진 학생은 흐리게 */
+.cst-moved {
+  opacity: 0.6;
+}

@@ -1,0 +1,14 @@
+/* ── 칸 높이 부드럽게(Collapse) — 자르기는 묶음 박스 세로(overflow-y: clip): 0fr ↔ 1fr 사이에서 안 칸이 묶음보다 작게 계산돼도(fr 합 < 1)
+   보이는 높이 = 묶음 높이라 여닫는 동안 묶음 아래에 빈 틈이 없다(선 있는 나무의 선 · 줄이 끊기지 않음) · 가로는 자르지 않아 초점 테두리가 남음 ── */
+.ds-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  overflow-y: clip;
+}
+.ds-collapse.is-open {
+  grid-template-rows: 1fr;
+}
+.ds-collapse > div {
+  min-height: 0;
+  overflow: visible;
+}

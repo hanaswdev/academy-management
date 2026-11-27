@@ -1,0 +1,144 @@
+/* ── Field (Text Field · Dropdown · Date Picker 공통) ──── */
+.ds-field--underline .ds-field__box {
+  border-radius: 0;
+  padding-left: 0;
+  background: none;
+  box-shadow: inset 0 -1px 0 var(--color-border-strong);
+}
+.ds-field--underline .ds-field__box:is(:focus-visible, :has(:focus-visible)) {
+  box-shadow: inset 0 -2px 0 var(--color-action-primary);
+}
+/* 올림은 그 칸 밑줄만 한 단 진하게 — 공통 올림의 테 링(field.css)을 이 꼴에서는 밑줄로 바꿈 */
+@media (hover: hover) and (pointer: fine) {
+  .ds-field--underline:not(.is-error)
+    .ds-field__box:hover:not(:focus-visible, :has(:focus-visible)):not(
+      :disabled
+    ):not([aria-expanded="true"]) {
+    box-shadow: inset 0 -1px 0
+      color-mix(
+        in srgb,
+        var(--color-border-strong),
+        var(--color-text-primary) 28%
+      );
+  }
+}
+/* 꺼진 밑줄형 — 면을 채우지 않고 밑줄 자리만 나눔 선(--color-border)으로 */
+.ds-field--underline.is-disabled .ds-field__box {
+  background: none;
+  box-shadow: inset 0 -1px 0 var(--tone-gray-border);
+}
+.ds-field--underline.is-error .ds-field__box,
+.ds-field--underline.is-error
+  .ds-field__box:is(:focus-visible, :has(:focus-visible)) {
+  box-shadow: inset 0 -2px 0 var(--color-error);
+}
+
+/* ── TextField limit 글자 수 — 아래 줄 왼쪽 도움말 · 오른쪽 「n / limit」 · 넘으면 오류 모양 ── */
+.ds-field__foot {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  min-height: var(--line-height-sm);
+}
+.ds-field__foot .ds-field__hint {
+  flex: 1;
+  min-width: 0;
+}
+.ds-field__count {
+  flex: none;
+  margin-left: auto;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-sm);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.ds-field__count.is-over {
+  color: var(--tone-red-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ── TextField multiline · suffix ── */
+.ds-field__box--multi {
+  align-items: flex-start;
+  height: auto;
+  padding-block: var(--spacing-xs);
+}
+.ds-field__box--multi .ds-field__input {
+  height: auto;
+  field-sizing: content;
+  min-height: calc(3 * var(--_field-line));
+  max-height: calc(12 * var(--_field-line));
+  line-height: var(--_field-line);
+  resize: none;
+}
+/* 높이를 정한 여러 줄 칸(height) — 칸(테두리 박스)이 처음부터 그 높이 그대로 · 입력은 칸 안 높이를 채우고 넘치는 내용은 칸 안 스크롤 */
+.ds-field__box--multi.is-h {
+  height: var(--ds-h);
+}
+.ds-field__box--multi.is-h .ds-field__input {
+  align-self: stretch;
+  min-height: 0;
+  max-height: none;
+}
+.ds-field__box--multi .ds-field__icon {
+  margin-top: var(--spacing-4xs);
+}
+.ds-field__prefix,
+.ds-field__suffix {
+  flex: none;
+  color: var(--color-text-tertiary);
+  font-size: var(--_field-font, var(--font-size-sm));
+  white-space: nowrap;
+}
+
+/* ── 숫자 칸 증감 버튼(stepper) — 값 끝 − · + · 지우기 버튼과 같은 꼴 ── */
+.ds-field__steps {
+  flex: none;
+  display: flex;
+  gap: var(--spacing-3xs);
+  margin-right: calc(var(--spacing-3xs) * -1);
+}
+.ds-field__step {
+  width: var(--size-control-xs);
+  height: var(--size-control-xs);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(
+    --ds-fill
+  ); /* 놓인 칸 위 회색 채움(다크 칸 면 위 1.15) · 상태 층은 그 위에 */
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.ds-field__step:disabled {
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-field__step:not(:disabled):hover {
+    background: linear-gradient(var(--color-surface-hover) 0 0), var(--ds-fill);
+    color: var(--color-text-primary);
+  }
+}
+.ds-field__step:not(:disabled):active {
+  background: linear-gradient(var(--color-surface-pressed) 0 0), var(--ds-fill);
+}
+[data-platform="mobile"] .ds-field__step {
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+}
+
+/* 찾기 꼴(type="search") — 브라우저 기본 모양 · 지우기(×) · 앞 장식을 끄고 DS 지우기 버튼만(모서리 · 높이는 다른 칸과 같음) */
+.ds-field__input[type="search"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.ds-field__input[type="search"]::-webkit-search-cancel-button,
+.ds-field__input[type="search"]::-webkit-search-decoration,
+.ds-field__input[type="search"]::-webkit-search-results-button,
+.ds-field__input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}

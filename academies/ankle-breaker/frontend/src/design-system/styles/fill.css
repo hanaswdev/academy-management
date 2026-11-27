@@ -1,0 +1,155 @@
+/* 회색 채움 · 놓인 면 — --ds-fill · --ds-bg(놓인 면 색 — 화면 바탕 · 패널 · 올린 면) · --ds-surface(놓인 패널 면) · --ds-subtle(패널 안의 패널) · --ds-thead(표 헤더)와 그 바탕을 쓰는 컴포넌트들 */
+/* ── 회색 채움 — 글자색 6% 반투명: 흰 패널 · 회색 화면 어디서나 놓인 바탕보다 한 단계 진함(iOS 채움 · 불투명 gray-200 은 회색 화면 위에서 사라짐).
+   반투명이 맞지 않는 곳(사진 · 색 바탕 위)은 그 컴포넌트나 영역에 data-fill="solid" — 불투명 회색으로 ── */
+:root {
+  --ds-fill: var(--color-fill-screen);
+  --ds-bg: var(--color-bg-secondary);
+  --ds-surface: var(--color-bg-primary);
+  --ds-subtle: var(--color-bg-subtle);
+  --ds-thead: var(--color-bg-table-head);
+  --ds-text-2: var(--color-text-secondary);
+}
+/* ── 보조 글 — 놓인 면이 정함: 토큰(--color-text-secondary)은 흰 패널 위 값(라이트 gray-700 · 4.97)이고, 회색 면 위는 한 단 진한 --color-text-secondary-strong(gray-800)
+   (화면 바탕 gray-300 위 6.73 — gray-700 은 4.36 · 패널 안의 패널 gray-100 위 7.11 — gray-700 은 4.47 · 고른 줄 · 지금 메뉴 · 고른 줄 작업 줄(고름 층 8) 위 6.52 — gray-700 은 4.22) · 다크는 같은 값 · 헤더 띠 위는 strong-muted(컴포넌트 규칙) ── */
+body,
+.ds-card--subtle,
+.ds-code,
+:is(.ds-card:not(.ds-card--subtle), .ds-list--card) .ds-acc--contained,
+.ds-li.is-selected,
+.ds-table tr.is-selected,
+.ds-table__bulk,
+.ds-tree__row.is-selected,
+.ds-sidebar__item.is-active {
+  --color-text-secondary: var(--color-text-secondary-strong);
+}
+:where(
+  .ds-card,
+  .ds-list--card,
+  .ds-list--cards > .ds-li,
+  .ds-list--cards > .ds-list__empty,
+  .ds-table-wrap:not(.ds-table-wrap--surface-none),
+  .ds-acc--contained,
+  .ds-modal,
+  .ds-sheet,
+  .ds-drawer,
+  .ds-pop,
+  .ds-hpanel,
+  .ds-header,
+  .ds-pagehead,
+  .ds-pagehead--phone,
+  .ds-sidebar,
+  .ds-tabbar
+) {
+  --color-text-secondary: var(--ds-text-2);
+}
+/* 그림자 카드 안 — 놓인 면은 그림자 카드 · 패널 안의 패널 · 표 헤더는 그림자 카드와 같은 값(다크 800)이 되므로 회색 채움 */
+:is(.ds-modal, .ds-sheet, .ds-drawer, .ds-pop) {
+  --ds-bar-bg: var(--ds-surface);
+  --ds-surface: var(--color-bg-elevated);
+  --ds-subtle: var(--ds-fill);
+  --ds-thead: var(--ds-fill);
+}
+/* 패널 면을 갖는 컴포넌트(Card · List 한 카드) — 그림자 카드 안에 놓여도 제 패널 면이 놓인 면: 안의 줄 · 올림 층 · 패널 안의 패널 · 표 헤더가 패널(화면 위 패널과 같은 값) 기준.
+   면이 놓인 면을 따르는 컴포넌트(Table · Accordion contained · List 줄마다 카드의 줄)은 제 면이 곧 놓인 면이라 따로 두지 않는다 · 패널 안의 패널(Card subtle)은 그대로 */
+:is(
+  .ds-card:not(.ds-card--subtle),
+  .ds-list--card,
+  .ds-list--cards > .ds-list__empty
+) {
+  --ds-surface: var(--color-bg-primary);
+  --ds-subtle: var(--color-bg-subtle);
+  --ds-thead: var(--color-bg-table-head);
+}
+/* 패널을 품은 그림자 카드 — 그림자 카드가 한 단 낮은 바탕(--color-bg-grouped · 라이트 화면 바탕 · 다크 900)이 되고 안의 패널이 그 위 한 단(그림자 카드 면 · 라이트 흰 · 다크 800).
+   패널이 그림자 카드와 같은 색(라이트)이거나 더 어두워(다크) 패여 보이지 않게 · 글 · 양식만 담은 그림자 카드는 그대로 · 바로 놓인 줄 · 버튼 틈은 바탕 색
+   컴포넌트 grouped — false 면 패널을 품어도 그림자 카드 면 그대로(data-grouped="false") · true 면 패널이 없어도 낮은 바탕 */
+:is(.ds-modal, .ds-sheet, .ds-drawer, .ds-pop):not([data-grouped="false"]):has(
+    .ds-card:not(.ds-card--subtle),
+    .ds-list--card,
+    .ds-list--cards,
+    .ds-acc--contained
+  ),
+:is(.ds-modal, .ds-sheet, .ds-drawer, .ds-pop)[data-grouped="true"] {
+  --ds-surface: var(--color-bg-grouped);
+  --color-text-secondary: var(--color-text-secondary-strong);
+  background: var(--color-bg-grouped);
+}
+:is(.ds-modal, .ds-sheet, .ds-drawer, .ds-pop)
+  :is(
+    .ds-card:not(.ds-card--subtle),
+    .ds-list--card,
+    .ds-list--cards > .ds-li,
+    .ds-list--cards > .ds-list__empty,
+    .ds-acc--contained
+  ) {
+  --ds-surface: var(--color-bg-elevated);
+  --ds-subtle: var(--ds-fill);
+  --ds-thead: var(--color-bg-table-head);
+}
+/* 패널 안에 둔 패널(Accordion contained) — 패널 안의 패널 면: 테두리 없이 면 대비로 구분(라이트 흰 패널 위 1.08 · 다크 1.13) · 패널 안 표는 Table.css(바탕 없음 · 테두리) */
+:is(.ds-card:not(.ds-card--subtle), .ds-list--card) .ds-acc--contained {
+  --ds-surface: var(--ds-subtle);
+}
+/* 패널 · 상단 바 · 사이드바 · 그림자 카드 위 — 회색 채움 6% · 화면 바탕 위 선은 나눔 선(다크 화면 바탕 위는 15% — design-system.css). 화면 바탕 위 채움(--color-fill-screen)은 다크에서 12% — 비율 하나로는 검정 화면 · 패널 900 · 그림자 카드 800 세 면이 맞지 않음(6% 는 검정 위 1.08 · 12% 는 패널 위 1.37)
+   명시도 0 — 같은 요소의 data-fill="solid" 가 이긴다 */
+:where(
+  .ds-card,
+  .ds-list--card,
+  .ds-list--cards > .ds-li,
+  .ds-list--cards > .ds-list__empty,
+  .ds-table-wrap:not(.ds-table-wrap--surface-none),
+  .ds-acc--contained,
+  .ds-modal,
+  .ds-sheet,
+  .ds-drawer,
+  .ds-pop,
+  .ds-hpanel,
+  .ds-header,
+  .ds-pagehead,
+  .ds-pagehead--phone,
+  .ds-sidebar,
+  .ds-tabbar
+) {
+  --ds-fill: var(--color-fill);
+  --ds-bg: var(--ds-surface);
+  --tone-gray-border: var(--color-border);
+}
+/* 다크 조작 면은 놓인 면별 채움을 따른다(토큰은 루트에서 한 번 풀리므로 놓인 곳마다 다시 정함 · 진행 바 바탕은 --ds-fill 을 바로 씀) */
+html:root[data-theme="dark"],
+html:root[data-theme="dark"]
+  :where(
+    .ds-card,
+    .ds-list--card,
+    .ds-list--cards > .ds-li,
+    .ds-list--cards > .ds-list__empty,
+    .ds-table-wrap:not(.ds-table-wrap--surface-none),
+    .ds-acc--contained,
+    .ds-modal,
+    .ds-sheet,
+    .ds-drawer,
+    .ds-pop,
+    .ds-hpanel,
+    .ds-header,
+    .ds-pagehead,
+    .ds-pagehead--phone,
+    .ds-sidebar,
+    .ds-tabbar,
+    [data-fill="solid"]
+  ) {
+  --color-bg-input: var(--ds-fill);
+}
+[data-fill="solid"] {
+  --ds-fill: var(--color-bg-tertiary);
+}
+.ds-chip--input,
+.ds-field.is-filled .ds-field__box,
+.ds-field.is-disabled:not(.ds-field--underline) .ds-field__box,
+.ds-empty__icon,
+.ds-li__icon,
+.ds-btn:disabled:not(.is-loading) {
+  background: var(--ds-fill);
+}
+/* 바탕이 없는 버튼은 꺼져도 바탕이 없음 */
+.ds-btn--ghost:disabled:not(.is-loading) {
+  background: none;
+}

@@ -1,0 +1,88 @@
+/* ── Card — 패널: 흰 면 · 테두리 없이 화면 바탕과 면 대비로 구분(1px 자리는 투명 — 강제 색 모드에서 시스템 테두리로 보임) · 그림자 없음 · 패널 안의 패널은 bg-subtle ── */
+.ds-card {
+  display: grid;
+  align-content: start; /* 칸 높이로 늘어나도 헤더 · 내용은 위에서 */
+  gap: var(--spacing-md);
+  transition: row-gap var(--transition-normal);
+  --_card-p: var(--spacing-md);
+  padding: var(--_card-p);
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl);
+  background: var(--ds-surface) padding-box; /* 패널 면(fill.css — 화면 위 흰 · 패널을 품은 그림자 카드 안 그림자 카드 면) · 테두리 자리 안쪽까지 */
+}
+/* 크기 열기 — width 는 패널 폭(놓인 칸을 넘지 않음) · height 는 고정 높이(넘치면 패널 안 스크롤) · 기본은 놓인 칸을 채움 */
+.ds-card.is-w {
+  width: var(--ds-w);
+  max-width: 100%;
+}
+/* 높이를 정한 패널 — 헤더는 제자리 · 내용만 스크롤 칸(ScrollArea)에서 넘김. 스크롤 칸은 패널 오른쪽 · 아래 여백까지 닿아 핸들이 패널 끝에 붙고 보는 칸이 그 여백을 다시 가짐 */
+.ds-card.is-h {
+  height: var(--ds-h);
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch;
+}
+.ds-card.is-h:not(:has(> .ds-card__head)) {
+  grid-template-rows: minmax(0, 1fr);
+}
+.ds-card__scroll {
+  margin: 0 calc(-1 * var(--_card-p)) calc(-1 * var(--_card-p)) 0;
+}
+.ds-card__body {
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-md);
+  padding: 0 var(--_card-p) var(--_card-p) 0;
+}
+.ds-card--subtle {
+  border-color: transparent;
+  background: var(--ds-subtle);
+}
+.ds-card--flush {
+  border-inline: 0;
+  border-radius: 0;
+}
+.ds-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+}
+.ds-card__head:not(:has(.ds-card__text p)) {
+  align-items: center;
+} /* 제목 한 줄이면 버튼과 가운데 맞춤 */
+.ds-card__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--spacing-3xs);
+}
+.ds-card__text h3 {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-base);
+}
+.ds-card__text p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+/* 끝 칸이 닫힌 Collapse 면 그 앞 간격도 접는다 — 높이 0 인 칸 앞에도 gap 이 붙으므로 · Collapse 와 같은 움직임 */
+.ds-card:has(> .ds-collapse:last-child:not(.is-open)) {
+  row-gap: 0;
+}
+.ds-card__acts {
+  flex: none;
+  display: flex;
+  gap: var(--spacing-xs);
+}
+@media (min-width: 640px) {
+  .ds-card {
+    --_card-p: var(--spacing-xl);
+  }
+}
+/* 폰 패널 제목 16 — 글자 토큰이 한 단 작아져도 리스트 줄 제목(16)과 같은 크기 · 굵기 600 으로 구분 */
+@media (max-width: 639px) {
+  .ds-card__text h3 {
+    font-size: var(--font-size-lg);
+  }
+}

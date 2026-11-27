@@ -1,0 +1,180 @@
+/* 코트 (05_COURTS.md) */
+
+.court-toolbar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.court-name {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 하위 코트는 들여 쓴다 */
+.court-name.is-child {
+  padding-left: var(--spacing-lg);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-strong-muted);
+}
+
+.court-muted {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
+.court-note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.court-note.is-error {
+  color: var(--tone-red-text);
+}
+
+.court-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-lg);
+  align-items: start;
+}
+
+@media (max-width: 639px) {
+  .court-form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.court-map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+/* ── 도면 ─────────────────────────────────────────────── */
+
+.floor-plan {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  user-select: none;
+}
+
+.floor-plan.is-drawing {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.floor-plan > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.floor-plan__area {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed var(--color-text-tertiary);
+  background: color-mix(in srgb, var(--color-text-primary) 4%, transparent);
+  pointer-events: none;
+}
+
+.floor-plan__area.is-child {
+  border-style: dotted;
+}
+
+.floor-plan__area.is-off {
+  opacity: 0.4;
+}
+
+.floor-plan__area.is-highlight,
+.floor-plan__area.is-drawing {
+  z-index: 1;
+  border: 1px solid var(--color-action-primary);
+  background: color-mix(in srgb, var(--color-action-primary) 22%, transparent);
+}
+
+.floor-plan__label {
+  position: absolute;
+  top: var(--spacing-3xs);
+  left: var(--spacing-2xs);
+  padding: 0 var(--spacing-3xs);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-bg-primary) 80%, transparent);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-strong-muted);
+  white-space: nowrap;
+}
+
+.is-highlight > .floor-plan__label {
+  color: var(--color-action-primary);
+}
+
+.floor-plan-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 40vh;
+  border-radius: var(--radius-md);
+  object-fit: contain;
+}
+
+/* ── 종목・종류 관리 ─────────────────────────────────── */
+
+.sports-head,
+.sports-type {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.sports-name {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+.sports-head .sports-name__text {
+  font-weight: var(--font-weight-semibold);
+}
+
+.sports-name.is-editing > :first-child {
+  flex: 1;
+}
+
+.sports-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+}
+
+.sports-types {
+  display: grid;
+  gap: var(--spacing-2xs);
+  margin: 0;
+  padding: 0 0 0 var(--spacing-md);
+  list-style: none;
+}
+
+.sports-type.is-off .sports-name__text {
+  color: var(--color-text-tertiary);
+}
+
+.sports-add {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-xs);
+}
+
+.sports-add > :first-child {
+  flex: 1;
+}

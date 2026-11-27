@@ -1,0 +1,70 @@
+/* 차량관리 (04_VEHICLE.md) */
+
+.vehicle-toolbar,
+.vehicle-meta,
+.vehicle-inline,
+.vehicle-plate,
+.vehicle-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.vehicle-actions {
+  gap: var(--spacing-2xs);
+}
+
+.vehicle-toolbar {
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.vehicle-plate,
+.vehicle-strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.vehicle-mono {
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 비활성 행은 흐리게 */
+.vehicle-dim {
+  color: var(--color-text-tertiary);
+}
+
+.vehicle-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3xs);
+}
+
+/* 탭 위 한 줄: 왼쪽 설명 · 오른쪽 행동 */
+.vehicle-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.vehicle-bar__note {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary-strong);
+}
+
+/* 폼: 두 칸 한 줄 (폰은 한 칸) */
+.vehicle-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-lg);
+  align-items: start;
+}
+
+@media (max-width: 639px) {
+  .vehicle-form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+

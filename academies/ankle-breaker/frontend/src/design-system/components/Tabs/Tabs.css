@@ -1,0 +1,218 @@
+/* ── Tabs ─────────────────────────────────────────────── */
+/* 기본은 내용 폭 — 격자 · 세로 flex 부모에서도 늘어나지 않게 폭을 정해 둠(넘치면 안에서 가로 스크롤) · fullWidth 만 부모 폭
+   세로로는 밀리지 않음(손가락 기기에서 탭보다 높은 누르는 칸이 위아래로 넘쳐도 탭 줄이 세로로 스크롤되지 않게) */
+.ds-tabs {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.ds-tabs--full {
+  display: flex;
+  width: 100%;
+}
+.ds-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2xs);
+  flex: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  --_tabs-font: var(--control-text-md);
+  --_tabs-line: var(--control-leading-md);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  /* 크기 — size · 플랫폼 값 */
+  height: var(--_tabs-h);
+  padding: 0 var(--_tabs-px);
+  font-size: var(--_tabs-font);
+  line-height: var(--_tabs-line);
+  border-radius: var(--_tabs-radius);
+  /* 포커스 — 트랙 · 줄이 넘침을 잘라 바깥 링 대신 안쪽 2px(패널 끝에 닿아 잘리는 것과 같은 꼴) · 고른 칸 그림자 · 밑줄과 겹쳐 그린다 */
+  --_tabs-ring: 0 0 transparent;
+  box-shadow: var(--_tabs-ring);
+}
+.ds-tabs button:focus-visible {
+  --_tabs-ring: inset 0 0 0 2px var(--color-border-focus);
+}
+/* 밑줄형 — 칸 둘레가 아니라 밑줄 자리(2)를 포커스 색으로(고른 밑줄 위에 덮어 그림) */
+.ds-tabs--underline button:focus-visible {
+  --_tabs-ring: 0 0 transparent;
+}
+.ds-tabs--underline button:focus-visible::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-border-focus);
+  pointer-events: none;
+}
+/* 고정 — 숫자 표지 크기 · 세그먼트 틀 안 여백 · 넘친 쪽 흐림 폭 */
+.ds-tabs__count {
+  min-width: 18px;
+  padding: 0 var(--spacing-2xs);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-tertiary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+}
+.ds-tabs--segment {
+  gap: var(--spacing-4xs);
+  padding: var(--spacing-4xs);
+  border-radius: var(--ds-shape-r, var(--radius-lg));
+  background: var(--color-bg-tertiary);
+}
+.ds-tabs--segment button {
+  --_tabs-h: calc(var(--size-control-md) - 4px);
+  --_tabs-px: var(--spacing-sm);
+  --_tabs-radius: var(--ds-shape-r, var(--radius-md));
+}
+.ds-tabs--segment.ds-tabs--sm button {
+  --_tabs-h: calc(var(--size-control-sm) - 4px);
+  --_tabs-font: var(--control-text-sm);
+  --_tabs-line: var(--control-leading-sm);
+}
+.ds-tabs--segment.ds-tabs--lg button {
+  --_tabs-h: calc(var(--size-control-lg) - 4px);
+  --_tabs-font: var(--control-text-lg);
+  --_tabs-line: var(--control-leading-lg);
+}
+/* 고른 칸 — 트랙 안 떠 보이는 칸: 선 없이 트랙보다 밝은 면(--color-bg-thumb) · 라이트는 옅은 그림자(아래 퍼짐 ≤ 틈)로 띄움 */
+.ds-tabs--segment button[aria-selected="true"] {
+  background: var(--color-bg-thumb);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--_tabs-ring), var(--shadow-thumb);
+}
+.ds-tabs--underline {
+  gap: var(--spacing-md);
+  box-shadow: inset 0 -1px 0 var(--tone-gray-border);
+}
+.ds-tabs--underline button {
+  --_tabs-h: var(--size-control-md);
+  --_tabs-px: var(--spacing-3xs);
+  box-shadow:
+    var(--_tabs-ring),
+    inset 0 -2px 0 transparent;
+  transition:
+    box-shadow var(--transition-fast),
+    color var(--transition-fast);
+}
+.ds-tabs--underline.ds-tabs--sm button {
+  --_tabs-h: var(--size-control-sm);
+}
+.ds-tabs--underline.ds-tabs--lg button {
+  --_tabs-h: var(--size-control-lg);
+  --_tabs-font: var(--control-text-lg);
+  --_tabs-line: var(--control-leading-lg);
+}
+.ds-tabs--underline button[aria-selected="true"] {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+  box-shadow:
+    var(--_tabs-ring),
+    inset 0 -2px 0 var(--color-text-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-tabs button[aria-selected="false"]:hover {
+    color: var(--color-text-primary);
+  }
+}
+
+/* ── 모바일 크기 — data-platform="mobile" 안에서는 같은 size 가 터치 크기로(size = 역할 · 값 = 플랫폼 · 폭 · 기기와 상관없이) ── */
+/* 고정 — 숫자 표지 크기 · 세그먼트 틀 안 여백 · 넘친 쪽 흐림 폭 */
+[data-platform="mobile"] .ds-tabs--segment button {
+  --_tabs-h: calc(var(--size-control-xl) - 4px);
+}
+[data-platform="mobile"] .ds-tabs--segment.ds-tabs--sm button {
+  --_tabs-h: calc(var(--size-control-md) - 4px);
+}
+[data-platform="mobile"] .ds-tabs--segment.ds-tabs--lg button {
+  --_tabs-h: calc(var(--size-control-2xl) - 4px);
+}
+[data-platform="mobile"] .ds-tabs--underline button {
+  --_tabs-h: var(--size-control-xl);
+}
+[data-platform="mobile"] .ds-tabs--underline.ds-tabs--sm button {
+  --_tabs-h: var(--size-control-md);
+}
+[data-platform="mobile"] .ds-tabs--underline.ds-tabs--lg button {
+  --_tabs-h: var(--size-control-2xl);
+}
+
+/* ── 탭 fullWidth · width — grow 칸이 없으면 칸 폭을 똑같이 나눔(글이 길면 그 칸은 글 폭 · 그래도 넘치면 가로 스크롤) · grow 칸이 있으면 그 칸들이 남는 폭을 채우고 나머지는 내용 폭 ── */
+.ds-tabs.ds-tabs--full button {
+  flex: 1 0 0;
+}
+.ds-tabs.ds-tabs--full.has-grow button {
+  flex: 0 0 auto;
+}
+.ds-tabs.ds-tabs--full.has-grow button.is-grow {
+  flex: 1 0 auto;
+}
+
+/* ── 탭 — 고른 칸이 미끄러져 옴(.ds-tabs__thumb) · 옆으로 넘치면 더 있는 쪽 가장자리 흐림 ── */
+.ds-tabs {
+  position: relative;
+}
+.ds-tabs button {
+  position: relative;
+  z-index: 1;
+}
+.ds-tabs__thumb {
+  position: absolute;
+  left: 0;
+  width: var(--w);
+  transform: translateX(var(--x));
+  pointer-events: none;
+  transition:
+    transform var(--transition-normal),
+    width var(--transition-normal);
+}
+.ds-tabs--segment {
+  background: var(--ds-fill);
+} /* 바탕은 글자색 6% 반투명 — 흰 패널 · 회색 화면 어디서나 놓인 바탕보다 한 단계 진함(iOS 채움 · 불투명 gray-200 은 회색 화면 위 대비 1.02:1) */
+.ds-tabs--segment .ds-tabs__thumb {
+  top: var(--spacing-4xs);
+  bottom: var(--spacing-4xs);
+  border-radius: var(--ds-shape-r, var(--radius-md));
+  background: var(--color-bg-thumb);
+  box-shadow: var(--shadow-thumb);
+}
+/* 고르지 않은 칸 사이 구분선 — 칸 사이 틈 가운데 1px · 높이 44% · 첫 칸 앞 · 고른 칸 양옆은 없음 */
+/* 고정 — 구분선 굵기 1 · 위아래 28% */
+.ds-tabs--segment button::before {
+  content: "";
+  position: absolute;
+  top: 28%;
+  bottom: 28%;
+  left: calc(-1px - var(--spacing-4xs) / 2);
+  width: 1px;
+  background: var(--color-border-segment);
+  pointer-events: none;
+}
+.ds-tabs--segment button:first-of-type::before,
+.ds-tabs--segment button[aria-selected="true"]::before,
+.ds-tabs--segment button[aria-selected="true"] + button::before {
+  content: none;
+}
+.ds-tabs--segment.has-thumb button[aria-selected="true"] {
+  background: none;
+  box-shadow: var(--_tabs-ring);
+}
+.ds-tabs--underline .ds-tabs__thumb {
+  bottom: 0;
+  height: 2px;
+  background: var(--color-text-primary);
+}
+.ds-tabs--underline.has-thumb button[aria-selected="true"] {
+  box-shadow: var(--_tabs-ring);
+}

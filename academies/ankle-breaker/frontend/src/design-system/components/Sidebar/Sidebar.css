@@ -1,0 +1,544 @@
+/* ── Sidebar ──────────────────────────────────────────── */
+.ds-sidebar {
+  position: relative;
+  flex: none;
+  width: var(--sidebar-width, 248px);
+  transition: width var(--transition-smooth);
+}
+.ds-sidebar.is-collapsed {
+  width: var(--sidebar-collapsed-width, 68px);
+}
+.ds-sidebar__panel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: var(--z-sidebar);
+  width: var(--sidebar-width, 248px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm);
+  overflow: hidden;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-bg-primary);
+  transition:
+    width var(--transition-smooth),
+    box-shadow var(--transition-normal);
+}
+.ds-sidebar.is-collapsed .ds-sidebar__panel {
+  width: var(--sidebar-collapsed-width, 68px);
+}
+.ds-sidebar.is-collapsed.is-peek .ds-sidebar__panel {
+  width: var(--sidebar-width, 248px);
+  z-index: calc(var(--z-header) + 1);
+  box-shadow: var(--shadow-xl);
+}
+.ds-sidebar__lb {
+  transition: opacity var(--transition-fast) 60ms;
+}
+.ds-sidebar.is-collapsed:not(.is-peek) .ds-sidebar__lb {
+  opacity: 0;
+  transition-delay: 0s;
+}
+.ds-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: var(--size-control-lg);
+  padding: 0 var(--spacing-3xs);
+}
+/* 고정 — 붙은 사이드바의 맨 위 표 줄 높이 = 상단 바(--header-height) · 아래 선 없음(드로어는 그대로) */
+.ds-sidebar:not(.is-drawer) .ds-sidebar__brand {
+  height: var(--header-height);
+  margin: calc(var(--spacing-sm) * -1) calc(var(--spacing-sm) * -1) 0;
+  padding: 0 calc(var(--spacing-sm) + var(--spacing-3xs));
+}
+.ds-sidebar__mark {
+  flex: none;
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-lg);
+  background: var(--gradient-primary);
+  color: var(--color-text-inverse);
+}
+/* brand.mark — 서비스가 준 조각을 칸 크기 · 모서리 안에(바탕 · 색은 조각이 정함 · 넘치면 잘림) */
+.ds-sidebar__mark--own {
+  overflow: hidden;
+  background: none;
+  color: inherit;
+}
+.ds-sidebar__mark--own > * {
+  width: 100%;
+  height: 100%;
+}
+.ds-sidebar__mark--own > img {
+  object-fit: cover;
+}
+.ds-sidebar__product {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+.ds-sidebar.is-collapsed:not(.is-peek) .ds-sidebar__mark,
+.ds-sidebar.is-collapsed:not(.is-peek) .ds-sidebar__product,
+.ds-sidebar.is-collapsed:not(.is-peek) .ds-sidebar__home {
+  display: none;
+}
+/* 누르는 헤더(brand.onHome · homeHref) — 표 · 이름 자리는 그대로 · 누르는 면만 옆 · 위아래로 4 넓힘(1.3) */
+.ds-sidebar__home {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin: calc(var(--spacing-3xs) * -1);
+  padding: var(--spacing-3xs);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ds-sidebar__home:active {
+  background: var(--color-surface-pressed);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-sidebar__home:not(:active):hover {
+    background: var(--color-surface-hover);
+  }
+}
+.ds-sidebar__toggle {
+  flex: none;
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.ds-sidebar.is-collapsed:not(.is-peek) .ds-sidebar__toggle {
+  margin-left: var(--spacing-4xs);
+}
+/* 글 줄 사이드바(icons false · collapsible) 접힘 — 헤더 펼치기 버튼만 남고 메뉴 · 찾기 · 아래 줄은 숨김(펼쳐 보기 없음) */
+.ds-sidebar--no-icons.is-collapsed:not(.is-peek)
+  :is(
+    .ds-sidebar__search,
+    .ds-sidebar__scroll,
+    .ds-sidebar__bottom,
+    .ds-sidebar__foot
+  ) {
+  visibility: hidden;
+}
+/* 검색 필드(search) — 헤더 아래 제자리(가운데 영역만 넘김) · 헤더와 사이 xs · 아래 메뉴와 사이는 패널 칸 사이(md) + xs —
+   넘긴 메뉴가 칸 밑에서 옅어지는 흐림(24)이 칸에 붙지 않게 */
+.ds-sidebar__search {
+  flex: none;
+  margin-top: calc(var(--spacing-xs) - var(--spacing-md));
+  padding-bottom: var(--spacing-xs);
+}
+/* 가운데 영역(아이콘 줄 · 묶음 · 최근) — 길면 이 안에서 세로로 넘기고 브랜드 · 사용자 칸은 제자리.
+   넘침을 자르는 영역이므로 바깥 여백을 음수로 · 안쪽 여백을 같은 값으로 주어 줄 자리는 그대로 두고 포커스 링(3px) 자리를 둔다 */
+.ds-sidebar__scroll {
+  flex: 1;
+  margin: calc(-1 * var(--spacing-3xs));
+  /* 스크롤 칸은 사이드바 오른쪽 끝까지 — 핸들이 패널 끝에 붙고 줄 오른쪽 끝은 그대로(보는 칸 오른쪽 여백이 그만큼) */
+  margin-inline-end: calc(-1 * var(--spacing-sm));
+}
+.ds-sidebar__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-3xs);
+  padding-inline-end: var(--spacing-sm);
+  overscroll-behavior: contain; /* 메뉴 끝에서 더 굴려도 본문이 넘어가지 않음 */
+}
+.ds-sidebar__body > * {
+  flex: none;
+}
+.ds-sidebar__nav,
+.ds-sidebar__rl,
+.ds-sidebar__sl {
+  display: grid;
+  gap: var(--spacing-4xs);
+}
+/* 묶음(sections) — 묶음 사이 md · 제목 ↔ 줄은 최근과 같은 3xs */
+.ds-sidebar__secs {
+  display: grid;
+}
+.ds-sidebar__sec {
+  display: grid;
+  gap: var(--spacing-3xs);
+}
+.ds-sidebar__sec + .ds-sidebar__sec {
+  margin-top: var(--spacing-md);
+}
+/* 좁힌 바 — 묶음마다 버튼 하나이므로 묶음끼리는 메뉴 줄 사이와 같은 4xs(펼친 접는 묶음끼리와 같음) */
+.ds-sidebar.is-collapsed:not(.is-peek) .ds-sidebar__sec + .ds-sidebar__sec {
+  margin-top: var(--spacing-4xs);
+}
+/* 접었다 펴는 묶음 — 헤더는 메뉴 줄(.ds-sidebar__item) 그대로 · 헤더 ↔ 첫 줄 · 묶음끼리는 메뉴 줄 사이와 같은 4xs(헤더 ↔ 첫 줄은 Collapse 안 줄 묶음 위 여백이라 접으면 묶음 높이 = 헤더) */
+.ds-sidebar__sec--fold {
+  gap: 0;
+}
+.ds-sidebar__sec--fold + .ds-sidebar__sec--fold {
+  margin-top: var(--spacing-4xs);
+}
+.ds-sidebar__sec--fold .ds-sidebar__sl {
+  padding-top: var(--spacing-4xs);
+}
+/* 펼친 묶음은 넘침을 보이고 박스 ±3xs 로만 잘라 첫 줄 · 끝 줄 포커스 링(3px)를 살린다 · 접힌 묶음은 넘침을 잘라 가운데 영역 넘김 높이에 들지 않게 */
+.ds-sidebar__sec--fold .ds-collapse.is-open > div {
+  overflow: visible;
+  clip-path: inset(calc(-1 * var(--spacing-3xs)));
+}
+.ds-sidebar__chev {
+  flex: none;
+  margin-left: auto;
+}
+.ds-sidebar__sh[aria-expanded="false"] .ds-sidebar__chev {
+  transform: rotate(-90deg);
+}
+.ds-sidebar__item {
+  width: 100%;
+  height: var(--size-control-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 0 var(--spacing-sm);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
+}
+.ds-sidebar__item svg {
+  flex: none;
+}
+.ds-sidebar__item.is-active {
+  background: var(--color-surface-selected);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-sidebar__item.is-active svg {
+  color: var(--color-nav-active-icon);
+}
+.ds-sidebar__item.is-active .ds-sidebar__chev {
+  color: inherit;
+}
+/* 아이콘 없는 묶음 줄 — 글 시작선 = 줄 여백 + 아이콘 + 아이콘 사이(.ds-sidebar__item 뒤에 두어 그 padding 을 덮음) */
+.ds-sidebar__item--text {
+  padding-left: calc(2 * var(--spacing-sm) + var(--icon-size-md));
+}
+.ds-sidebar__sl .ds-sidebar__lb,
+.ds-sidebar__sh .ds-sidebar__lb {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ds-sidebar__recent {
+  display: grid;
+  gap: var(--spacing-3xs);
+  min-height: 0;
+  overflow: hidden;
+  padding-top: var(--spacing-sm);
+  border-top: 1px solid var(--color-border);
+}
+.ds-sidebar__rt {
+  margin: 0;
+  padding: 0 var(--spacing-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+.ds-sidebar__ri {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  height: var(--size-control-md);
+  padding: 0 var(--spacing-sm);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
+}
+.ds-sidebar__ri span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 고정 — 상태 점 크기 */
+.ds-sidebar__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone-dot);
+}
+.ds-sidebar__foot {
+  margin-top: auto;
+  padding-top: var(--spacing-sm);
+  border-top: 1px solid var(--color-border);
+}
+/* 아래 자리 줄 — 사용자 줄과 한 바닥 영역: 선은 아래 자리 줄 위에 하나 · 사용자 줄은 그 바로 아래(3xs) */
+.ds-sidebar__bottom {
+  padding-top: var(--spacing-sm);
+  border-top: 1px solid var(--color-border);
+}
+.ds-sidebar__bottom + .ds-sidebar__foot {
+  margin-top: calc(var(--spacing-3xs) - var(--spacing-md));
+  padding-top: 0;
+  border-top: 0;
+}
+.ds-sidebar__acc {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-2xs);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--color-text-tertiary);
+  font: inherit;
+  text-align: left;
+}
+/* onClick · wrap 이 있을 때만 버튼 — 없으면 글 줄(누름 · 올림 면 없음) */
+button.ds-sidebar__acc {
+  cursor: pointer;
+}
+.ds-sidebar__at {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--spacing-4xs);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  color: var(--color-text-primary);
+  line-height: var(--line-height-sm);
+}
+.ds-sidebar__at small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+/* 상태 층 — 지금 메뉴는 고름 층(8) · 올리면 고른 줄에 올림(10) · 누름 12 */
+.ds-sidebar__item:active,
+.ds-sidebar__ri:active,
+button.ds-sidebar__acc:active,
+.ds-sidebar__toggle:active {
+  background: var(--color-surface-pressed);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-sidebar__item.is-active:not(:active):hover {
+    background: var(--color-surface-selected-hover);
+  }
+  .ds-sidebar__item:not(.is-active, :active):hover,
+  .ds-sidebar__ri:not(:active):hover,
+  button.ds-sidebar__acc:not(:active):hover,
+  .ds-sidebar__toggle:not(:active):hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text-primary);
+  }
+}
+/* 고정 — 드로어 폭: 화면을 덮는 패널이라 붙은 사이드바(248)보다 넓게 · 오른쪽 스크림 56 은 남겨 눌러 닫음 */
+.ds-sidebar.is-drawer {
+  width: min(320px, 100% - 56px);
+  height: 100%;
+  min-height: 0; /* 스크림 격자 칸 — 내용이 길어도 화면 높이(몸통이 넘김) */
+  animation: ds-drawer var(--transition-smooth) both;
+}
+.ds-sidebar.is-drawer .ds-sidebar__panel {
+  width: 100%;
+  padding-top: max(
+    var(--spacing-sm),
+    var(--safe-t, env(safe-area-inset-top, 0px))
+  );
+  padding-bottom: max(
+    var(--spacing-sm),
+    var(--safe-b, env(safe-area-inset-bottom, 0px))
+  );
+  border-right: 0;
+  box-shadow: var(--shadow-xl);
+}
+/* 드로어 줄은 터치 크기(44) — data-platform 과 상관없이 */
+.ds-sidebar.is-drawer .ds-sidebar__item {
+  height: var(--size-control-xl);
+}
+.ds-sidebar.is-drawer.is-closing {
+  animation: ds-drawer-out var(--transition-normal) both;
+}
+.ds-sidebar.is-drawer.is-in {
+  animation: none;
+}
+@keyframes ds-drawer {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes ds-drawer-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* ── Sidebar 숫자 — 펼침은 줄 끝 · 접힘은 아이콘 오른쪽 위 ── */
+.ds-sidebar__item {
+  position: relative;
+}
+.ds-sidebar__badge {
+  margin-left: auto;
+}
+.ds-sidebar.is-collapsed:not(.is-peek) .ds-sidebar__badge {
+  position: absolute;
+  top: var(--spacing-4xs);
+  right: var(--spacing-2xs);
+}
+
+/* ── 접는 묶음 하위 줄 — 줄 박스는 헤더 아이콘 끝에서(글 시작선은 아이콘 줄 글과 같음) · 선 값과 관계없이 같은 자리
+   vertical: 헤더 아이콘 가운데 세로선(줄 바탕은 선 + 10 뒤) · horizontal: 줄 위 1px 그림 · 폭 = 줄 바탕 폭 ── */
+.ds-sidebar__sec--fold .ds-sidebar__sl {
+  position: relative;
+  padding-left: calc(var(--spacing-sm) + var(--icon-size-md));
+}
+.ds-sidebar__sec--fold .ds-sidebar__sl .ds-sidebar__item--text {
+  padding-left: var(--spacing-sm);
+}
+/* 고정 — 헤더 아이콘(20) 가운데 · 1px 를 화면 픽셀에 맞춤 · 헤더 줄 면 아래 2 에서 시작해 마지막 줄 면 아래 끝까지 */
+.ds-sidebar--line-vertical .ds-sidebar__sec--fold .ds-sidebar__sl::before {
+  content: "";
+  position: absolute;
+  top: var(--spacing-4xs);
+  bottom: 0;
+  left: calc(var(--spacing-sm) + var(--icon-size-md) / 2 - 1px);
+  border-left: 1px solid var(--color-border-row);
+}
+.ds-sidebar--line-horizontal
+  .ds-sidebar__sec--fold
+  .ds-sidebar__sl
+  .ds-sidebar__item
+  + .ds-sidebar__item {
+  position: relative;
+}
+.ds-sidebar--line-horizontal
+  .ds-sidebar__sec--fold
+  .ds-sidebar__sl
+  .ds-sidebar__item
+  + .ds-sidebar__item::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--color-border-strong);
+  pointer-events: none;
+}
+/* 가로선을 켠 하위 줄 — 둥근 면 · 포커스 링을 선에서 뗀다(줄 안 위 2 · 아래 1 · Tree 값) · 칠은 ::before */
+.ds-sidebar--line-horizontal
+  .ds-sidebar__sec--fold
+  .ds-sidebar__sl
+  .ds-sidebar__item {
+  isolation: isolate;
+}
+.ds-sidebar--line-horizontal
+  .ds-sidebar__sec--fold
+  .ds-sidebar__sl
+  .ds-sidebar__item:is(.is-active, :hover, :active, :focus-visible) {
+  background: none;
+  box-shadow: none;
+}
+.ds-sidebar--line-horizontal
+  .ds-sidebar__sec--fold
+  .ds-sidebar__sl
+  .ds-sidebar__item::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--spacing-4xs) 0 1px;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ds-sidebar--line-horizontal
+  .ds-sidebar__sec--fold
+  .ds-sidebar__sl
+  .ds-sidebar__item.is-active::before {
+  background: var(--color-surface-selected);
+}
+.ds-sidebar--line-horizontal
+  .ds-sidebar__sec--fold
+  .ds-sidebar__sl
+  .ds-sidebar__item:active::before {
+  background: var(--color-surface-pressed);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-sidebar--line-horizontal
+    .ds-sidebar__sec--fold
+    .ds-sidebar__sl
+    .ds-sidebar__item:not(.is-active, :active):hover::before {
+    background: var(--color-surface-hover);
+  }
+  .ds-sidebar--line-horizontal
+    .ds-sidebar__sec--fold
+    .ds-sidebar__sl
+    .ds-sidebar__item.is-active:not(:active):hover::before {
+    background: var(--color-surface-selected-hover);
+  }
+}
+.ds-sidebar--line-horizontal
+  .ds-sidebar__sec--fold
+  .ds-sidebar__sl
+  .ds-sidebar__item:focus-visible::before {
+  box-shadow: inset 0 0 0 2px var(--color-border-focus);
+}
+
+/* Sidebar 브랜드 — 아이콘이 없으면 박스 없음 · 이름도 접기 버튼도 없으면 줄째 없음 */
+.ds-sidebar__mark:empty,
+.ds-sidebar__product:empty {
+  display: none;
+}
+.ds-sidebar__brand:not(
+  :has(
+    > .ds-sidebar__mark:not(:empty),
+    > .ds-sidebar__product:not(:empty),
+    > .ds-sidebar__home,
+    > button
+  )
+) {
+  display: none;
+}
+
+/* 줄 아이콘 없음(icons={false}) — 글 줄 · 줄 들여씀 12 · 묶음 하위 줄 16 */
+.ds-sidebar--no-icons .ds-sidebar__item {
+  padding-left: var(--spacing-sm);
+}
+.ds-sidebar--no-icons .ds-sidebar__sl .ds-sidebar__item,
+.ds-sidebar--no-icons
+  .ds-sidebar__sec--fold
+  .ds-sidebar__sl
+  .ds-sidebar__item--text {
+  padding-left: var(--spacing-md);
+}

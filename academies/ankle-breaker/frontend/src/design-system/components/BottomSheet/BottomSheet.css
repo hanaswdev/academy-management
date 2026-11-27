@@ -1,0 +1,147 @@
+/* ── Scrim · Modal · Bottom Sheet ─────────────────────── */
+.ds-sheet {
+  width: 100%;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-xl);
+  padding-bottom: var(--safe-b, env(safe-area-inset-bottom, 0px));
+  animation: ds-sheet var(--transition-sheet) both;
+  transition: transform var(--transition-fast);
+}
+.ds-sheet--full {
+  height: 88dvh;
+}
+.ds-sheet.is-h {
+  height: min(var(--ds-h), 88dvh);
+}
+/* 고정 — 끌기 핸들 자리 · 두께 */
+.ds-sheet__grab {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 20px;
+  cursor: grab;
+  touch-action: none;
+}
+.ds-sheet__grab i {
+  width: var(--size-control-md);
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-border-strong);
+}
+.ds-sheet__head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 0 var(--spacing-xs) var(--spacing-xs) var(--spacing-lg);
+}
+.ds-sheet__head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+/* 폰 시트 제목 18 · 600 — 폰 바 제목과 같음 */
+@media (max-width: 639px) {
+  .ds-sheet__head h2 {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-xl);
+  }
+}
+/* 몸통 — 스크롤 칸(ScrollArea · 겹쳐 뜨는 핸들)이 남는 높이를 채우고 보는 칸이 여백을 가짐 */
+.ds-sheet__scroll {
+  flex: 1;
+}
+.ds-sheet__body {
+  padding: 0 var(--spacing-lg) var(--spacing-lg);
+  overscroll-behavior: contain;
+}
+.ds-sheet__foot {
+  display: flex;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-top: 1px solid var(--color-border);
+}
+.ds-sheet__foot .ds-btn {
+  flex: 1;
+}
+@media (min-width: 640px) {
+  .ds-sheet {
+    max-width: 480px;
+    border-radius: var(--radius-2xl);
+    animation: ds-pop var(--transition-smooth) both;
+  }
+  .ds-sheet.ds-sheet--wide {
+    max-width: var(--dialog-width-lg);
+  }
+  .ds-sheet.is-w {
+    max-width: var(--ds-w);
+  } /* width — 640 이상 가운데 모달 폭 · 폰은 화면 폭 */
+  .ds-sheet__grab {
+    display: none;
+  }
+  .ds-sheet__head {
+    padding-top: var(--spacing-md);
+  }
+}
+
+/* ── 아래 시트 버튼 줄 — 나눔 선 없음 · 폰에서는 버튼을 기기 안전 영역 위에(아래 여백 = 16 과 안전 영역 중 큰 값) ── */
+.ds-sheet__foot {
+  border-top: 0;
+  padding-top: var(--spacing-xs);
+}
+@media (max-width: 639px) {
+  .ds-sheet:has(.ds-sheet__foot) {
+    padding-bottom: 0;
+  }
+  .ds-sheet__foot {
+    padding-bottom: max(
+      var(--spacing-md),
+      var(--safe-b, env(safe-area-inset-bottom, 0px))
+    );
+  }
+}
+
+/* ── 시트 쓸어 닫기 — 제목 줄 · 아래 버튼 줄에서 시작한 손짓은 브라우저가 스크롤로 가져가지 않음 ── */
+.ds-sheet__head,
+.ds-sheet__foot {
+  touch-action: none;
+}
+
+/* ── 모달 · 시트 — 긴 글이 창을 화면 밖으로 넓히지 않음 ── */
+.ds-sheet__head h2 {
+  min-width: 0;
+}
+
+/* ── 시트 아래 줄 메모(note) — 폰은 버튼 위 한 줄(가운데) · 640 이상(가운데 모달)은 버튼 왼쪽 · 버튼 제 폭 · 오른쪽 정렬 ── */
+.ds-sheet__foot {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.ds-sheet__note {
+  flex: 1 0 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+@media (min-width: 640px) {
+  .ds-sheet__foot {
+    justify-content: flex-end;
+  }
+  .ds-sheet__note {
+    flex: 1 1 0;
+    text-align: left;
+  }
+  /* 고정 — 넓은 모달 버튼 최소 폭 */
+  .ds-sheet__foot .ds-btn {
+    flex: none;
+    min-width: 88px;
+  }
+}

@@ -1,0 +1,125 @@
+/* ── ScrollArea 스크롤 칸 — 감싸개(크기 · 배치) 안에 보는 칸(네이티브 스크롤)과 핸들 길. 마우스 기기(is-osb)에서는 네이티브 바를 숨기고
+   핸들을 내용 위에 겹쳐 그린다 — 자리를 차지하지 않아 줄 면 · 헤더 띠가 칸 끝에서 끝까지 · 바가 생겨도 배치가 밀리지 않음.
+   트랙은 투명 · 핸들만(글자 tertiary · 올리거나 끌면 secondary) · 굴릴 때 · 칸에 올렸을 때 · 끄는 동안 보임 · 터치는 기기 표시기 ── */
+.ds-sa {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.ds-sa__vp {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.ds-sa--y > .ds-sa__vp {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.ds-sa--x > .ds-sa__vp {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+/* 마우스 기기 · 핸들 없는 칸 — 네이티브 바를 숨김(핸들이 대신 · 넘친 쪽 흐림이 대신) */
+.ds-sa:is(.is-osb, .ds-sa--nobar) > .ds-sa__vp {
+  scrollbar-width: none;
+}
+.ds-sa:is(.is-osb, .ds-sa--nobar) > .ds-sa__vp::-webkit-scrollbar {
+  display: none;
+}
+
+/* 핸들 길 — 칸 안쪽 끝에 붙은 12 칸(트랙 투명) · 핸들은 둘레 3 안쪽에 6 으로 그림(누르는 칸은 12) · 고정된 헤더가 있으면 그 아래부터(top · JS) */
+/* 고정 — 핸들 길 폭 · 핸들 굵기 */
+.ds-sa__bar {
+  position: absolute;
+  z-index: calc(var(--z-sticky) + 1);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+.ds-sa:not(.is-osb) > .ds-sa__bar,
+.ds-sa__bar.is-none {
+  display: none;
+}
+.ds-sa__bar--y {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+}
+.ds-sa__bar--x {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 12px;
+}
+.ds-sa--both > .ds-sa__bar--y {
+  bottom: 12px;
+}
+.ds-sa__thumb {
+  position: absolute;
+  border: 3px solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--color-text-tertiary) padding-box;
+  pointer-events: none;
+  transition:
+    background-color var(--transition-fast),
+    border-width var(--transition-fast);
+}
+.ds-sa__bar--y > .ds-sa__thumb {
+  top: 0;
+  right: 0;
+  width: 12px;
+}
+.ds-sa__bar--x > .ds-sa__thumb {
+  bottom: 0;
+  left: 0;
+  height: 12px;
+}
+/* 보임 — 칸에 올림 · 굴림(is-on) · 끌기(is-drag) · 문서 핸들은 화면 오른쪽 끝에 댐(is-near) */
+.ds-sa:hover > .ds-sa__bar,
+.ds-sa__bar:is(.is-on, .is-drag, .is-near) {
+  opacity: 1;
+}
+.ds-sa:hover > .ds-sa__bar > .ds-sa__thumb,
+.ds-sa__bar:is(.is-on, .is-drag, .is-near) > .ds-sa__thumb {
+  pointer-events: auto;
+}
+.ds-sa__thumb:hover,
+.ds-sa__bar.is-drag > .ds-sa__thumb {
+  border-width: 2px;
+  background-color: var(--color-text-secondary);
+}
+
+/* 문서 핸들 — 화면 오른쪽 · 붙은 상단 바 아래부터 · 모달 · 시트(겹침)보다 아래 */
+.ds-docbar {
+  position: fixed;
+  top: var(--ds-docbar-top, 0px);
+  right: 0;
+  bottom: 0;
+  z-index: calc(var(--z-header) + 1);
+}
+html:has(:is(.ds-header, .ds-pagehead--phone).is-sticky) {
+  --ds-docbar-top: calc(
+    var(--header-height) + var(--safe-t, env(safe-area-inset-top, 0px))
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-sa__bar,
+  .ds-sa__thumb {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .ds-sa__thumb {
+    background-color: CanvasText;
+  }
+}
+@media print {
+  .ds-sa__bar {
+    display: none;
+  }
+}

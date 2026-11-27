@@ -1,0 +1,361 @@
+/* 대시보드 > 학원일정 (29_SCHEDULE.md) */
+
+/* 색: 디자인 시스템 tone 토큰(옅은 면 + 글자) */
+.sch-tone--red { --sch-bg: var(--tone-red-soft); --sch-fg: var(--tone-red-text); }
+.sch-tone--amber { --sch-bg: var(--tone-amber-soft); --sch-fg: var(--tone-amber-text); }
+.sch-tone--green { --sch-bg: var(--tone-green-soft); --sch-fg: var(--tone-green-text); }
+.sch-tone--teal { --sch-bg: var(--tone-teal-soft); --sch-fg: var(--tone-teal-text); }
+.sch-tone--blue { --sch-bg: var(--tone-blue-soft); --sch-fg: var(--tone-blue-text); }
+.sch-tone--purple { --sch-bg: var(--tone-purple-soft); --sch-fg: var(--tone-purple-text); }
+.sch-tone--pink { --sch-bg: var(--tone-pink-soft); --sch-fg: var(--tone-pink-text); }
+.sch-tone--gray { --sch-bg: var(--tone-gray-soft); --sch-fg: var(--color-text-secondary); }
+
+.sch-red { color: var(--tone-red-text); }
+.sch-blue { color: var(--tone-blue-text); }
+
+.sch-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+.sch-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+.sch-dot {
+  width: var(--spacing-xs);
+  height: var(--spacing-xs);
+  border-radius: var(--radius-full);
+  background: var(--sch-fg);
+  flex: none;
+}
+
+.sch-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--spacing-5xl) * 5);
+  gap: var(--spacing-sm);
+  align-items: start;
+}
+@media (max-width: 1279px) {
+  .sch-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sch-calbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+/* ── 월간 ── */
+.sch-month {
+  border: 1px solid var(--color-border-row);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.sch-month__head,
+.sch-month__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.sch-month__head {
+  background: var(--color-fill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  line-height: var(--size-control-sm);
+}
+.sch-month__week {
+  border-top: 1px solid var(--color-border-row);
+  min-height: calc(var(--spacing-3xl) * 3);
+}
+.sch-day {
+  position: relative;
+  min-width: 0;
+  padding: var(--spacing-3xs);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4xs);
+}
+.sch-day + .sch-day {
+  border-left: 1px solid var(--color-border-row);
+}
+.sch-day.is-outside {
+  background: var(--color-fill);
+}
+.sch-day.is-outside .sch-day__num {
+  color: var(--color-text-tertiary);
+}
+.sch-day__head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4xs);
+  min-width: 0;
+}
+.sch-day__num {
+  flex: none;
+  min-width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+  padding: 0 var(--spacing-4xs);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.sch-day__num:hover {
+  background: var(--color-surface-hover);
+}
+.sch-day__num:focus-visible,
+.sch-pill:focus-visible,
+.sch-day__more:focus-visible,
+.sch-block:focus-visible,
+.sch-week__head:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+.sch-day.is-selected .sch-day__num {
+  background: var(--color-surface-selected);
+}
+.sch-day.is-today .sch-day__num {
+  background: var(--color-action-primary);
+  color: var(--color-text-inverse);
+}
+.sch-day__holiday {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-xs);
+  color: var(--tone-red-text);
+}
+.sch-day__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4xs);
+  min-width: 0;
+}
+.sch-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4xs);
+  min-width: 0;
+  height: var(--icon-size-md);
+  padding: 0 var(--spacing-3xs);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--sch-bg);
+  color: var(--sch-fg);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+  cursor: pointer;
+}
+.sch-pill:hover {
+  filter: brightness(0.97);
+}
+/* 여러 날 일정: 칸 사이를 이어 그린다 */
+.sch-pill.is-cont-left {
+  margin-left: calc(var(--spacing-3xs) * -1 - 1px);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.sch-pill.is-cont-right {
+  margin-right: calc(var(--spacing-3xs) * -1);
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.sch-pill.is-tentative,
+.sch-block.is-tentative {
+  opacity: 0.5;
+}
+.sch-pill__time {
+  flex: none;
+  font-weight: var(--font-weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+.sch-pill__text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sch-day__more {
+  align-self: flex-start;
+  padding: 0 var(--spacing-3xs);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.sch-day__more:hover {
+  background: var(--color-surface-hover);
+}
+.sch-day__dots {
+  display: none;
+}
+
+/* 폰: 칸에는 날짜와 건수만, 고른 날의 목록은 아래에 */
+@media (max-width: 639px) {
+  .sch-month__week {
+    min-height: var(--size-control-3xl);
+  }
+  .sch-day {
+    align-items: center;
+  }
+  .sch-day__holiday,
+  .sch-day__items,
+  .sch-day__more {
+    display: none;
+  }
+  .sch-day__num {
+    min-width: var(--size-control-sm);
+    height: var(--size-control-sm);
+    font-size: var(--font-size-sm);
+  }
+  .sch-day__dots {
+    display: block;
+    font-size: var(--font-size-2xs);
+    color: var(--color-text-secondary);
+  }
+}
+
+/* ── 주간 ── */
+.sch-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--color-border-row);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.sch-week__day {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--spacing-3xl) * 9);
+}
+.sch-week__day + .sch-week__day {
+  border-left: 1px solid var(--color-border-row);
+}
+.sch-week__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-3xs);
+  min-width: 0;
+  padding: var(--spacing-xs);
+  border: 0;
+  border-bottom: 1px solid var(--color-border-row);
+  background: var(--color-fill);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  text-align: left;
+  cursor: pointer;
+}
+.sch-week__head:hover {
+  background: var(--color-surface-hover);
+}
+.sch-week__num {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.sch-week__day.is-today .sch-week__num {
+  color: var(--color-action-primary);
+}
+.sch-week__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3xs);
+  padding: var(--spacing-3xs);
+}
+.sch-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4xs);
+  min-width: 0;
+  padding: var(--spacing-3xs) var(--spacing-xs);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--sch-bg);
+  color: var(--sch-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sch-block:hover {
+  filter: brightness(0.97);
+}
+.sch-block__time {
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+.sch-block__title {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1023px) {
+  .sch-week {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sch-week__day {
+    min-height: 0;
+  }
+  .sch-week__day + .sch-week__day {
+    border-left: 0;
+    border-top: 1px solid var(--color-border-row);
+  }
+}
+
+.sch-muted {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+.sch-holiday-line {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--tone-red-text);
+}
+
+/* 목록 앞 아이콘 */
+.sch-lead {
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--sch-bg);
+  color: var(--sch-fg);
+}
+
+.sch-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3xs);
+}
+
+.sch-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-lg);
+  align-items: start;
+}
+@media (max-width: 639px) {
+  .sch-form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

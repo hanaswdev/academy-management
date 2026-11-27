@@ -1,0 +1,41 @@
+.filter-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-xs);
+}
+
+@media (min-width: 640px) {
+  .filter-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+}
+
+.filter-bar__search {
+  min-width: 240px;
+}
+
+@media (min-width: 640px) {
+  .filter-bar__search {
+    width: 280px;
+  }
+}
+
+/* Fixed-width text field inside the bar: full width when the bar stacks (phones). */
+.filter-bar__field {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .filter-bar__field {
+    width: 12.5rem;
+  }
+}
+
+.filter-bar__spacer {
+  flex: 1;
+}

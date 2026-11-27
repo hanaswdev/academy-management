@@ -1,0 +1,275 @@
+/* ── CodeBlock — 코드 박스: 패널 안의 패널 면(--ds-subtle) · 본문 글꼴 + tabular-nums · 긴 줄은 가로 스크롤(wrap 이면 줄바꿈) ── */
+.ds-code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  background: var(--ds-subtle);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+/* 헤더 없이 — 글 옆 칸에 복사 버튼(글이 버튼 밑으로 가지 않음) */
+.ds-code.is-bare {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+.ds-code.is-bare > .ds-btn {
+  margin: var(--spacing-3xs) var(--spacing-3xs) 0 0;
+}
+.ds-code__head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  padding: var(--spacing-3xs) var(--spacing-3xs) 0 var(--spacing-sm);
+}
+.ds-code__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* 접는 꼴 — 펼침 버튼의 누르는 자리 · 포커스 링(::after)와 올림 면은 헤더 줄 전체(복사 버튼 밑까지 한 장).
+   헤더 행동(언어 · 복사)은 형제로 그 위에 얹혀 따로 눌리고 제 올림 면을 겹친다. 모서리는 박스 위 모서리 · 접히면 네 모서리 */
+.ds-code__head.is-fold {
+  position: relative;
+  align-items: stretch;
+  gap: var(--spacing-3xs);
+  padding: 0 var(--spacing-3xs) 0 0;
+}
+.ds-code__head.is-fold,
+.ds-code__toggle::after {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.ds-code__head.is-fold:has(> .ds-code__toggle[aria-expanded="false"]),
+.ds-code__toggle[aria-expanded="false"]::after {
+  border-radius: var(--radius-lg);
+}
+.ds-code__head.is-fold .ds-code__acts {
+  position: relative;
+  z-index: 1;
+  padding-top: var(--spacing-3xs);
+}
+.ds-code__toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+  min-width: 0;
+  white-space: nowrap;
+  height: calc(var(--size-control-sm) + var(--spacing-3xs));
+  padding: var(--spacing-3xs) var(--spacing-xs) 0 var(--spacing-sm);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+  cursor: pointer;
+}
+.ds-code__toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.ds-code__toggle:focus-visible {
+  box-shadow: none;
+}
+.ds-code__toggle:focus-visible::after {
+  box-shadow: var(--shadow-focus-ring);
+}
+.ds-code__toggle span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ds-code__toggle svg {
+  flex: none;
+}
+.ds-code__toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-code__head.is-fold:hover {
+    background: var(--color-surface-hover);
+  }
+}
+.ds-code__acts {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+  margin-inline-start: auto;
+}
+.ds-code__lang {
+  width: auto;
+}
+/* 색칠 — 강조기가 붙인 클래스(Prism .token.* · highlight.js .hljs-*)를 코드 색 토큰으로. 색만 바꾼다(굵기 · 기울임은 고치는 칸 글자와 어긋남) */
+.ds-code.is-highlight
+  :is(
+    .token.comment,
+    .token.prolog,
+    .token.doctype,
+    .token.cdata,
+    .hljs-comment,
+    .hljs-quote,
+    .hljs-meta
+  ) {
+  color: var(--color-text-secondary-strong);
+}
+.ds-code.is-highlight
+  :is(
+    .token.keyword,
+    .token.atrule,
+    .token.important,
+    .token.rule,
+    .hljs-keyword,
+    .hljs-selector-tag,
+    .hljs-doctag
+  ) {
+  color: var(--tone-pink-text);
+}
+.ds-code.is-highlight
+  :is(
+    .token.string,
+    .token.char,
+    .token.attr-value,
+    .token.template-string,
+    .token.regex,
+    .token.url,
+    .hljs-string,
+    .hljs-regexp,
+    .hljs-link
+  ) {
+  color: var(--tone-green-text);
+}
+.ds-code.is-highlight
+  :is(
+    .token.number,
+    .token.boolean,
+    .token.constant,
+    .token.symbol,
+    .hljs-number,
+    .hljs-literal,
+    .hljs-symbol,
+    .hljs-bullet
+  ) {
+  color: var(--tone-amber-text);
+}
+.ds-code.is-highlight
+  :is(
+    .token.function,
+    .token.class-name,
+    .token.builtin,
+    .hljs-title,
+    .hljs-built_in,
+    .hljs-type,
+    .hljs-section
+  ) {
+  color: var(--color-code-function);
+}
+.ds-code.is-highlight
+  :is(
+    .token.tag,
+    .token.selector,
+    .token.namespace,
+    .hljs-name,
+    .hljs-tag,
+    .hljs-selector-id,
+    .hljs-selector-class
+  ) {
+  color: var(--tone-blue-text);
+}
+.ds-code.is-highlight
+  :is(
+    .token.attr-name,
+    .token.property,
+    .token.variable,
+    .hljs-attr,
+    .hljs-attribute,
+    .hljs-property,
+    .hljs-variable
+  ) {
+  color: var(--tone-teal-text);
+}
+/* 기호 · 연산자는 놓인 토큰 색을 따름(맨 바깥은 본문 색 · 태그 안 셰브런은 태그 색 · 속성 값 따옴표는 글 색) · 바꾼 줄(diff)은 성공 · 오류 색 */
+.ds-code.is-highlight :is(.token.punctuation, .token.operator) {
+  color: inherit;
+}
+/* JSX — 태그 안 컴포넌트 이름도 태그 색 · 태그 안 {식}은 본문 색에서 다시(식 안 토큰은 제 색) */
+.ds-code.is-highlight .token.tag .token.class-name {
+  color: var(--tone-blue-text);
+}
+.ds-code.is-highlight .token.tag .token.script {
+  color: var(--color-text-primary);
+}
+.ds-code.is-highlight :is(.token.inserted, .hljs-addition) {
+  color: var(--tone-green-text);
+}
+.ds-code.is-highlight :is(.token.deleted, .hljs-deletion) {
+  color: var(--tone-red-text);
+}
+/* 가로 스크롤 칸(ScrollArea · 겹쳐 뜨는 핸들) */
+.ds-code__scroll {
+  overscroll-behavior-x: contain;
+}
+/* 글 칸 — 글이 칸보다 넓으면 그 폭만큼(가로 스크롤) · 좁으면 칸을 채움 · 수정 칸은 글과 같은 자리에 겹침 */
+.ds-code__stack {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr);
+  min-width: 100%;
+  width: max-content;
+}
+.ds-code.is-wrap .ds-code__stack {
+  grid-template-columns: minmax(0, 1fr);
+  width: auto;
+}
+.ds-code__pre,
+.ds-code__input {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 0;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: none; /* 본문 글꼴의 합자(=> · -> 꼴)를 코드에서는 끔 */
+  letter-spacing: inherit;
+  white-space: pre;
+  tab-size: 2;
+}
+.ds-code:not(.is-bare) .ds-code__pre,
+.ds-code:not(.is-bare) .ds-code__input {
+  padding-top: var(--spacing-3xs);
+}
+.ds-code.is-wrap .ds-code__pre,
+.ds-code.is-wrap .ds-code__input {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* 수정 칸 — 글자는 투명(아래 pre 가 그림 · 색칠도 그대로 보임) · 커서 · 고른 칸만 보임 */
+.ds-code__input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--color-text-primary);
+  outline: none;
+}
+.ds-code:has(.ds-code__input:focus-visible) {
+  box-shadow: var(--shadow-focus-ring);
+}
+.ds-code__note {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0 var(--spacing-sm) var(--spacing-xs);
+  color: var(--tone-red-text);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+}

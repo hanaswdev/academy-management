@@ -1,0 +1,10 @@
+# 보관 기간이 지난 로그·만료 토큰 삭제 (ADMIN.md §6.5). academy-admin-purge-logs.timer가 매일 실행한다.
+[Unit]
+Description=Academy Management Admin - purge old logs
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/srv/academy-management/admin/backend
+ExecStart=/srv/academy-management/admin/backend/venv/bin/python -m flask --app run purge-logs

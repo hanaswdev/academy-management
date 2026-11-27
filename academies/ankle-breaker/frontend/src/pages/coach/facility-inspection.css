@@ -1,0 +1,135 @@
+/* 코칭스태프 > 시설 점검 (22_FACILITY_INSPECTION.md) — 폰 우선 */
+
+.fi-summary__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+}
+
+.fi-summary__date {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.fi-summary__count {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.fi-summary__count strong {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.fi-waste {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-xs);
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.fi-waste svg {
+  flex: none;
+  margin-top: var(--spacing-4xs);
+}
+
+.fi-waste a {
+  color: inherit;
+}
+
+/* 체크 버튼: 누르는 면 44, 보이는 원 24 */
+.fi-check {
+  display: grid;
+  place-items: center;
+  width: var(--size-control-xl);
+  height: var(--size-control-xl);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fi-check:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: -2px;
+}
+
+.fi-check:disabled {
+  cursor: default;
+}
+
+.fi-check__dot {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-primary);
+  color: var(--color-text-inverse);
+  transition: background-color var(--transition-fast);
+}
+
+@media (hover: hover) {
+  .fi-check:not(:disabled):hover .fi-check__dot {
+    border-color: var(--color-border-hover);
+  }
+}
+
+.fi-check--ok .fi-check__dot {
+  border-color: var(--color-success);
+  background: var(--color-success);
+}
+
+.fi-check--issue .fi-check__dot {
+  border-color: var(--color-error);
+  background: var(--color-error);
+}
+
+.fi-done-title {
+  color: var(--color-text-secondary);
+}
+
+.fi-meta--issue {
+  color: var(--color-error);
+  font-weight: var(--font-weight-semibold);
+}
+
+.fi-meta--ok {
+  color: var(--color-success);
+  font-weight: var(--font-weight-medium);
+}
+
+.fi-count {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary-strong);
+}
+
+.fi-note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  white-space: pre-line;
+}
+
+.fi-strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.fi-history-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+}
+

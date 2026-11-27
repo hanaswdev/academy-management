@@ -1,0 +1,16 @@
+/* 긴급연락처(25) — 배치만. 모양은 디자인 시스템 props */
+.emc-page {
+  min-width: 0;
+}
+
+/* 줄 끝 버튼 묶음(문자・수정・건강 특이사항) */
+.emc-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-4xs);
+}
+
+.emc-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

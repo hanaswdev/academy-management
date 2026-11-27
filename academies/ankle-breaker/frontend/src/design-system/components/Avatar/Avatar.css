@@ -1,0 +1,160 @@
+/* ── Avatar ───────────────────────────────────────────── */
+.ds-avatar {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gradient-avatar);
+  color: var(--tone-purple-text);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  /* 크기 — size · 플랫폼 값 */
+  height: var(--_avatar-h);
+  width: var(--_avatar-h);
+  font-size: var(--_avatar-font);
+}
+.ds-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+/* 아바타 지름 — 조작 크기 단계와 같은 값(sm 32 · md 36 · lg 40 · xl 44) · 목록 앞 칸 아이콘 원도 같은 단계 · 이름 글자 12 · 14 · 14 · 16 */
+/* 고정 — 작은 표시용 xs 24 · 상태 점 크기 */
+.ds-avatar--xs {
+  --_avatar-h: 24px;
+  --_avatar-font: var(--font-size-2xs);
+}
+.ds-avatar--sm {
+  --_avatar-h: var(--size-control-sm);
+  --_avatar-font: var(--font-size-xs);
+}
+.ds-avatar--md {
+  --_avatar-h: var(--size-control-md);
+  --_avatar-font: var(--font-size-sm);
+}
+.ds-avatar--lg {
+  --_avatar-h: var(--size-control-lg);
+  --_avatar-font: var(--font-size-sm);
+}
+.ds-avatar--xl {
+  --_avatar-h: var(--size-control-xl);
+  --_avatar-font: var(--font-size-md);
+}
+/* 이름 두 글자(initial="given") — 원 안에 들게 글자 한 단계 작게(xs 10 · sm 10 · md 12 · lg 12 · xl 14) */
+.ds-avatar.is-two {
+  font-size: var(--_avatar-font-2);
+  letter-spacing: -0.02em;
+}
+.ds-avatar--xs,
+.ds-avatar--sm {
+  --_avatar-font-2: var(--font-size-2xs);
+}
+.ds-avatar--md,
+.ds-avatar--lg {
+  --_avatar-font-2: var(--font-size-xs);
+}
+.ds-avatar--xl {
+  --_avatar-font-2: var(--font-size-sm);
+}
+/* 아이콘 원(부서 · 모임) — 사람 아바타와 구분되는 무채색 · ListItem 앞 칸 아이콘 원과 같은 회색 채움(놓인 면보다 한 단계 진함) */
+.ds-avatar.is-mark {
+  background: var(--ds-fill);
+  color: var(--color-text-secondary);
+}
+/* 겹쳐 놓는 AvatarGroup 안은 불투명 — 반투명이면 앞 아바타가 비침 */
+.ds-avatar-group .ds-avatar.is-mark {
+  background: var(--color-bg-tertiary);
+}
+.ds-avatar.is-more {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+.ds-avatar__status {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: round(30%, 1px);
+  height: round(30%, 1px);
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--color-bg-primary);
+}
+.ds-avatar__status.is-online {
+  background: var(--color-success);
+}
+.ds-avatar__status.is-away {
+  background: var(--tone-warning-dot);
+}
+.ds-avatar__status.is-offline {
+  background: var(--tone-gray-dot);
+}
+/* 묶음 — 원 · +n · 옆 글이 세로 가운데 · 아바타 둘레 링은 놓인 면 색(화면 바탕 · 패널 · 올린 면 — fill.css --ds-bg)이라 어느 면 위에서도 테두리로 보이지 않음
+   크기 단계마다 묶음 꼴 — 겹침은 지름의 약 1/5(xs 4 · sm 6 · md · lg 8 · xl 10) · 옆 글(xs 12 · sm · md · lg 14 · xl 16)과 아바타 ↔ 글(xs 6 · sm · md · lg 8 · xl 10) · +n 글자는 그 크기 Avatar 글자 */
+.ds-avatar-group {
+  --_ag-over: var(--spacing-xs);
+  --_ag-gap: var(--spacing-xs);
+  --_ag-font: var(--font-size-sm);
+  display: inline-flex;
+  align-items: center;
+}
+.ds-avatar-group--xs {
+  --_ag-over: var(--spacing-3xs);
+  --_ag-gap: var(--spacing-2xs);
+  --_ag-font: var(--font-size-xs);
+}
+.ds-avatar-group--sm {
+  --_ag-over: var(--spacing-2xs);
+}
+.ds-avatar-group--xl {
+  --_ag-over: calc(var(--spacing-xs) + var(--spacing-4xs));
+  --_ag-gap: calc(var(--spacing-xs) + var(--spacing-4xs));
+  --_ag-font: var(--font-size-md);
+}
+.ds-avatar-group .ds-avatar {
+  box-shadow: 0 0 0 2px var(--ds-bg);
+}
+.ds-avatar-group .ds-avatar + .ds-avatar {
+  margin-left: calc(-1 * var(--_ag-over));
+}
+.ds-avatar-group__text {
+  margin-left: var(--_ag-gap);
+  color: var(--color-text-secondary);
+  font-size: var(--_ag-font);
+}
+/* 누르는 그룹 — 올림 · 누름 면은 아바타 둘레 3xs 까지(자리는 그대로) · 알약 */
+.ds-avatar-group.is-tap {
+  align-items: center;
+  margin: calc(var(--spacing-3xs) * -1);
+  padding: var(--spacing-3xs);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--transition-fast);
+}
+.ds-avatar-group.is-tap:has(.ds-avatar-group__text) {
+  padding-right: var(--spacing-xs);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-avatar-group.is-tap:hover {
+    background: var(--color-surface-hover);
+  }
+}
+.ds-avatar-group.is-tap:active {
+  background: var(--color-surface-pressed);
+}
+.ds-avatar-group.is-tap:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+/* ── Avatar 사진 — 원 크기에 고정(inline-grid 안 height: 100% 를 사파리가 풀어 세로 사진이 원 밖으로 늘어남) ── */
+.ds-avatar img {
+  position: absolute;
+  inset: 0;
+}

@@ -1,0 +1,33 @@
+.branch-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.branch-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 비활성 지점은 흐리게 (01_BRANCH.md 지점 목록 화면) */
+.is-dim {
+  color: var(--color-text-tertiary);
+}
+
+.branch-actions {
+  display: inline-flex;
+  gap: var(--spacing-2xs);
+}
+
+.branch-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+

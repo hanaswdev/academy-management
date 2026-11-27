@@ -1,0 +1,95 @@
+/* 색 짝 — 컴포넌트 루트의 data-tone 이 그 이름의 쓰임 넷(soft · text · border · dot)을 --tone-<쓰임> 으로 정한다(design-system.css 2번) — 역할 이름은 대표색 묶음 · 같은 색의 짝(주의 amber · 성공 green · 오류 red · 안내 blue — 점만 진한 상태색) · gray 짝을 가리킨다.
+   토스트 표식(dot-inverse)은 아이콘이 붙는 success · error · warning 만. 값은 안쪽 요소로 물려 내려가므로 컴포넌트 CSS 는 data-tone 을 가진 요소(와 그 안)에서만 읽는다 — 없으면 컴포넌트마다 제 기본 */
+[data-tone="primary"] {
+  --tone-soft: var(--color-action-primary-light);
+  --tone-text: var(--color-action-primary-strong);
+  --tone-border: var(--color-action-primary-border);
+  --tone-dot: var(--color-action-primary);
+}
+[data-tone="secondary"] {
+  --tone-soft: var(--color-action-primary-light);
+  --tone-text: var(--color-action-primary-strong);
+  --tone-border: var(--color-action-primary-border);
+  --tone-dot: var(--color-action-primary);
+}
+[data-tone="neutral"] {
+  --tone-soft: var(--tone-gray-soft);
+  --tone-text: var(--tone-gray-text);
+  --tone-border: var(--tone-gray-border);
+  --tone-dot: var(--tone-gray-dot);
+}
+[data-tone="success"] {
+  --tone-soft: var(--tone-green-soft);
+  --tone-text: var(--tone-green-text);
+  --tone-border: var(--tone-green-border);
+  --tone-dot: var(--color-success);
+  --tone-dot-inverse: var(--tone-success-dot-inverse);
+}
+[data-tone="warning"] {
+  --tone-soft: var(--tone-amber-soft);
+  --tone-text: var(--tone-amber-text);
+  --tone-border: var(--tone-amber-border);
+  --tone-dot: var(--tone-warning-dot);
+  --tone-dot-inverse: var(--tone-warning-dot);
+}
+[data-tone="error"] {
+  --tone-soft: var(--tone-red-soft);
+  --tone-text: var(--tone-red-text);
+  --tone-border: var(--tone-red-border);
+  --tone-dot: var(--color-error);
+  --tone-dot-inverse: var(--tone-error-dot-inverse);
+}
+[data-tone="info"] {
+  --tone-soft: var(--tone-blue-soft);
+  --tone-text: var(--tone-blue-text);
+  --tone-border: var(--tone-blue-border);
+  --tone-dot: var(--tone-blue-dot);
+}
+[data-tone="red"] {
+  --tone-soft: var(--tone-red-soft);
+  --tone-text: var(--tone-red-text);
+  --tone-border: var(--tone-red-border);
+  --tone-dot: var(--tone-red-dot);
+}
+[data-tone="amber"] {
+  --tone-soft: var(--tone-amber-soft);
+  --tone-text: var(--tone-amber-text);
+  --tone-border: var(--tone-amber-border);
+  --tone-dot: var(--tone-amber-dot);
+}
+[data-tone="green"] {
+  --tone-soft: var(--tone-green-soft);
+  --tone-text: var(--tone-green-text);
+  --tone-border: var(--tone-green-border);
+  --tone-dot: var(--tone-green-dot);
+}
+[data-tone="teal"] {
+  --tone-soft: var(--tone-teal-soft);
+  --tone-text: var(--tone-teal-text);
+  --tone-border: var(--tone-teal-border);
+  --tone-dot: var(--tone-teal-dot);
+}
+[data-tone="blue"] {
+  --tone-soft: var(--tone-blue-soft);
+  --tone-text: var(--tone-blue-text);
+  --tone-border: var(--tone-blue-border);
+  --tone-dot: var(--tone-blue-dot);
+}
+[data-tone="purple"] {
+  --tone-soft: var(--tone-purple-soft);
+  --tone-text: var(--tone-purple-text);
+  --tone-border: var(--tone-purple-border);
+  --tone-dot: var(--tone-purple-dot);
+}
+[data-tone="pink"] {
+  --tone-soft: var(--tone-pink-soft);
+  --tone-text: var(--tone-pink-text);
+  --tone-border: var(--tone-pink-border);
+  --tone-dot: var(--tone-pink-dot);
+}
+[data-tone="gray"] {
+  --tone-soft: var(--tone-gray-soft);
+  --tone-text: var(--tone-gray-text);
+  --tone-border: var(--tone-gray-border);
+  --tone-dot: var(--tone-gray-dot);
+}

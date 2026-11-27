@@ -1,0 +1,13 @@
+/* ── ShowMore — 목록 · 표 · 패널 아래 가운데 한 줄(이어 받기 · 펼치기 · 접기) ── */
+.ds-more {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--spacing-xs);
+}
+/* 셰브런 — 「접기」면 돌려서(아이콘을 바꿔 끼우지 않음 · 펼침 높이와 같은 fold) */
+.ds-more .ds-btn svg {
+  transition: transform var(--transition-fold);
+}
+.ds-more .ds-btn.is-less svg {
+  transform: rotate(180deg);
+}

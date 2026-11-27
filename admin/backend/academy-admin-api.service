@@ -1,0 +1,22 @@
+# academy-management 관리자 API (Gunicorn). ADMIN.md §12.
+# 설치: sudo cp academy-admin-api.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#       sudo systemctl enable --now academy-admin-api
+# 환경변수는 app/config.py가 admin/backend/.env를 직접 읽는다.
+[Unit]
+Description=Academy Management Admin API (Gunicorn)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/srv/academy-management/admin/backend
+ExecStart=/srv/academy-management/admin/backend/venv/bin/python -m gunicorn -c gunicorn.conf.py run:app
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

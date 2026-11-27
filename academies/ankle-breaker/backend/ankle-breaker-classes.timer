@@ -1,0 +1,10 @@
+# 매일 03:10(KST, 서버 UTC 18:10)에 ankle-breaker-classes.service를 실행한다.
+[Unit]
+Description=ankle-breaker classes extend daily
+
+[Timer]
+OnCalendar=*-*-* 18:10:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

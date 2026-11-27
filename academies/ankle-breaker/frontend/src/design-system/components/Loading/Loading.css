@@ -1,0 +1,85 @@
+/* ── Loading · Skeleton ───────────────────────────────── */
+.ds-loading {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+.ds-loading--sm {
+  flex-direction: row;
+}
+/* 고정 — 불러오기 자리 최소 높이 · 진행 바 두께 */
+.ds-loading-center {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+}
+.ds-loading-host {
+  position: relative;
+}
+.ds-loading-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--color-bg-veil);
+  animation: ds-fade var(--transition-fast) both;
+}
+/* 흐림은 덮개 안만 보므로 덮개를 내용 밖으로 조금 넓혀 가장자리까지 흐린다 */
+.ds-loading-overlay.is-blur {
+  inset: calc(var(--spacing-xs) * -1);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-veil-blur);
+  -webkit-backdrop-filter: blur(var(--blur-header));
+  backdrop-filter: blur(var(--blur-header));
+}
+
+/* ── Loading — 한번 보이면 최소 0.5초 · 뼈대 · 원 → 내용 겹쳐 바뀜 · 다시 받는 동안 지난 내용 + 위 가는 진행 바 ── */
+.ds-loading-host {
+  position: relative;
+}
+.ds-loading-content.is-entering {
+  animation: ds-fade var(--transition-normal) both;
+}
+.ds-loading-placeholder.is-closing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  animation: ds-fade-out var(--transition-normal) both;
+}
+/* 고정 — 불러오기 자리 최소 높이 · 진행 바 두께 */
+.ds-loading-refresh {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-action-primary-light);
+  animation: ds-fade var(--transition-fast) both;
+}
+.ds-loading-refresh i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--color-action-primary);
+  animation: ds-loading-refresh 1.2s ease-in-out infinite;
+}
+@keyframes ds-loading-refresh {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}

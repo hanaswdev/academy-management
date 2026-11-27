@@ -1,0 +1,62 @@
+.auth-layout {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--spacing-md);
+  background: var(--gradient-hero);
+}
+
+.auth-card {
+  display: grid;
+  gap: var(--spacing-xl);
+  width: 100%;
+  max-width: 400px;
+  padding: var(--spacing-2xl) var(--spacing-xl);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background: var(--color-bg-primary);
+  box-shadow: var(--shadow-xl);
+}
+
+.auth-card__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.auth-card__logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--gradient-primary);
+  color: var(--color-text-inverse);
+}
+
+.auth-card__heading {
+  display: grid;
+  gap: var(--spacing-3xs);
+}
+
+.auth-card__title {
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-2xl);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+.auth-card__description {
+  color: var(--color-text-secondary);
+}
+
+.auth-card__footer {
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.auth-card .btn {
+  width: 100%;
+}

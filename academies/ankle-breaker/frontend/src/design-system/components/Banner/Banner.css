@@ -1,0 +1,149 @@
+/* ── Banner ─────────────────────────────────────────────
+   넓으면 [아이콘][글][버튼][✕] 한 줄, 좁으면(440↓) 설명 있는 배너만 버튼이 글 아래 줄 오른쪽으로
+   왼쪽 시작(아이콘)은 배너 왼끝 12 — 놓인 양식의 입력 필드 글 시작선(칸 왼끝 12)과 같은 선(테두리 1 + 안 여백 11) */
+.ds-banner {
+  --_bn-x: calc(var(--spacing-sm) - 1px);
+  container-type: inline-size;
+  width: 100%;
+  border: 1px solid;
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-sm);
+}
+.ds-banner__in {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "icon text action close";
+  align-items: start;
+  column-gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) var(--_bn-x);
+}
+.ds-banner--one .ds-banner__in {
+  align-items: center;
+}
+/* 색 — data-tone(색 짝): 옅은 면 · 옅은 테두리 · 아이콘은 색 글자 */
+.ds-banner {
+  background: var(--tone-soft);
+  border-color: var(--tone-border);
+}
+.ds-banner__icon {
+  grid-area: icon;
+  margin-top: 1px;
+}
+.ds-banner--one .ds-banner__icon {
+  margin-top: 0;
+}
+.ds-banner__icon {
+  color: var(--tone-text);
+}
+/* 주의 아이콘 — 라이트는 채운 세모 + 진한 선 · 느낌표(다크는 채움 없이 선) */
+.ds-banner[data-tone="warning"] .ds-banner__icon {
+  color: var(--tone-warning-icon);
+  fill: var(--tone-warning-icon-fill);
+}
+.ds-banner__text {
+  grid-area: text;
+  display: grid;
+  gap: var(--spacing-4xs);
+  line-height: var(--line-height-sm);
+}
+.ds-banner__text b {
+  font-weight: var(--font-weight-semibold);
+}
+.ds-banner__text span {
+  color: var(--color-text-secondary);
+}
+/* 고정 — 밑줄 거리 · 설명 글 안 링크는 둘레 글자색 그대로 · 밑줄 · 600 */
+.ds-banner__text a {
+  color: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* 설명 글 안 링크 포커스 — Link 와 같은 꼴(2 띄운 2 줄) */
+.ds-banner__text a:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+/* 고정 — 아이콘(18) 줄 맞춤 · 밑줄 거리 */
+.ds-banner__action {
+  grid-area: action;
+  align-self: center;
+  height: var(--size-control-xs);
+  padding: 0 var(--spacing-xs);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ds-banner__close {
+  grid-area: close;
+  width: var(--size-control-xs);
+  height: var(--size-control-xs);
+  display: grid;
+  place-items: center;
+  margin-top: -3px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.ds-banner--one .ds-banner__close {
+  margin-top: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-banner__action:hover,
+  .ds-banner__close:hover {
+    background: var(--color-surface-hover);
+  }
+}
+/* 좁으면(440↓) 설명 있는 배너만 행동이 글 아래 줄 오른쪽으로 — 설명 없는 배너는 네 요소를 한 줄 · 세로 가운데에 두고 제목만 줄을 바꾼다 */
+@container (max-width: 440px) {
+  .ds-banner:not(.ds-banner--one) .ds-banner__in {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "icon text close" ". action action";
+    align-items: start;
+  }
+  .ds-banner:not(.ds-banner--one) .ds-banner__action {
+    justify-self: end;
+    margin-top: var(--spacing-3xs);
+  }
+}
+
+/* ── 긴 글 — 띄어쓰기 없는 긴 글도 칸 밖으로 밀리지 않음 ── */
+.ds-banner__action {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 행동 꼴 — 링크는 ↗ · 펼침은 셰브런(펼치면 위로) · 펼친 글은 제목 글 시작선에서 ── */
+.ds-banner__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+}
+.ds-banner__chev {
+  flex: none;
+  transition: transform var(--transition-fold);
+}
+.ds-banner__action[aria-expanded="true"] .ds-banner__chev {
+  transform: rotate(180deg);
+}
+/* 고정 — 아이콘(18) 줄 맞춤 · 밑줄 거리 */
+.ds-banner__detail {
+  padding: 0 var(--spacing-md) var(--spacing-sm)
+    calc(var(--_bn-x) + 18px + var(--spacing-sm));
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-sm);
+  overflow-wrap: anywhere;
+}

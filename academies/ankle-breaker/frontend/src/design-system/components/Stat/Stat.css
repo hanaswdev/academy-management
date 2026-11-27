@@ -1,0 +1,53 @@
+/* ── Stat — 이름표 · 큰 숫자(같은 폭 숫자) · 단위 · 증감(▲ upTone · ▼ downTone · 변동 없음 회색 — delta.tone 이 있으면 그 색) ── */
+.ds-stat {
+  display: grid;
+  gap: var(--spacing-3xs);
+  min-width: 0;
+}
+.ds-stat__label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+.ds-stat__value {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-display);
+}
+.ds-stat--md .ds-stat__value {
+  font-size: var(--font-size-2xl);
+}
+.ds-stat--lg .ds-stat__value {
+  font-size: var(--font-size-3xl);
+}
+.ds-stat__value small {
+  margin-inline-start: var(--spacing-4xs);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: normal;
+}
+.ds-stat__delta {
+  display: inline-flex;
+  gap: var(--spacing-4xs);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.ds-stat__delta.is-up {
+  color: var(--color-chart-up);
+}
+.ds-stat__delta.is-down {
+  color: var(--color-chart-down);
+}
+.ds-stat__delta.is-flat {
+  color: var(--color-text-tertiary);
+}
+.ds-stat__delta[data-tone] {
+  color: var(--tone-text);
+}
+.ds-stat__delta:is([data-tone="neutral"], [data-tone="gray"]) {
+  color: var(--color-text-tertiary);
+}

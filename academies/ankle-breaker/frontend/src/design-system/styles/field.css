@@ -1,0 +1,390 @@
+/* 입력 필드 뼈대 — TextField · FileField · Dropdown · DatePicker · TimePicker 가 같이 쓰는 칸 · 떠 있는 목록(.ds-pop · .ds-opt) */
+/* ── Field (Text Field · Dropdown · Date Picker 공통) ──── */
+.ds-field {
+  --size-field: var(--size-control-md);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-3xs);
+  min-width: 0;
+}
+.ds-field--lg {
+  --size-field: var(--size-control-xl);
+}
+@media (pointer: coarse) {
+  .ds-field {
+    --size-field: var(--size-control-xl);
+  }
+}
+.ds-field__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-sm);
+  color: var(--color-text-strong-muted);
+}
+.ds-field__label em,
+.ds-fieldgroup__label em {
+  margin-inline-start: var(--spacing-2xs);
+  font-style: normal;
+  color: var(--tone-red-text);
+}
+.ds-field__box {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  width: 100%;
+  min-height: var(--size-field);
+  padding: 0 var(--spacing-sm);
+  border: 0;
+  border-radius: var(--ds-shape-r, var(--radius-md));
+  background: var(--color-bg-input);
+  box-shadow: inset 0 0 0 1px var(--color-border-field);
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  transition:
+    box-shadow var(--transition-fast),
+    background-color var(--transition-fast);
+}
+.ds-field__box:is(:focus-visible, :has(:focus-visible)),
+.ds-dd[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 2px var(--color-action-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-field__box:hover:not(:focus-visible, :has(:focus-visible)):not(
+      :disabled
+    ):not([aria-expanded="true"]) {
+    /* 올림 — 경계선에 글자색 28% 섞음(라이트는 진하게 · 다크는 밝게) */
+    box-shadow: inset 0 0 0 1px
+      color-mix(
+        in srgb,
+        var(--color-border-strong),
+        var(--color-text-primary) 28%
+      );
+  }
+}
+/* soft — 회색 면(세그먼트 바탕과 같은 --ds-fill) · 테두리 없음 · 올림은 한 단 진하게 · 포커스 · 열림은 테두리 꼴과 같음(필터 줄 칸) */
+.ds-field--soft .ds-field__box {
+  background: var(--ds-fill);
+  box-shadow: none;
+}
+.ds-field--soft .ds-field__box:is(:focus-visible, :has(:focus-visible)),
+.ds-field--soft .ds-dd[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 2px var(--color-action-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-field--soft
+    .ds-field__box:hover:not(:focus-visible, :has(:focus-visible)):not(
+      :disabled
+    ):not([aria-expanded="true"]) {
+    background: color-mix(
+      in srgb,
+      var(--ds-fill),
+      var(--color-text-primary) 5%
+    );
+    box-shadow: none;
+  }
+}
+.ds-field__input {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  height: calc(var(--size-field) - 2px);
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-input);
+}
+/* 자리 글 — text-secondary(다크 tertiary 는 조작 면 위 4.5 미만 · 라이트는 같은 값) */
+.ds-field__input::placeholder {
+  color: var(--color-text-placeholder);
+}
+.ds-field__icon {
+  flex: none;
+  color: var(--color-text-tertiary);
+}
+.ds-field__clear {
+  flex: none;
+  width: var(--size-control-xs);
+  height: var(--size-control-xs);
+  display: grid;
+  place-items: center;
+  margin-right: calc(var(--spacing-3xs) * -1);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-field__clear:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text-primary);
+  }
+}
+/* 칸 안 ✕ 포커스 — 칸이 이미 링을 그리므로 ✕ 는 링 대신 누름과 같은 채움 면(포커스가 입력이 아니라 ✕ 에 있음을 보임) */
+.ds-field__clear:focus-visible {
+  box-shadow: none;
+  background: var(--color-surface-pressed);
+  color: var(--color-text-primary);
+}
+.ds-field__hint {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+  min-height: var(--line-height-sm);
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary); /* 화면 바탕 위에도 놓이는 글 */
+  transition: opacity var(--transition-fast);
+}
+.ds-field.is-error .ds-field__box {
+  box-shadow: inset 0 0 0 1px var(--color-error);
+}
+.ds-field.is-error .ds-field__box:is(:focus-visible, :has(:focus-visible)) {
+  box-shadow: inset 0 0 0 2px var(--color-error);
+}
+.ds-field.is-error .ds-field__hint {
+  color: var(--tone-red-text);
+}
+/* filled(읽기 전용 · readOnly 도 같음) = 회색 면 · 또렷한 글자 · 고르기 · 복사 됨 / disabled = 흐린 글자 · 이름표 · 포커스 안 됨 */
+.ds-field.is-filled .ds-field__box {
+  box-shadow: none;
+}
+.ds-field.is-filled .ds-field__input {
+  color: var(--color-text-strong-muted);
+  cursor: default;
+}
+/* 꺼짐 — 이름표 · 칸 글 · 앞 아이콘 · 접두 · 접미 · 셰브런 · 도움말 · 글자 수 모두 흐린 글자색(아이콘은 currentColor) */
+.ds-field.is-disabled
+  :is(
+    .ds-field__label,
+    .ds-field__hint,
+    .ds-field__icon,
+    .ds-field__prefix,
+    .ds-field__suffix,
+    .ds-field__count,
+    .ds-dd__chev
+  ) {
+  color: var(--color-text-disabled);
+}
+.ds-field.is-disabled .ds-field__input {
+  cursor: default;
+}
+.ds-field.is-disabled .ds-field__box {
+  background: var(--color-bg-tertiary);
+  box-shadow: none;
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+.ds-dd {
+  cursor: pointer;
+  justify-content: space-between;
+  padding-right: var(--spacing-sm);
+}
+.ds-dd[aria-disabled="true"] {
+  cursor: default;
+}
+/* display="chips" — 칸 안 칩 + × · 줄이 넘치면 칸이 자람 */
+.ds-dd.ds-dd--chips {
+  height: auto;
+  min-height: var(--size-field);
+  padding-block: var(--spacing-3xs);
+}
+.ds-dd__chips {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3xs);
+}
+/* 항목 앞 칸(leading — Avatar · 아이콘) */
+.ds-opt__lead {
+  flex: none;
+  display: inline-flex;
+}
+.ds-dd__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-sm);
+  line-height: var(--_field-line, var(--control-leading-md));
+}
+.ds-dd__value.is-placeholder {
+  color: var(--color-text-placeholder);
+}
+.ds-dd__chev {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+/* 떠 있는 목록 · 달력 — 가장자리 선은 그림자 토큰이 맡음(라이트 없음 · 다크 안쪽 흰 선) · 투명 윤곽은 강제 색 모드에서만 보이는 가장자리(그 모드는 그림자를 끔) */
+.ds-pop {
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  z-index: var(--z-popover);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-lg);
+  max-width: calc(100vw - 2 * var(--spacing-xs));
+  animation: ds-fade var(--transition-fast) both;
+}
+/* 목록 패널 폭 — 칸 폭 이상 · 가장 긴 항목만큼 · 400 까지(넘는 항목은 한 줄 「…」) */
+.ds-pop:has(> .ds-pop__scroll) {
+  width: max-content;
+  max-width: min(var(--dialog-width-sm), calc(100vw - 2 * var(--spacing-xs)));
+}
+/* 목록 몸통 — 스크롤 칸(ScrollArea · 겹쳐 뜨는 핸들)이 남는 높이를 채우고 보는 칸이 패널 안쪽 4 를 가짐 */
+.ds-pop__scroll {
+  flex: 1;
+}
+.ds-pop__list {
+  padding: var(--spacing-3xs);
+  outline: none;
+  overscroll-behavior: contain;
+}
+.ds-opt {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: var(--size-item, var(--size-control-lg));
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+.ds-opt.is-active {
+  background: var(--color-surface-hover);
+}
+.ds-opt:active:not([aria-disabled]) {
+  background: var(--color-surface-pressed);
+}
+.ds-opt[aria-selected="true"] {
+  font-weight: var(--font-weight-semibold);
+}
+.ds-opt[aria-disabled] {
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+.ds-opt__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--spacing-4xs);
+  line-height: var(--control-leading-md);
+}
+.ds-opt__text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-opt__text small {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-tertiary);
+}
+.ds-opt mark {
+  background: none;
+  color: inherit;
+  font-weight: var(--font-weight-semibold);
+}
+.ds-opt__tick {
+  flex: none;
+}
+/* 하나 고르기 목록 — 고르지 않은 줄도 ✓ 자리를 비워 둔다(고른 값이 바뀌어도 패널 폭이 같음) */
+[role="listbox"]:not([aria-multiselectable])
+  .ds-opt:not([aria-selected="true"])::after {
+  content: "";
+  flex: none;
+  width: var(--spacing-md);
+}
+
+/* ── 모바일 크기 — data-platform="mobile" 안에서는 같은 size 가 터치 크기로(size = 역할 · 값 = 플랫폼 · 폭 · 기기와 상관없이) ── */
+[data-platform="mobile"] .ds-field {
+  --size-field: var(--size-control-xl);
+}
+[data-platform="mobile"] .ds-field--lg {
+  --size-field: var(--size-control-2xl);
+}
+/* 입력 필드 글자 — 칸 종류(글 · 고르기 · 날짜 · 시각 · 파일)가 달라도 값 글자 크기는 하나: PC 14(버튼 · 표와 같음) · 터치 · 모바일 16(iOS 는 16 미만 입력 필드를 누르면 화면을 확대) */
+.ds-field {
+  --_field-font: var(--control-text-md);
+  --_field-line: var(--control-leading-md);
+}
+@media (pointer: coarse) {
+  .ds-field {
+    --_field-font: var(--font-size-input);
+    --_field-line: var(--line-height-base);
+  }
+}
+[data-platform="mobile"] .ds-field {
+  --_field-font: var(--font-size-input);
+  --_field-line: var(--line-height-base);
+}
+.ds-field .ds-field__input,
+.ds-field .ds-dd__value {
+  font-size: var(--_field-font);
+}
+/* 입력 필드 sm — 표 · 필터 · 인라인 검색 · PC 32 · 터치 36 */
+.ds-field--sm {
+  --size-field: var(--size-control-sm);
+}
+@media (pointer: coarse) {
+  .ds-field--sm {
+    --size-field: var(--size-control-md);
+  }
+}
+[data-platform="mobile"] .ds-field--sm {
+  --size-field: var(--size-control-md);
+}
+.ds-field--lg {
+  --size-field: var(--size-control-lg);
+} /* PC 40 — 버튼 lg 와 같은 높이 */
+@media (pointer: coarse) {
+  .ds-field--lg {
+    --size-field: var(--size-control-2xl);
+  }
+}
+
+/* ── 달 · 분기 · 해 ✓ 목록(layout="list") — 이번 기간부터 거꾸로 · 고른 줄 ✓ · 제목은 폰 가운데 모달에서만 ── */
+.ds-pop--dialog .ds-cal__list-title {
+  display: block;
+}
+
+/* ── 시각 휠(TimeWheel · TimePicker · range-time) — 칸에 맞춰 멈추는 시 · 분 두 줄 · 가운데 띠가 고른 값 · 위아래로 옅어짐 ── */
+.ds-pop--dialog .ds-time__foot {
+  padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
+}
+.ds-pop--dialog .ds-time__foot .ds-btn {
+  flex: 1;
+}
+
+/* ── 긴 글 — 띄어쓰기 없는 긴 글도 칸 밖으로 밀리지 않음 ── */
+.ds-field {
+  min-width: 0;
+}
+.ds-field__label {
+  overflow-wrap: anywhere;
+}
+
+/* ── 레이블 글자 = size — sm 12 · md 14 · lg 16(폰 15) · lg 는 입력 글자도 16 ── */
+.ds-field--sm .ds-field__label {
+  font-size: var(--font-size-xs);
+}
+.ds-field:is(.ds-field--lg, .ds-field--xl) .ds-field__label {
+  font-size: var(--font-size-md);
+}
+.ds-field:is(.ds-field--lg, .ds-field--xl) {
+  --_field-font: var(--font-size-input);
+  --_field-line: var(--line-height-base);
+}
+/* 입력 필드 xl — 로그인 · 가입(PC 48 · 터치 · 모바일 56 = --size-field-xl) · 글자는 lg 와 같음 */
+.ds-field.ds-field--xl {
+  --size-field: var(--size-field-xl);
+}

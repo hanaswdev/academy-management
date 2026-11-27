@@ -1,0 +1,119 @@
+/* 공통 바탕 — 숨긴 체크 입력 · 키보드 포커스 링 · 모바일 크기 변수(여러 컴포넌트가 같이 씀) */
+/* ── 공통 ─────────────────────────────────────────────── */
+.ds-cb-native {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+/* 긴 낱말 — 띄어쓰기 없는 영문 · 숫자 · 주소도 칸 안에서 줄을 바꾼다(명시도 0 · 한 줄 컴포넌트의 nowrap · 말줄임은 그대로) */
+:where([class^="ds-"], [class*=" ds-"]) {
+  overflow-wrap: anywhere;
+}
+/* 포커스 링 — DS 안의 포커스 받는 요소는 키보드로 옮긴 포커스(:focus-visible)에만 같은 링 · 브라우저 기본 outline 은 끔.
+   :where 로 명시도 0 — 제 포커스 모양이 있는 컴포넌트(입력 필드 · OTP · 달력 칸 · 표 · 차트)은 그 규칙이 이긴다 */
+:where(button, a[href], summary, [tabindex]:not([tabindex="-1"])):where(
+    [class^="ds-"],
+    [class*=" ds-"],
+    [class^="ds-"] *,
+    [class*=" ds-"] *
+  ):focus-visible,
+.ds-switch-row:has(.ds-cb-native:focus-visible) .ds-switch {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+/* 체크 · 라디오 — 제 테두리 · 고른 링(--_edge)는 남기고 포커스 링을 바깥에 겹친다 */
+.ds-choice:not(.ds-choice--row):has(.ds-cb-native:focus-visible)
+  :is(.ds-check, .ds-radio) {
+  outline: none;
+  box-shadow: var(--_edge), var(--shadow-focus-ring);
+}
+/* 입력 요소는 바깥 칸이 포커스를 그리고, 코드가 포커스를 옮기는 패널(tabindex="-1" — 모달 · 시트 · 메뉴 목록)은 링 없음 */
+:where(input, textarea, select, [tabindex="-1"]):where(
+    [class^="ds-"],
+    [class*=" ds-"],
+    [class^="ds-"] *,
+    [class*=" ds-"] *
+  ):focus {
+  outline: none;
+}
+
+/* 모양(shape) — 테두리 박스를 가진 조작 컴포넌트의 모서리: corner 는 컴포넌트마다 제 모서리 · round 는 알약(radius-full).
+   컴포넌트 루트의 data-shape 가 --ds-shape-r 를 정하고 컴포넌트 CSS 는 var(--ds-shape-r, 제 모서리) 로 읽는다 */
+[data-shape="round"] {
+  --ds-shape-r: var(--radius-full);
+}
+[data-shape="corner"] {
+  --ds-shape-r: initial;
+}
+
+/* ── 모바일 크기 — data-platform="mobile" 안에서는 같은 size 가 터치 크기로(size = 역할 · 값 = 플랫폼 · 폭 · 기기와 상관없이) ── */
+[data-platform="mobile"] {
+  --size-field: var(--size-control-xl);
+  --size-item: var(--size-control-xl);
+  --size-field-xl: var(--size-control-3xl);
+}
+
+/* 문서 바탕 — body 기본 여백(8px)을 없앤다(PageShell 이 화면 끝까지 닿게) */
+body {
+  margin: 0;
+}
+/* 문서 바탕 — 바탕은 루트에(스크롤 잠금 · 내용이 짧아도 화면 끝까지 같은 바탕) */
+:where(html) {
+  background: var(--color-bg-secondary);
+}
+/* 문서 기본 글 — 컴포넌트 밖 글과 글자 크기 · 줄 높이 · 글자색을 물려받는 컴포넌트가 테마 · 본문 단계를 따르게.
+   :where 로 명시도 0 — 서비스 CSS 의 body 규칙이 불러온 차례와 상관없이 이긴다 */
+:where(body) {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
+/* 폰 본문 기본 15 / 22 — 읽는 글이 14 면 두 플랫폼(iOS 17 · M3 16 · 14)보다 작다 · 서비스 body 규칙이 이기게 겹침 없이 */
+@media (max-width: 639px) {
+  :where([data-platform="mobile"]) :where(body) {
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-base);
+  }
+}
+
+/* 문서 전체 박스 크기 — 폭 · 높이에 테두리 · 안쪽 여백을 넣는다 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 스크롤바 — 마우스 기기에서는 문서 · 스크롤 칸(ScrollArea · DS 컴포넌트 몸통) 바를 숨기고 겹쳐 뜨는 핸들을 그린다
+   (utils/overlayScroll.js · utils/scrollbar.js · ScrollArea.css) — 바가 자리를 차지하지 않아 생겨도 배치가 밀리지 않는다.
+   그 밖의 네이티브 바(핸들을 붙이지 않은 칸 · 터치 기기 표시기 · DS 진입 파일 없이 CSS 만 쓴 곳)는 색만: 바 text-tertiary · 길 투명 · 안쪽 칸 thin */
+:root {
+  scrollbar-color: var(--color-text-tertiary) transparent;
+}
+body :where(*) {
+  scrollbar-width: thin;
+}
+html.ds-osb {
+  scrollbar-width: none;
+}
+html.ds-osb::-webkit-scrollbar {
+  display: none;
+}
+
+/* 내용 폭 컴포넌트 — 격자 · 세로 flex 부모에서 칸 폭으로 늘어나지 않게 폭을 내용에 맞춤(명시도 0 · 꽉 채울 때는 Button fullWidth · 쓰는 쪽 className) */
+:where(
+  .ds-btn,
+  .ds-btn-group,
+  .ds-chip,
+  .ds-tag,
+  .ds-count,
+  .ds-avatar-group,
+  .ds-link
+) {
+  width: fit-content;
+}
+:where(.ds-btn-group--vertical) > .ds-btn {
+  width: auto;
+}

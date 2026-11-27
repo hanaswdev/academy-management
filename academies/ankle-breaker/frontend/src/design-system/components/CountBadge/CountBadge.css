@@ -1,0 +1,22 @@
+/* ── Count Badge ──────────────────────────────────────── */
+/* 고정 — 숫자 표지 크기 */
+.ds-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 var(--spacing-2xs);
+  border-radius: var(--radius-full);
+  background: var(--tone-error-fill);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.ds-count--on-icon {
+  position: absolute;
+  top: var(--spacing-4xs);
+  right: 0;
+  box-shadow: 0 0 0 2px var(--color-bg-primary);
+}

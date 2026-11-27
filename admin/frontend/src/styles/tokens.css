@@ -1,0 +1,375 @@
+/* Design tokens — see STYLE.md §3–§10. Components reference these variables only. */
+
+:root {
+  color-scheme: light;
+
+  /* 1. System palette ---------------------------------------------------- */
+  --color-system-white: #ffffff;
+  --color-system-black: #000000;
+
+  --color-system-blue-25: #f7f9ff;
+  --color-system-blue-50: #edf3ff;
+  --color-system-blue-100: #d6e2ff;
+  --color-system-blue-200: #bbd0ff;
+  --color-system-blue-300: #84a7ff;
+  --color-system-blue-500: #2384f5;
+  --color-system-blue-600: #0a65d2;
+
+  --color-system-green-50: #ecfdf3;
+  --color-system-green-100: #e7f9eb;
+  --color-system-green-200: #a6f4c5;
+  --color-system-green-400: #33c257;
+  --color-system-green-500: #12b76a;
+  --color-system-green-600: #039855;
+  --color-system-green-700: #067647;
+
+  --color-system-yellow-25: #fffaeb;
+  --color-system-yellow-50: #fff8e1;
+  --color-system-yellow-200: #fedf89;
+  --color-system-yellow-400: #f4b400;
+  --color-system-yellow-500: #f79009;
+  --color-system-yellow-600: #dc6803;
+  --color-system-yellow-700: #b54708;
+  --color-system-yellow-750: #a15c07;
+  --color-system-yellow-800: #93370d;
+  --color-system-yellow-900: #7a2e0e;
+
+  --color-system-red-25: #fffbfa;
+  --color-system-red-50: #fef3f2;
+  --color-system-red-100: #fee4e2;
+  --color-system-red-200: #fecdca;
+  --color-system-red-500: #f04438;
+  --color-system-red-600: #d92d20;
+  --color-system-red-700: #b42318;
+
+  --color-system-purple-50: #f4f3ff;
+  --color-system-purple-100: #e7e7fe;
+  --color-system-purple-500: #b8b6fc;
+  --color-system-purple-600: #7f56d9;
+  --color-system-purple-700: #6941c6;
+  --color-system-pink-50: #fdf2fa;
+  --color-system-pink-700: #c11574;
+  --color-system-orange-25: #fff5f2;
+  --color-system-orange-600: #d95c36;
+  --color-system-teal-50: #effbf9;
+  --color-system-teal-500: #14b8a6;
+  --color-system-teal-700: #0f766e;
+
+  --color-system-gray-25: #fcfcfd;
+  --color-system-gray-50: #f8f9fb;
+  --color-system-gray-75: #f5f6f8;
+  --color-system-gray-100: #f2f4f7;
+  --color-system-gray-200: #eef0f3;
+  --color-system-gray-300: #e4e7ec;
+  --color-system-gray-400: #d0d5dd;
+  --color-system-gray-500: #98a2b3;
+  --color-system-gray-600: #667085;
+  --color-system-gray-700: #475467;
+  --color-system-gray-800: #344054;
+  --color-system-gray-900: #111827;
+
+  /* 2. Semantic colors --------------------------------------------------- */
+  --color-action-primary: var(--color-system-blue-500);
+  --color-action-primary-hover: var(--color-system-blue-600);
+  --color-action-primary-light: var(--color-system-blue-50);
+  --color-action-primary-strong: var(--color-system-blue-600);
+
+  --color-action-secondary: var(--color-system-gray-100);
+  --color-action-secondary-hover: var(--color-system-gray-200);
+  --color-action-secondary-text: var(--color-system-gray-900);
+
+  --color-surface-hover: var(--color-system-gray-100);
+  --color-surface-pressed: var(--color-system-gray-200);
+  --color-selected-bg: var(--color-system-gray-900);
+  --color-selected-text: var(--color-system-white);
+  --color-nav-active-bg: var(--color-system-gray-100);
+  --color-nav-active-text: var(--color-system-gray-900);
+  --color-nav-active-icon: var(--color-system-blue-500);
+
+  --color-success: var(--color-system-green-700);
+  --color-success-light: var(--color-system-green-50);
+  --color-success-border: var(--color-system-green-200);
+  --color-warning: var(--color-system-yellow-700);
+  --color-warning-strong: var(--color-system-yellow-800);
+  --color-warning-light: var(--color-system-yellow-25);
+  --color-warning-border: var(--color-system-yellow-200);
+  --color-error: var(--color-system-red-600);
+  --color-error-strong: var(--color-system-red-700);
+  --color-error-light: var(--color-system-red-50);
+  --color-error-soft: var(--color-system-red-25);
+  --color-error-border: var(--color-system-red-200);
+  --color-destructive: var(--color-system-red-500);
+  --color-info: var(--color-system-blue-600);
+  --color-info-light: var(--color-system-blue-50);
+  --color-info-border: var(--color-system-blue-200);
+
+  --color-progress: var(--color-system-blue-500);
+  --color-progress-track: var(--color-system-gray-200);
+  --color-today: var(--color-system-blue-500);
+
+  --color-avatar-bg: var(--color-system-gray-200);
+  --color-avatar-text: var(--color-system-gray-800);
+  --color-avatar-ring: var(--color-bg-primary);
+
+  --color-text-primary: var(--color-system-gray-900);
+  --color-text-secondary: var(--color-system-gray-600);
+  --color-text-tertiary: var(--color-system-gray-500);
+  --color-text-strong-muted: var(--color-system-gray-800);
+  --color-text-disabled: var(--color-system-gray-400);
+  --color-text-inverse: var(--color-system-white);
+  --color-text-link: var(--color-system-blue-600);
+
+  --color-bg-primary: var(--color-system-white);
+  --color-bg-secondary: var(--color-system-gray-75);
+  --color-bg-tertiary: var(--color-system-gray-100);
+  --color-bg-subtle: var(--color-system-gray-50);
+  --color-bg-faint: var(--color-system-gray-25);
+  --color-bg-elevated: var(--color-system-white);
+  --color-bg-input: var(--color-system-white);
+  --color-bg-overlay: rgba(15, 17, 21, 0.45);
+
+  --color-border: var(--color-system-gray-200);
+  --color-border-light: var(--color-system-gray-200);
+  --color-border-strong: var(--color-system-gray-300);
+  --color-border-focus: var(--color-system-blue-300);
+
+  /* Status tones (bg / fg / dot) */
+  --status-gray-bg: var(--color-system-gray-100);
+  --status-gray-fg: var(--color-system-gray-700);
+  --status-gray-dot: var(--color-system-gray-500);
+  --status-blue-bg: var(--color-system-blue-50);
+  --status-blue-fg: var(--color-system-blue-600);
+  --status-blue-dot: var(--color-system-blue-500);
+  --status-amber-bg: var(--color-system-yellow-25);
+  --status-amber-fg: var(--color-system-yellow-700);
+  --status-amber-dot: var(--color-system-yellow-500);
+  --status-green-bg: var(--color-system-green-50);
+  --status-green-fg: var(--color-system-green-700);
+  --status-green-dot: var(--color-system-green-500);
+  --status-red-bg: var(--color-system-red-50);
+  --status-red-fg: var(--color-system-red-700);
+  --status-red-dot: var(--color-system-red-500);
+  --status-purple-bg: var(--color-system-purple-50);
+  --status-purple-fg: var(--color-system-purple-700);
+  --status-purple-dot: var(--color-system-purple-600);
+  --status-pink-bg: var(--color-system-pink-50);
+  --status-pink-fg: var(--color-system-pink-700);
+  --status-pink-dot: var(--color-system-pink-700);
+  --status-teal-bg: var(--color-system-teal-50);
+  --status-teal-fg: var(--color-system-teal-700);
+  --status-teal-dot: var(--color-system-teal-500);
+
+  --gradient-primary: linear-gradient(135deg, var(--color-system-blue-500), var(--color-system-blue-600));
+  --gradient-primary-hover: linear-gradient(135deg, var(--color-system-blue-600), var(--color-system-blue-600));
+  --gradient-primary-soft: linear-gradient(135deg, var(--color-system-blue-25), var(--color-system-blue-50));
+  --gradient-hero: radial-gradient(1200px 600px at 10% -10%, var(--color-system-blue-100), transparent 60%),
+    radial-gradient(900px 500px at 110% 110%, var(--color-system-purple-100), transparent 60%), var(--color-bg-secondary);
+
+  /* 3. Shorthand aliases */
+  --primary-color: var(--color-action-primary);
+  --surface: var(--color-bg-primary);
+
+  /* 4. Non-color tokens -------------------------------------------------- */
+  --font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --font-size-2xs: 10px;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 30px;
+  --font-size-4xl: 36px;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  --line-height-tight: 1.1;
+  --line-height-normal: 1.3;
+  --line-height-relaxed: 1.6;
+  --line-height-xs: 16px;
+  --line-height-sm: 20px;
+  --line-height-base: 24px;
+  --line-height-lg: 28px;
+  --line-height-2xl: 32px;
+
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-body: -0.01em;
+  --letter-spacing-display: -0.035em;
+  --letter-spacing-wide: 0.14em;
+
+  --spacing-4xs: 2px;
+  --spacing-3xs: 4px;
+  --spacing-2xs: 6px;
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 20px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 40px;
+  --spacing-4xl: 48px;
+  --spacing-5xl: 64px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
+
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.1), 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 4px 8px -2px rgba(16, 24, 40, 0.1), 0 2px 4px -2px rgba(16, 24, 40, 0.06);
+  --shadow-lg: 0 12px 16px -4px rgba(16, 24, 40, 0.08), 0 4px 6px -2px rgba(16, 24, 40, 0.03);
+  --shadow-xl: 0 20px 24px -4px rgba(16, 24, 40, 0.08), 0 8px 8px -4px rgba(16, 24, 40, 0.03);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.03);
+  --shadow-card-hover: 0 4px 12px rgba(16, 24, 40, 0.06);
+  --shadow-float: 0 12px 32px -8px rgba(16, 24, 40, 0.18), 0 0 0 1px rgba(16, 24, 40, 0.05);
+  --shadow-primary: 0 1px 2px rgba(35, 132, 245, 0.25);
+  --shadow-focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-border-focus) 45%, transparent);
+
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 250ms ease;
+  --transition-smooth: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --header-height: 64px;
+  --sidebar-width: 248px;
+  --sidebar-collapsed-width: 68px;
+  --layout-content-max: 1760px;
+  --layout-form-max: 880px;
+  --blur-header: 8px;
+
+  --z-sticky: 20;
+  --z-sidebar: 30;
+  --z-header: 40;
+  --z-floating: 40;
+  --z-overlay: 50;
+  --z-popover: 60;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-system-blue-25: #1d2230;
+  --color-system-blue-50: #212840;
+  --color-system-blue-100: #27314f;
+  --color-system-blue-200: #27396a;
+  --color-system-blue-300: #4a6fc4;
+  --color-system-blue-500: #4d84ff;
+  --color-system-blue-600: #8bb0ff;
+
+  --color-system-green-50: #1b2b24;
+  --color-system-green-100: #1f3128;
+  --color-system-green-200: #2a4a3a;
+  --color-system-green-400: #3ccf7f;
+  --color-system-green-500: #33c27a;
+  --color-system-green-600: #52d495;
+  --color-system-green-700: #6fe0a8;
+
+  --color-system-yellow-25: #2b261b;
+  --color-system-yellow-50: #2e281a;
+  --color-system-yellow-200: #51411c;
+  --color-system-yellow-400: #f5c242;
+  --color-system-yellow-500: #f5a524;
+  --color-system-yellow-600: #f7b14a;
+  --color-system-yellow-700: #f4b65c;
+  --color-system-yellow-750: #e9b562;
+  --color-system-yellow-800: #f2c47e;
+  --color-system-yellow-900: #f6d39d;
+
+  --color-system-red-25: #2a2022;
+  --color-system-red-50: #322124;
+  --color-system-red-100: #432a2c;
+  --color-system-red-200: #5b3235;
+  --color-system-red-500: #f0544c;
+  --color-system-red-600: #ff7b73;
+  --color-system-red-700: #ff9a94;
+
+  --color-system-purple-50: #26233a;
+  --color-system-purple-100: #2f2a4e;
+  --color-system-purple-500: #6d63c9;
+  --color-system-purple-600: #a990f2;
+  --color-system-purple-700: #bea9f7;
+  --color-system-pink-50: #33222e;
+  --color-system-pink-700: #f082c4;
+  --color-system-orange-25: #30241c;
+  --color-system-orange-600: #f39069;
+  --color-system-teal-50: #1b2e2d;
+  --color-system-teal-500: #2dd4bf;
+  --color-system-teal-700: #5eead4;
+
+  --color-system-gray-25: #202125;
+  --color-system-gray-50: #232428;
+  --color-system-gray-75: #1a1b1e;
+  --color-system-gray-100: #2a2b30;
+  --color-system-gray-200: #313238;
+  --color-system-gray-300: #3b3c43;
+  --color-system-gray-400: #4d4e56;
+  --color-system-gray-500: #787a84;
+  --color-system-gray-600: #9fa1ab;
+  --color-system-gray-700: #b8bac2;
+  --color-system-gray-800: #cfd0d6;
+  --color-system-gray-900: #dcdde2;
+
+  --color-action-primary: #3d76f5;
+  --color-action-primary-hover: #5a8cff;
+
+  --color-surface-hover: #2a2b30;
+  --color-surface-pressed: #32333a;
+  --color-selected-bg: #dcdde2;
+  --color-selected-text: #17181b;
+  --color-nav-active-bg: #2a2b30;
+  --color-nav-active-text: #e8e9ec;
+  --color-nav-active-icon: #7ea6ff;
+
+  --color-destructive: #e5484d;
+
+  --color-progress: #4d84ff;
+  --color-progress-track: #34353c;
+  --color-today: #4d84ff;
+
+  --color-avatar-bg: #34353c;
+  --color-avatar-text: #d6d8de;
+
+  --color-text-primary: #dcdde2;
+  --color-text-secondary: #a0a2ac;
+  --color-text-tertiary: #787a84;
+  --color-text-strong-muted: #cfd0d6;
+  --color-text-disabled: #55565e;
+  --color-text-link: #8bb0ff;
+
+  --color-bg-primary: #212226;
+  --color-bg-secondary: #1a1b1e;
+  --color-bg-tertiary: #2b2c32;
+  --color-bg-subtle: #25262b;
+  --color-bg-faint: #1e1f23;
+  --color-bg-elevated: #292a2f;
+  --color-bg-input: #1c1d20;
+  --color-bg-overlay: rgba(0, 0, 0, 0.6);
+
+  --color-border: #303137;
+  --color-border-light: #2a2b30;
+  --color-border-strong: #3d3e46;
+  --color-border-focus: #4a6fc4;
+
+  --gradient-hero: radial-gradient(1200px 600px at 10% -10%, #1d2a4a, transparent 60%),
+    radial-gradient(900px 500px at 110% 110%, #2a2440, transparent 60%), var(--color-bg-secondary);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 8px -2px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 16px -4px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 20px 24px -4px rgba(0, 0, 0, 0.55);
+  --shadow-card: none;
+  --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-float: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-primary: none;
+}

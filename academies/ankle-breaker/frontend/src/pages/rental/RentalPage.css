@@ -1,0 +1,245 @@
+/* 렌탈 (09, 10) */
+
+.rental-toolbar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+.rental-toolbar--bar {
+  display: flex;
+  justify-content: space-between;
+}
+.rental-strong {
+  font-weight: var(--font-weight-semibold);
+}
+.rental-muted {
+  color: var(--color-text-tertiary);
+}
+.rental-two {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-4xs);
+}
+.rental-note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary-strong);
+}
+.rental-hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.rental-error {
+  font-size: var(--font-size-xs);
+  color: var(--color-error);
+}
+.rental-chips,
+.rental-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.rental-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-lg);
+  align-items: start;
+}
+.rental-form-row--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.rental-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--spacing-5xl) * 4));
+  gap: var(--spacing-xl);
+  align-items: start;
+}
+@media (max-width: 767px) {
+  .rental-form,
+  .rental-form-row,
+  .rental-form-row--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 대관 가능 시간 */
+.rental-hours {
+  display: flex;
+  flex-direction: column;
+}
+.rental-hours__row {
+  display: grid;
+  grid-template-columns: var(--size-control-md) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) 0;
+}
+.rental-hours__row + .rental-hours__row {
+  border-top: 1px solid var(--color-border-row);
+}
+.rental-hours__day {
+  font-weight: var(--font-weight-semibold);
+}
+.rental-hours__day.is-weekend {
+  color: var(--tone-red-text);
+}
+.rental-hours__ranges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+.rental-hours__range {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+}
+
+/* 이용 규칙・대관 절차 */
+.rental-notices,
+.rental-msgs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.rental-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: var(--size-row-default);
+  background: var(--color-bg-primary);
+}
+.rental-notice + .rental-notice {
+  border-top: 1px solid var(--color-border-row);
+}
+.rental-notice.is-off .rental-notice__text {
+  color: var(--color-text-tertiary);
+}
+.rental-notice.is-dragging {
+  position: relative;
+  z-index: 1;
+  opacity: 0.8;
+}
+.rental-notice__num {
+  flex: none;
+  min-width: var(--icon-size-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+.rental-notice__text,
+.rental-notice__edit {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+}
+.rental-notice__edit {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-3xs);
+}
+.rental-notice__edit > .ds-field {
+  flex: 1 1 auto;
+}
+.rental-notice__actions {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+.rental-add {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-xs);
+}
+.rental-add > .ds-field {
+  flex: 1 1 auto;
+}
+.rental-msgs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-3xs) 0;
+  font-size: var(--font-size-sm);
+}
+
+/* 주간(코트별) */
+.rental-week {
+  border: 1px solid var(--color-border-row);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  overflow-x: auto;
+}
+.rental-week__row {
+  display: grid;
+  grid-template-columns: calc(var(--spacing-5xl) * 1.25) repeat(var(--cols, 1), minmax(calc(var(--spacing-5xl) * 2.5), 1fr));
+  min-height: calc(var(--spacing-5xl) * 1.25);
+}
+.rental-week__row + .rental-week__row {
+  border-top: 1px solid var(--color-border-row);
+}
+.rental-week__row > * {
+  padding: var(--spacing-3xs);
+  min-width: 0;
+}
+.rental-week__row > * + * {
+  border-left: 1px solid var(--color-border-row);
+}
+.rental-week__head {
+  min-height: 0;
+  background: var(--color-fill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+.rental-week__row.is-today .rental-week__day {
+  color: var(--color-action-primary);
+}
+.rental-week__day {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.rental-week__cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3xs);
+}
+.rental-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4xs);
+  padding: var(--spacing-3xs) var(--spacing-xs);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--tone-blue-soft);
+  color: var(--tone-blue-text);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  text-align: left;
+  cursor: pointer;
+}
+.rental-block.is-pending {
+  background: var(--tone-amber-soft);
+  color: var(--tone-amber-text);
+}
+.rental-block.is-completed {
+  background: var(--tone-green-soft);
+  color: var(--tone-green-text);
+}
+.rental-block:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+.rental-block__time {
+  font-variant-numeric: tabular-nums;
+}
+.rental-block__name {
+  font-weight: var(--font-weight-semibold);
+}

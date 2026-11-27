@@ -1,0 +1,67 @@
+/* 터치 영역 — 손가락 기기(pointer: coarse)에서 보이는 크기가 44 보다 작은 누르는 컴포넌트는 누르는 영역만 44(--size-control-xl)로 넓힌다.
+   보이는 크기 · 배치는 그대로(가상 요소 ::after) · 마우스 기기에는 없음. 촘촘히 붙어 놓이는 것(페이지 번호 · 그림 점 · 경로 「…」)과 입력 글 · 옆 칩에 닿는 것(지우기 ✕ · 증감 버튼)은 위아래만 넓혀 옆 것과 겹치지 않게 한다 */
+@media (pointer: coarse) {
+  :where(
+    .ds-btn,
+    .ds-ib,
+    button.ds-chip,
+    .ds-chip__x,
+    .ds-field__clear,
+    .ds-field__step,
+    .ds-banner__close,
+    .ds-banner__action,
+    .ds-toast__close,
+    .ds-toast__action,
+    .ds-chart__legend-btn,
+    .ds-tabs button,
+    .ds-pg__n,
+    .ds-gallery__dots button,
+    .ds-bc button,
+    .ds-switch-row--bare
+  ) {
+    position: relative;
+  }
+  :is(
+    .ds-btn,
+    .ds-ib,
+    button.ds-chip,
+    .ds-chip__x,
+    .ds-field__clear,
+    .ds-field__step,
+    .ds-banner__close,
+    .ds-banner__action,
+    .ds-toast__close,
+    .ds-toast__action,
+    .ds-chart__legend-btn,
+    .ds-tabs button,
+    .ds-pg__n,
+    .ds-gallery__dots button,
+    .ds-bc button,
+    .ds-switch-row--bare
+  )::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--size-control-xl));
+    height: max(100%, var(--size-control-xl));
+    transform: translate(-50%, -50%);
+  }
+  /* 탭은 스크롤 칸(.ds-tabs) 안이라 옆으로 넓힌 칸이 칸 끝을 넘으면 넘침(가로 스크롤 · 끝 흐림)이 되므로 위아래만 */
+  :is(
+    .ds-pg__n,
+    .ds-gallery__dots button,
+    .ds-bc button,
+    .ds-chip__x,
+    .ds-field__clear,
+    .ds-field__step,
+    .ds-tabs button
+  )::after {
+    width: 100%;
+  }
+  /* 범위 바 — 입력 필드 높이만 44 · 늘어난 만큼 위아래 바깥 여백을 줄여 배치는 그대로 */
+  .ds-slider__input {
+    height: var(--size-control-xl);
+    margin-block: calc((var(--size-control-sm) - var(--size-control-xl)) / 2);
+  }
+}

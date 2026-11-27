@@ -1,0 +1,80 @@
+/* 유니폼・백넘버(18) — 등번호 10 × 10 표 */
+
+.unf-grid {
+  display: grid;
+  grid-template-columns: var(--spacing-2xl) repeat(10, minmax(0, 1fr));
+  gap: var(--spacing-4xs);
+}
+.unf-grid__corner,
+.unf-grid__head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary-strong);
+}
+.unf-grid__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-4xs);
+  min-height: var(--spacing-3xl);
+  padding: var(--spacing-3xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-primary);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+.unf-grid__cell:hover {
+  background: var(--color-surface-hover);
+}
+.unf-grid__cell:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+.unf-grid__cell[data-state="used"],
+.unf-swatch[data-state="used"] {
+  background: var(--tone-blue-soft);
+  border-color: transparent;
+  color: var(--tone-blue-text);
+}
+.unf-grid__cell[data-state="reserved"],
+.unf-swatch[data-state="reserved"] {
+  background: var(--tone-amber-soft);
+  border-color: transparent;
+  color: var(--tone-amber-text);
+}
+.unf-grid__cell.is-picked {
+  border-color: var(--color-text);
+}
+.unf-grid__num {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.unf-grid__count {
+  font-size: var(--font-size-2xs);
+  line-height: var(--line-height-tight);
+}
+.unf-swatch {
+  display: inline-block;
+  width: var(--spacing-xs);
+  height: var(--spacing-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-primary);
+}
+@media (max-width: 767px) {
+  .unf-grid__count {
+    display: none;
+  }
+  .unf-grid__cell {
+    min-height: var(--spacing-2xl);
+    padding: var(--spacing-4xs);
+  }
+}

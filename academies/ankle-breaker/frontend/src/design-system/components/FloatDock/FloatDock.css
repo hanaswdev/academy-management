@@ -1,0 +1,118 @@
+/* ── FloatDock · FloatButton 떠 있는 바로 가기 — 오른쪽 아래 · 버튼마다 따로 뜨는 알약 · 아래 줄이 있으면 그 위 · 키보드가 열리면 숨김 ── */
+.ds-dock {
+  position: fixed;
+  right: max(var(--spacing-xl), var(--safe-r, env(safe-area-inset-right, 0px)));
+  bottom: calc(
+    var(--ds-bar-inset, var(--safe-b, env(safe-area-inset-bottom, 0px))) +
+      var(--spacing-xl)
+  );
+  z-index: var(--z-floating);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+  transition:
+    bottom var(--transition-normal),
+    opacity var(--transition-fast);
+}
+.ds-dock--phone {
+  right: max(
+    var(--page-margin),
+    var(--safe-r, env(safe-area-inset-right, 0px))
+  );
+  bottom: calc(
+    var(--ds-bar-inset, var(--safe-b, env(safe-area-inset-bottom, 0px))) +
+      var(--spacing-md)
+  );
+}
+.ds-dock.is-kb {
+  opacity: 0;
+}
+.ds-fab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  height: var(--size-control-xl);
+  padding: 0 var(--spacing-md) 0 var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+  pointer-events: auto;
+}
+[data-platform="mobile"] .ds-fab {
+  height: var(--size-control-2xl);
+  padding: 0 var(--spacing-lg) 0 var(--spacing-md);
+  font-size: var(--font-size-md);
+} /* 폰 아래 행동 버튼과 같은 52 */
+.ds-dock.is-kb .ds-fab {
+  pointer-events: none;
+}
+.ds-fab svg {
+  flex: none;
+  color: var(--color-action-primary);
+}
+.ds-fab--primary {
+  z-index: 0;
+  border-color: var(--color-action-primary);
+  background: var(--color-action-primary);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-primary);
+}
+.ds-fab--primary svg {
+  color: currentColor;
+}
+/* 누름 — 기기 픽셀 하나만 내려감(배율 1 은 1px · 2 이상은 0.5px) · 반 픽셀 이동은 배율 1 에서 글이 흐려진다 */
+.ds-fab:active {
+  transform: translateY(0.5px);
+}
+@media (max-resolution: 1.5dppx) {
+  .ds-fab:active {
+    transform: translateY(1px);
+  }
+}
+.ds-fab-slot {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition:
+    grid-template-rows var(--transition-normal),
+    margin-bottom var(--transition-normal);
+}
+.ds-fab-slot > span {
+  min-height: 0;
+  display: flex;
+  justify-content: flex-end;
+} /* 줄 높이 0 이면 뒤 버튼 밑에 겹쳐 있다가 줄이 자라며 위로 나옴 */
+/* 뜨고 지는 버튼은 늘 보이는 버튼 밑(z) — 겹치는 동안 아래 버튼에 가려진 채 미끄러진다 */
+.ds-fab-slot .ds-fab {
+  z-index: -1;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--transition-fast),
+    visibility 0s linear 250ms;
+}
+.ds-fab-slot.is-on {
+  grid-template-rows: 1fr;
+  margin-bottom: var(--spacing-xs);
+}
+.ds-fab-slot.is-on .ds-fab {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--transition-fast),
+    visibility 0s;
+}
+
+/* 늘 보이는 버튼끼리도 사이 8 */
+.ds-dock > .ds-fab + .ds-fab {
+  margin-top: var(--spacing-xs);
+}

@@ -1,0 +1,65 @@
+/* ── Progress · Stepper ───────────────────────────────── */
+.ds-progress {
+  display: grid;
+  gap: var(--spacing-2xs);
+}
+.ds-progress__head {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-sm);
+}
+.ds-progress__head b {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+/* 고정 — 바 두께 */
+.ds-progress__track {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--ds-fill);
+  overflow: hidden;
+}
+.ds-progress--sm .ds-progress__track {
+  height: 4px;
+}
+.ds-progress__track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-action-primary);
+  transition: width var(--transition-smooth);
+}
+/* tone — 색 짝 점 단계(success · error 는 의미 상태색 — 2.1.0 값) · primary 는 진행 색 그대로 */
+.ds-progress[data-tone]:not([data-tone="primary"]) .ds-progress__track i {
+  background: var(--tone-dot);
+}
+.ds-progress.is-indeterminate .ds-progress__track i {
+  animation: ds-ind 1.3s ease-in-out infinite;
+}
+@keyframes ds-ind {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+.ds-progress small {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
+/* ── 긴 글 — 띄어쓰기 없는 긴 글도 칸 밖으로 밀리지 않음 ── */
+.ds-progress__head {
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+.ds-progress__head > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-progress__head > b {
+  flex: none;
+}

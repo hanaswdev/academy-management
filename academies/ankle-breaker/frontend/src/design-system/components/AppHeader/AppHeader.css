@@ -1,0 +1,102 @@
+/* ── Header ───────────────────────────────────────────── */
+/* 고정 — 바 · 칸 높이 · 폭(크기 표의 값) */
+.ds-header {
+  height: var(--header-height);
+}
+.ds-header:not(.is-sticky) {
+  border-bottom: 1px solid var(--color-border);
+}
+.ds-header__sp {
+  flex: 1;
+}
+.ds-header__where {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.ds-header__title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  transition: opacity var(--transition-fast);
+}
+.ds-header__back {
+  margin-left: calc(var(--spacing-xs) * -1);
+}
+.ds-header__me {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+  height: var(--size-control-md);
+  padding: 0 var(--spacing-2xs) 0 var(--spacing-3xs);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-header__me:hover {
+    background: var(--color-surface-hover);
+  }
+}
+/* 고정 — 찾기 버튼 최대 폭 */
+.ds-search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  width: min(280px, 32vw);
+  height: var(--size-control-md);
+  padding: 0 var(--spacing-xs) 0 var(--spacing-sm);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-tertiary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+.ds-search-btn kbd {
+  margin-left: auto;
+  padding: 0 var(--spacing-3xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--font-size-2xs);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-search-btn:hover {
+    border-color: color-mix(
+      in srgb,
+      var(--color-border-strong),
+      var(--color-text-primary) 28%
+    );
+  }
+}
+
+/* ── 폰 상단 바 — 안전 영역(상태 표시줄)만큼 위를 비움(viewport-fit=cover 일 때만 값이 생김 · 앱이 이미 비우면 --safe-t: 0) · 가운데 제목 · 홈 ── */
+/* 고정 — 바 · 칸 높이 · 폭(크기 표의 값) */
+.ds-header.is-sticky {
+  padding-top: var(--safe-t, env(safe-area-inset-top, 0px));
+  height: calc(
+    var(--header-height) + var(--safe-t, env(safe-area-inset-top, 0px))
+  );
+}
+.ds-header .ds-header__home:last-child {
+  margin-right: calc(var(--spacing-xs) * -1);
+}
+
+/* ── 상단 바 — 좁으면 검색 칸이 먼저 줄고 제목은 남음 ── */
+.ds-header__where {
+  flex: 0 1 auto;
+  min-width: min(6em, 40%);
+}
+.ds-search-btn {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}

@@ -1,0 +1,214 @@
+/* 스태프 관리 (03_STAFF.md) — 지점별 카드 묶음 */
+
+.staff-group__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+}
+
+.staff-group__empty {
+  margin: 0;
+  padding: 0 var(--spacing-xl);
+  color: var(--color-text-secondary-strong);
+  font-size: var(--font-size-sm);
+}
+
+.staff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--dialog-width-sm) * 0.75)), 1fr));
+  gap: var(--spacing-sm);
+}
+
+/* 카드 하나 = 누름 하나(편집 모달). 카드 면은 Card와 같은 패널 면・모서리 */
+.staff-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-md);
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-primary) padding-box;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition-normal);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .staff-card:hover {
+    background:
+      linear-gradient(var(--color-surface-hover), var(--color-surface-hover)) padding-box,
+      var(--color-bg-primary) padding-box;
+  }
+}
+
+.staff-card:active {
+  background:
+    linear-gradient(var(--color-surface-pressed), var(--color-surface-pressed)) padding-box,
+    var(--color-bg-primary) padding-box;
+}
+
+.staff-card:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.staff-card.is-inactive .staff-card__name,
+.staff-card.is-inactive .staff-card__meta {
+  color: var(--color-text-tertiary);
+}
+
+.staff-card__body {
+  display: grid;
+  gap: var(--spacing-3xs);
+  flex: 1;
+  min-width: 0;
+}
+
+.staff-card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+  min-width: 0;
+}
+
+.staff-card__name {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.staff-card__nickname {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.staff-card__color {
+  flex: none;
+  width: var(--spacing-xs);
+  height: var(--spacing-xs);
+  border-radius: var(--radius-full);
+}
+
+.staff-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3xs);
+  margin-bottom: var(--spacing-4xs);
+}
+
+.staff-card__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 편집 모달 ── */
+
+.staff-photo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.staff-photo > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.staff-info__name {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.staff-membership {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.staff-membership__branch {
+  flex: 3;
+  min-width: 0;
+}
+
+.staff-membership__role {
+  flex: 2;
+  min-width: 0;
+}
+
+.staff-membership > :is(label, .ds-choice) {
+  flex: none;
+}
+
+@media (max-width: 639px) {
+  .staff-membership {
+    flex-wrap: wrap;
+  }
+  .staff-membership__branch {
+    flex-basis: 100%;
+  }
+}
+
+.staff-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+.staff-swatch {
+  display: inline-grid;
+  place-items: center;
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  color: var(--color-text-inverse);
+  cursor: pointer;
+}
+
+.staff-swatch--none {
+  border: 1px dashed var(--color-border-strong);
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
+}
+
+/* 고른 색: 무채색 테두리 고리(선택은 대표색이 아니라 무채색, STYLE 2.7) */
+.staff-swatch.is-selected {
+  box-shadow:
+    0 0 0 var(--spacing-4xs) var(--color-bg-elevated),
+    0 0 0 var(--spacing-3xs) var(--color-text-primary);
+}
+
+.staff-swatch:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.staff-resend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 639px) {
+  .staff-resend {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

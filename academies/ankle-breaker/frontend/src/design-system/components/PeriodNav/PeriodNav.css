@@ -1,0 +1,88 @@
+/* ── PeriodNav — [‹ 기간 ›] + 지금 기간 버튼 · 화살표는 이름 바로 옆 · 이름 칸 폭은 가장 긴 기간 이름으로 잡아 넘겨도 화살표가 제자리 ── */
+.ds-pnav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+  min-width: 0;
+  max-width: 100%;
+}
+.ds-pnav__label {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+  padding: 0 var(--spacing-xs);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.ds-pnav__sample,
+.ds-pnav__main {
+  grid-area: 1 / 1;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-base);
+}
+.ds-pnav__sample {
+  visibility: hidden;
+}
+.ds-pnav__rel {
+  grid-area: 2 / 1;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--color-text-secondary);
+}
+.ds-pnav__label.is-pick {
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-pnav__label.is-pick:hover {
+    background: var(--color-surface-hover);
+  }
+}
+.ds-pnav__label.is-pick:active {
+  background: var(--color-surface-pressed);
+}
+.ds-pnav__label.is-disabled {
+  color: var(--color-text-tertiary);
+}
+.ds-pnav__label.is-disabled .ds-pnav__rel {
+  color: inherit;
+}
+/* sm — 한 줄 글(패널 헤더 · 표 위 도구 줄) · 보조 글 없음 */
+.ds-pnav--sm .ds-pnav__sample,
+.ds-pnav--sm .ds-pnav__main {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-sm);
+}
+/* 폭 채움(폰 한 줄) — 화살표가 양 끝 · 이름과 보조 글이 한 줄로 가운데 */
+.ds-pnav--full {
+  display: flex;
+  width: 100%;
+}
+.ds-pnav--full .ds-pnav__label {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+}
+.ds-pnav--full .ds-pnav__label > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ds-pnav--full .ds-pnav__rel {
+  flex: none;
+}
+.ds-pnav__now {
+  flex: none;
+  margin-left: var(--spacing-2xs);
+}

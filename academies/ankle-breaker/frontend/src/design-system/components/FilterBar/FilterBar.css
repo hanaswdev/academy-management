@@ -1,0 +1,31 @@
+/* ── FilterBar — 찾기 · 조건 · 행동을 한 줄에 · 좁으면 조건이 다음 줄로 · 폰은 찾기가 한 줄 전체 · 행동은 늘 오른쪽 끝 ── */
+.ds-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+/* 고정 — 검색 필드 폭(넓은 화면) */
+.ds-filterbar__search {
+  flex: 0 1 280px;
+  min-width: 0;
+}
+.ds-filterbar__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+.ds-filterbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-inline-start: auto;
+}
+@media (max-width: 639px) {
+  .ds-filterbar__search {
+    flex-basis: 100%;
+  }
+}

@@ -1,0 +1,21 @@
+.slug-field {
+  display: grid;
+  gap: var(--spacing-3xs);
+}
+
+.slug-field__preview {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.slug-field__status {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.slug-field__status--ok {
+  color: var(--color-success);
+}

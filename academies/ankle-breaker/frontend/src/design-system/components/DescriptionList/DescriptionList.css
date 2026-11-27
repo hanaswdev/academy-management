@@ -1,0 +1,50 @@
+/* ── DescriptionList — 이름표 : 값 · horizontal 이름표 옆 · vertical 이름표 위
+   단 수(--_dl-cols)는 놓인 칸 폭으로(DescriptionList.jsx) · 이름표 칸 = 그 단에서 가장 긴 이름표(상한 단 폭의 40%) · 이름표 ↔ 값 12
+   줄 사이는 늘 위아래 3xs 씩 — line 은 줄 아래 1px 그림이라 줄 높이가 같다 ── */
+.ds-dl {
+  display: grid;
+  grid-template-columns: repeat(var(--_dl-cols, 1), minmax(0, 1fr));
+  column-gap: var(--spacing-xl);
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+.ds-dl__item {
+  display: grid;
+  gap: var(--spacing-4xs);
+  min-width: 0;
+  padding-block: var(--spacing-3xs);
+}
+.ds-dl--horizontal {
+  grid-template-columns: repeat(
+    var(--_dl-cols, 1),
+    fit-content(calc(40% / var(--_dl-cols, 1))) minmax(0, 1fr)
+  );
+  column-gap: var(--spacing-sm);
+}
+.ds-dl--horizontal .ds-dl__item {
+  grid-column: span 2;
+  grid-template-columns: subgrid;
+  column-gap: var(--spacing-sm);
+  align-items: baseline;
+}
+/* 단 사이 24 = 이름표 ↔ 값 12 + 값 끝 12 */
+.ds-dl--horizontal dd {
+  padding-inline-end: var(--spacing-sm);
+}
+.ds-dl dt {
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+.ds-dl dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+.ds-dl--vertical dt {
+  font-size: var(--font-size-xs);
+}
+.ds-dl[data-line="horizontal"] .ds-dl__item {
+  box-shadow: inset 0 -1px 0 var(--tone-gray-border);
+}

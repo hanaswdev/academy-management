@@ -1,0 +1,336 @@
+/* 메뉴 관리 (02_MENUS.md) */
+
+.menus-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.menus-toolbar__note {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary-strong);
+}
+
+.menus-toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+/* ── 메뉴 구성 ─────────────────────────────────────────── */
+
+.menus-cat {
+  position: relative;
+}
+
+.menus-cat.is-dragging,
+.menus-row.is-dragging {
+  position: relative;
+  z-index: 2;
+  opacity: 0.85;
+}
+
+.menus-cat__head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.menus-cat__order {
+  min-width: var(--spacing-lg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-tertiary);
+  text-align: center;
+}
+
+.menus-cat__name {
+  flex: 0 1 calc(var(--spacing-5xl) * 4);
+  min-width: 0;
+}
+
+/* 카테고리 이름 칸: 글자 수(n / 50)를 칸 아래가 아니라 오른쪽에 둔다 */
+.menus-cat__name.ds-field {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--spacing-xs);
+}
+
+.menus-cat__count {
+  margin-left: auto;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.menus-handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.menus-empty-cat {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+}
+
+.menus-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 손잡이 · 아이콘 · 메뉴명 · 경로/스펙 · 카테고리 · 사용 */
+.menus-row {
+  display: grid;
+  /* 입력 칸 높이(DS 입력 필드 sm과 같은 규칙) — 글자 수 줄이 있는 칸과 없는 칸의 윗선을 맞춘다 */
+  --menus-field-h: var(--size-control-sm);
+  grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) 0;
+  border-top: 1px solid var(--color-border-row);
+  background: var(--ds-surface, var(--color-bg-primary));
+}
+
+@media (pointer: coarse) {
+  .menus-row {
+    --menus-field-h: var(--size-control-md);
+  }
+}
+
+[data-platform="mobile"] .menus-row {
+  --menus-field-h: var(--size-control-md);
+}
+
+/* 손잡이 · 권한 · 사용은 입력 칸 높이 안에서 가운데 */
+.menus-row > .menus-handle {
+  align-self: start;
+  margin-top: calc((var(--menus-field-h) - var(--size-control-sm)) / 2);
+}
+
+.menus-row.is-off .menus-row__name,
+.menus-row.is-off .menus-row__path {
+  opacity: 0.55;
+}
+
+.menus-row__path {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.menus-row__path code {
+  overflow: hidden;
+  color: var(--color-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menus-row__path span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menus-row__active {
+  display: flex;
+  min-height: var(--menus-field-h);
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-xs);
+}
+
+@media (max-width: 1023px) {
+  /* 좁은 화면: 손잡이 · 아이콘 · 메뉴명 · 사용 / 아래 줄에 경로 · 카테고리 */
+  .menus-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "handle name active"
+      ". path path"
+      ". cat cat";
+  }
+
+  .menus-row > .menus-handle {
+    grid-area: handle;
+  }
+
+  .menus-row__name {
+    grid-area: name;
+  }
+
+  .menus-row__path {
+    grid-area: path;
+  }
+
+  .menus-row__cat {
+    grid-area: cat;
+  }
+
+  .menus-row__active {
+    grid-area: active;
+  }
+
+  .menus-cat__head {
+    flex-wrap: wrap;
+  }
+
+  .menus-cat__count {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+/* ── 아이콘 선택 ───────────────────────────────────────── */
+
+.icon-picker__current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.icon-picker__preview {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+}
+
+.icon-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing-5xl) * 2), 1fr));
+  gap: var(--spacing-2xs);
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.icon-picker__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-3xs);
+  min-width: 0;
+  padding: var(--spacing-xs) var(--spacing-2xs);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.icon-picker__item span {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-picker__item:hover {
+  background: var(--color-surface-hover);
+}
+
+.icon-picker__item:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+/* 고름은 중립색 (STYLE 2) */
+.icon-picker__item.is-selected {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-selected);
+}
+
+.icon-picker__note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
+/* ── 권한 매트릭스 ─────────────────────────────────────── */
+
+.perm-scroll {
+  max-height: 70vh;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-primary);
+}
+
+.perm-table {
+  --ds-thead: var(--color-bg-table-head);
+  width: auto;
+  min-width: 100%;
+}
+
+.perm-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+/* 첫 칸(메뉴) 고정 */
+.perm-table .perm-table__menu {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--color-bg-primary);
+  text-align: left;
+}
+
+.perm-table thead .perm-table__menu {
+  z-index: 3;
+  background: var(--ds-thead);
+}
+
+.perm-table tbody .perm-table__menu {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-primary);
+}
+
+.perm-table tbody th.perm-table__menu--item {
+  padding-left: calc(var(--spacing-md) + var(--spacing-lg));
+}
+
+.perm-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.perm-row--cat .perm-table__menu,
+.perm-row--all .perm-table__menu {
+  font-weight: var(--font-weight-semibold);
+}
+
+.perm-row--cat :is(th, td),
+.perm-row--all :is(th, td) {
+  background: var(--color-bg-subtle);
+}
+
+.perm-table .perm-table__staff {
+  min-width: calc(var(--spacing-5xl) * 2);
+  text-align: center;
+}
+
+.perm-staff__name,
+.perm-staff__role {
+  display: block;
+}
+
+.perm-staff__role {
+  font-weight: var(--font-weight-regular);
+}
+
+.perm-table__staff.is-dirty .perm-staff__role {
+  color: var(--color-warning-strong);
+}
+
+.perm-table .perm-cell {
+  text-align: center;
+}

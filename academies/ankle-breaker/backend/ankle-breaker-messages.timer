@@ -1,0 +1,11 @@
+# 매분 ankle-breaker-messages.service를 실행한다.
+[Unit]
+Description=ankle-breaker messages tick every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=5s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

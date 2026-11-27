@@ -1,0 +1,145 @@
+/* 도움 클래스 — 컴포넌트 규칙 뒤에 와서 덮는다(줄바꿈 · 화면 읽기에만 남김 · 긴 글 · 쌓기) */
+/* ── 줄바꿈 — data-wrap="keep" 을 둔 곳만(html 이면 전체) 한글은 낱말 단위 · 띄어쓰기 없는 긴 글(주소 · 사번 · 파일 이름)은 칸 끝에서 끊김 ── */
+[data-wrap="keep"] {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+[data-wrap="normal"] {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* ── 화면 읽기에만 남김(폰 BottomSheet ✕) ── */
+.ds-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── 긴 글 — 띄어쓰기 없는 긴 글도 칸 밖으로 밀리지 않음 ── */
+.ds-choice__text,
+.ds-stepper__text,
+.ds-empty,
+.ds-banner__text,
+.ds-toast__msg,
+.ds-acc__title,
+.ds-li__title,
+.ds-li__sub {
+  overflow-wrap: anywhere;
+}
+.ds-stepper li,
+.ds-stepper__text,
+.ds-progress {
+  min-width: 0;
+}
+.ds-collapse,
+.ds-empty,
+.ds-field {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ── 쌓기 — 세로로 쌓는 묶음의 간격을 관계로 고름(칸은 minmax(0, 1fr) 라 안쪽 끝 처리가 동작) ── */
+.ds-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--spacing-md);
+}
+.ds-stack--text {
+  gap: var(--spacing-3xs);
+}
+.ds-stack--item {
+  gap: var(--spacing-xs);
+}
+.ds-stack--card {
+  gap: var(--spacing-sm);
+}
+.ds-stack--section {
+  gap: var(--spacing-2xl);
+}
+
+/* ── 가로 묶음 — ds-stack 의 가로 짝 · 세로 가운데 맞춤 · 사이는 관계로 고름(기본 한 묶음 안 항목 8 · --text 4 · --card 12) ── */
+.ds-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--spacing-xs);
+}
+.ds-row--text {
+  gap: var(--spacing-3xs);
+}
+.ds-row--card {
+  gap: var(--spacing-sm);
+}
+.ds-row--wrap {
+  flex-wrap: wrap;
+}
+.ds-row--between {
+  justify-content: space-between;
+}
+.ds-row--end {
+  justify-content: flex-end;
+}
+.ds-row--center {
+  justify-content: center;
+}
+
+/* ── 옆으로 넘치는 줄의 넘친 쪽 흐림 — useScrollEdges 가 is-more-l · is-more-r 를 붙인다(표 · 탭 · 달력 빠른 선택 · ScrollArea fade) ── */
+/* 고정 — 흐림 폭 */
+.is-more-r {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 calc(100% - 24px),
+    transparent
+  );
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+.is-more-l {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px);
+  mask-image: linear-gradient(90deg, transparent, #000 24px);
+}
+.is-more-l.is-more-r {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 24px,
+    #000 calc(100% - 24px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 24px,
+    #000 calc(100% - 24px),
+    transparent
+  );
+}
+
+/* ── 위아래로 넘치는 영역의 넘친 쪽 흐림 — useScrollEdges 가 is-more-t · is-more-b 를 붙인다(Sidebar · ScrollArea fade) ── */
+/* 고정 — 흐림 폭 */
+.is-more-b {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+}
+.is-more-t {
+  -webkit-mask-image: linear-gradient(transparent, #000 24px);
+  mask-image: linear-gradient(transparent, #000 24px);
+}
+.is-more-t.is-more-b {
+  -webkit-mask-image: linear-gradient(
+    transparent,
+    #000 24px,
+    #000 calc(100% - 24px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    transparent,
+    #000 24px,
+    #000 calc(100% - 24px),
+    transparent
+  );
+}

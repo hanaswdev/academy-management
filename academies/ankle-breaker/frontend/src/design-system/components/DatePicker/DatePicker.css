@@ -1,0 +1,531 @@
+/* ── Date Picker · Calendar ───────────────────────────── */
+/* 고정 — 달력 창 폭 · 넘김 움직임 거리 · 오늘 점 · 칸 치수 · 넘친 쪽 흐림 폭 */
+.ds-pop--cal {
+  width: min(calc(100vw - var(--spacing-md)), 368px);
+}
+.ds-cal {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-md);
+}
+.ds-cal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--spacing-3xs);
+}
+.ds-cal__head b {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-cal__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4xs);
+}
+.ds-cal__today {
+  height: var(--size-control-xs);
+  padding: 0 var(--spacing-sm);
+  margin-right: var(--spacing-3xs);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: transparent; /* outline 버튼 결 — 놓인 면이 비침 */
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-cal__today:hover {
+    background-image: linear-gradient(var(--color-surface-hover) 0 0);
+  }
+}
+.ds-cal__week,
+.ds-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.ds-cal__week span {
+  padding: var(--spacing-3xs) 0;
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+.ds-cal__week span.is-red {
+  color: var(--tone-red-text);
+}
+.ds-cal__week span.is-blue {
+  color: var(--tone-blue-text);
+}
+.ds-cal__grid {
+  row-gap: var(--spacing-4xs);
+}
+.ds-cal__grid.from-r {
+  animation: ds-from-r var(--transition-smooth) both;
+}
+.ds-cal__grid.from-l {
+  animation: ds-from-l var(--transition-smooth) both;
+}
+@keyframes ds-from-r {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+@keyframes ds-from-l {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+.ds-cal__day {
+  position: relative;
+  height: var(--size-control-lg);
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.ds-cal__day span {
+  position: relative;
+  z-index: 1;
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  transition: background-color var(--transition-fast);
+}
+/* 일요일 · 공휴일 빨강 · 토요일 파랑(공휴일이면 빨강) */
+.ds-cal__day.is-red span {
+  color: var(--tone-red-text);
+}
+.ds-cal__day.is-blue span {
+  color: var(--tone-blue-text);
+}
+/* 다른 달 날 — 흐린 글자색만(주말 색도 흐린 글자색) · 꺼진 날 — 흐린 글자색 + 0.5(다른 달 날보다 옅음 · shadcn Calendar 의 outside · disabled 관계) */
+.ds-cal__day.is-outside span {
+  color: var(--color-text-tertiary);
+}
+.ds-cal__day:disabled {
+  cursor: default;
+}
+.ds-cal__day:disabled span {
+  color: var(--color-text-tertiary);
+  opacity: 0.5;
+}
+.ds-cal__day.is-today::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  z-index: 2;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--color-action-primary);
+}
+/* 고른 날 위 오늘 점 — 대표색 채움 위에서는 채움 위 글자색(점과 채움이 같은 대표색) */
+.ds-cal__day.is-today.is-selected::after {
+  background: var(--color-text-inverse);
+}
+.ds-cal__day.is-selected span {
+  background: var(--color-action-primary);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-cal__day.is-in::before {
+  content: "";
+  position: absolute;
+  inset: var(--spacing-4xs) 0;
+  background: var(--color-action-primary-light);
+}
+.ds-cal__day.is-in.is-start::before {
+  left: 50%;
+}
+.ds-cal__day.is-in.is-end::before {
+  right: 50%;
+}
+.ds-cal__day.is-in.is-start.is-end::before {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-cal__day:hover:not(.is-selected):not(:disabled) span {
+    background: var(--color-surface-hover);
+  }
+}
+.ds-cal__day:focus-visible {
+  outline: none;
+}
+.ds-cal__day:focus-visible span {
+  box-shadow: var(--shadow-focus-ring);
+}
+.ds-cal__range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding-top: var(--spacing-sm);
+  border-top: 1px solid var(--color-border);
+}
+.ds-cal__side {
+  min-width: 0;
+  display: grid;
+  gap: var(--spacing-4xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--ds-fill);
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ds-cal__side small {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.ds-cal__side b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-cal__side b.is-none {
+  color: var(--color-text-tertiary);
+  font-weight: var(--font-weight-regular);
+}
+.ds-cal__side.is-on {
+  background: var(--color-bg-input);
+  box-shadow: inset 0 0 0 2px var(--color-action-primary);
+}
+.ds-cal__arrow {
+  flex: none;
+  color: var(--color-text-tertiary);
+}
+.ds-cal__clear {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+  height: var(--size-control-sm);
+  padding: 0 var(--spacing-xs);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+.ds-cal__clear:disabled {
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+@container (max-width: 340px) {
+  /* 좁아도 사이 화살표는 남김 — 칸 안 이름 없이 자리 글(시작일 · 종료일)과 화살표로 두 칸을 가름 */
+  .ds-cal__range {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .ds-cal__clear {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
+
+/* ── 달력 단계(views) — 헤더를 누르면 위 단계(날짜 → 달 → 해) · ▾ 로 누를 수 있음 표시 · 단계를 옮기면 옅게 나타남 ── */
+.ds-cal__up {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-4xs);
+  margin-left: calc(var(--spacing-3xs) * -1);
+  padding: var(--spacing-4xs) var(--spacing-3xs);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+.ds-cal__up svg {
+  color: var(--color-text-tertiary);
+}
+.ds-cal__up:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-cal__up:hover {
+    background: var(--color-surface-hover);
+  }
+}
+.ds-cal.is-level {
+  animation: ds-fade var(--transition-fast) both;
+}
+
+/* ── 기간 빠른 선택(presets) — 달력 헤더 아래 한 줄 칩 · 넘치면 옆으로 넘기고 더 있는 쪽 가장자리 흐림 ── */
+.ds-cal__presets {
+  display: flex;
+  gap: var(--spacing-3xs);
+  margin: 0 calc(var(--spacing-md) * -1);
+  padding: 0 var(--spacing-md) var(--spacing-3xs);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.ds-cal__presets::-webkit-scrollbar {
+  display: none;
+}
+.ds-cal__presets .ds-chip {
+  flex: none;
+}
+
+/* ── 달력 해 · 분기 · 달(DatePicker month · quarter · year) — 달 · 해는 4칸 3줄 · 분기는 4칸 한 줄 · 고름은 모서리 둥근 네모(글자가 든 칸) ── */
+/* 고정 — 달력 창 폭 · 넘김 움직임 거리 · 오늘 점 · 칸 치수 · 넘친 쪽 흐림 폭 */
+.ds-pop--cal.ds-pop--period {
+  width: min(calc(100vw - var(--spacing-md)), 304px);
+}
+.ds-cal__cells {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing-3xs);
+}
+.ds-cal__cells.from-r {
+  animation: ds-from-r var(--transition-smooth) both;
+}
+.ds-cal__cells.from-l {
+  animation: ds-from-l var(--transition-smooth) both;
+}
+.ds-cal__cell {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--spacing-4xs);
+  height: var(--size-control-xl);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+.ds-cal__cells--q .ds-cal__cell {
+  height: 56px;
+  font-weight: var(--font-weight-semibold);
+}
+.ds-cal__cell small {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-secondary);
+}
+.ds-cal__cell.is-outside {
+  color: var(--color-text-tertiary);
+}
+.ds-cal__cell.is-selected {
+  background: var(--color-action-primary);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-cal__cell.is-now.is-selected::after {
+  background: var(--color-text-inverse);
+}
+.ds-cal__cell.is-selected small {
+  color: inherit;
+}
+.ds-cal__cell.is-now::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: var(--spacing-3xs);
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--color-action-primary);
+}
+.ds-cal__cells--q .ds-cal__cell.is-now::after {
+  bottom: 5px;
+}
+.ds-cal__cell:disabled {
+  color: var(--color-text-tertiary);
+  opacity: 0.5;
+  cursor: default;
+}
+.ds-cal__cell:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-cal__cell:not(.is-selected):not(:disabled):hover {
+    background: var(--color-surface-hover);
+  }
+}
+
+/* ── 기간 + 시각(range-time) — 기간(range)과 같은 시작 · 종료 칸(.ds-cal__side)을 세로로 · 칸 오른쪽 끝에 시각(누르면 휠 · PC 패널은 팝오버 다이얼) ── */
+.ds-cal__rows {
+  display: grid;
+  padding-top: var(--spacing-sm);
+  border-top: 1px solid var(--color-border);
+}
+.ds-cal__side--row {
+  display: flex;
+  align-items: last baseline;
+  padding: 0 var(--spacing-sm) 0 0;
+  cursor: default;
+}
+.ds-cal__side-hit {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--spacing-4xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* 시각 — 날짜와 같은 글줄 · 글자 · 굵기, 선 없이 오른쪽 끝 조각(날짜와 사이는 날짜 칸 오른쪽 여백 sm) */
+/* 시각 칸 — 폰 창 · 화면에 둔 달력은 글자로도 친다(input · 숫자 자판) · PC 패널은 다이얼을 여는 누름 칸(button) · 폭은 「00:00」 다섯 자 · 손가락 기기는 입력 글자 16(iOS 확대 막음) */
+.ds-cal__row-time {
+  flex: none;
+  width: 5.5ch;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  cursor: pointer;
+}
+.ds-cal__row-time.is-typing {
+  color: var(--color-action-primary);
+  cursor: text;
+}
+@media (pointer: coarse) {
+  .ds-cal__row-time {
+    font-size: var(--font-size-input);
+  }
+}
+[data-platform="mobile"] .ds-cal__row-time {
+  font-size: var(--font-size-input);
+}
+.ds-cal__row-time[aria-expanded="true"] {
+  color: var(--color-action-primary);
+}
+.ds-cal__row-time:disabled {
+  color: var(--color-text-tertiary);
+  cursor: default;
+}
+.ds-cal__row-time:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+/* 줄 사이는 위 여백으로 — 닫힌 휠 칸은 자리를 차지하지 않음(줄 사이 간격 · 휠 안 여백 모두) */
+.ds-cal__rows > * + * {
+  margin-top: var(--spacing-xs);
+}
+.ds-cal__rows > .ds-collapse:not(.is-open) {
+  height: 0;
+  margin-top: 0;
+}
+/* 달력 안 시각 휠은 세 줄(PC 다이얼과 같음) — 폰 창에서 휠을 펴도 패널이 스크롤해야 하는 패널이 되지 않게 */
+.ds-cal__wheel {
+  padding: var(--spacing-3xs) 0;
+}
+.ds-cal__wheel .ds-wheel {
+  --_rows: 3;
+}
+.ds-cal__rows .ds-cal__clear {
+  justify-self: end;
+}
+/* 확인 버튼 줄 — [지우기] ··· [취소] [확인] · 위 여백은 창 아래 줄(Modal)과 같은 --spacing-lg · 달력 패널의 아래 여백은 버튼 줄이 맡음 */
+.ds-cal:has(+ .ds-cal__foot) {
+  padding-bottom: 0;
+}
+.ds-time__foot.ds-cal__foot {
+  padding: var(--spacing-lg) var(--spacing-md) var(--spacing-md);
+}
+.ds-cal__foot .ds-cal__foot-clear {
+  margin-inline-end: auto;
+}
+/* 폰 가운데 모달 — 같은 자리 · 취소 · 확인만 남는 폭을 나눔 */
+.ds-pop--dialog .ds-time__foot.ds-cal__foot {
+  padding: var(--spacing-lg) var(--spacing-md) var(--spacing-md);
+}
+.ds-pop--dialog .ds-cal__foot .ds-btn.ds-cal__foot-clear {
+  flex: none;
+}
+.ds-cal__range:not(:has(.ds-cal__clear)) {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+/* ── 달 · 분기 · 해 ✓ 목록(layout="list") — 이번 기간부터 거꾸로 · 고른 줄 ✓ · 제목은 폰 가운데 모달에서만 ── */
+.ds-cal.ds-cal--list {
+  gap: 0;
+  padding: var(--spacing-xs);
+}
+.ds-cal__list-title {
+  display: none;
+  padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-sm);
+  font-size: var(--font-size-md);
+}
+.ds-cal--list .ds-opt:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+.ds-cal--list .ds-opt__tick {
+  color: var(--color-action-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-cal--list .ds-opt:hover {
+    background: var(--color-surface-hover);
+  }
+}
+
+/* ── nav — [‹ 칸 ›] 은 PeriodNav(.ds-pnav) · 칸 폭은 mode 의 가장 긴 글(숨은 견본)이라 값이 바뀌어도 화살표가 움직이지 않음 ── */
+.ds-pnav > .ds-field__box {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+}
+.ds-field--nav .ds-dd__value {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+}
+.ds-field--nav .ds-dd__value > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ds-dd__sample {
+  visibility: hidden;
+}
+.ds-dp-nav__slot {
+  display: grid;
+  place-items: center;
+}
+.ds-dp-nav__slot > * {
+  grid-area: 1 / 1;
+}

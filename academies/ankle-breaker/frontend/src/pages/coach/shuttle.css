@@ -1,0 +1,111 @@
+/* 코칭스태프 > 셔틀 (21_SHUTTLE.md) — 모바일 우선 */
+
+.shu-page {
+  min-width: 0;
+}
+/* 탭이 많아 폰에서는 탭 줄만 가로로 넘긴다 */
+.shu-tabs {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.shu-tabs::-webkit-scrollbar {
+  display: none;
+}
+.shu-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+/* 줄 안 버튼 묶음(탑승・하차・미탑승, 정상・이상 있음) */
+.shu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding-top: var(--spacing-3xs);
+}
+.shu-strong {
+  font-weight: var(--font-weight-semibold);
+}
+.shu-hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+/* 주간 띠: 7칸, 폰 폭에서도 한 줄 */
+.shu-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--spacing-4xs);
+}
+.shu-week__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-4xs);
+  min-height: var(--size-row-touch);
+  padding: var(--spacing-2xs) 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.shu-week__day:hover {
+  background: var(--color-fill);
+}
+.shu-week__day:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+.shu-week__day.is-selected {
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+.shu-week__wd {
+  font-size: var(--font-size-xs);
+  opacity: 0.8;
+}
+.shu-week__num {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+.shu-week__day.is-today:not(.is-selected) .shu-week__num {
+  text-decoration: underline;
+}
+.shu-week__count {
+  min-height: var(--spacing-sm);
+  font-size: var(--font-size-2xs);
+  opacity: 0.8;
+}
+
+/* 안전수칙 */
+.shu-rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shu-rule {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: flex-start;
+}
+.shu-rule__no {
+  flex: none;
+  min-width: var(--spacing-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+.shu-rule__text {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  white-space: pre-wrap;
+  word-break: keep-all;
+}

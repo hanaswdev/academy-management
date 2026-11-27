@@ -1,0 +1,189 @@
+/* ── BottomBar 아래 행동 줄 — 폰: 화면 바탕 띠 + 꽉 찬 알약(52) · 안전 영역 위 · 키보드 위 · 띠 위는 띠 색으로 사라지는 그라데이션 / 넓은 화면: 본문 끝 오른쪽 버튼 줄 ── */
+.ds-shell__bottom:has(> .ds-bottombar.is-inline) {
+  position: static;
+}
+/* 넓은 화면 아래 줄은 본문 바로 아래(짧은 화면에서도 내용 끝에 붙음) · 아래 문구는 창 맨 아래 — 본문이 늘지 않고 문구가 남은 칸을 밀어냄(폰 아래 띠는 그대로) */
+.ds-shell:has(> .ds-shell__bottom > .ds-bottombar.is-inline) > .ds-shell__main {
+  flex: none;
+}
+.ds-shell__bottom:has(> .ds-bottombar.is-inline) {
+  order: 1;
+}
+.ds-shell:has(> .ds-shell__bottom > .ds-bottombar.is-inline) > .ds-shell__foot {
+  order: 2;
+  margin-top: auto;
+}
+
+/* ── FloatDock · FloatButton 떠 있는 바로 가기 — 오른쪽 아래 · 버튼마다 따로 뜨는 알약 · 아래 줄이 있으면 그 위 · 키보드가 열리면 숨김 ── */
+.ds-shell:has(.ds-dock):not(:has(> .ds-shell__foot)) .ds-shell__main,
+.ds-shell:has(.ds-dock) > .ds-shell__foot {
+  padding-bottom: calc(var(--spacing-lg) + var(--ds-dock-h, 0px));
+} /* 맨 끝(본문 또는 아래 문구)이 떠 있는 버튼 밑에 깔리지 않게 */
+
+/* ── PageShell 폰 페이지 틀 — 상단 바 · 본문(page-margin · 최대 600) · 아래 줄(sticky · 본문을 가리지 않음) · 짧은 화면에서도 아래 줄은 화면 끝 ── */
+.ds-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-secondary);
+}
+.ds-shell__main,
+.ds-shell__foot,
+.ds-bottombar.is-inline {
+  box-sizing: border-box;
+} /* 폭 = 본문 단 + 양옆 여백 — 서비스 초기화에 기대지 않음 */
+.ds-shell__main {
+  flex: 1;
+  width: 100%;
+  max-width: var(
+    --ds-shell-w,
+    calc(var(--max-width-content) + 2 * var(--page-margin))
+  );
+  margin: 0 auto;
+  padding: var(--spacing-md)
+    max(var(--page-margin), var(--safe-r, env(safe-area-inset-right, 0px)))
+    var(--spacing-lg)
+    max(var(--page-margin), var(--safe-l, env(safe-area-inset-left, 0px)));
+}
+.ds-shell__bottom {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-floating);
+}
+/* 고정 — 바 · 칸 높이 · 폭(크기 표의 값) */
+.ds-shell__bottom:has(> .ds-tabbar--capsule) {
+  height: calc(
+    64px + 2 * var(--spacing-sm) +
+      var(--safe-b, env(safe-area-inset-bottom, 0px))
+  );
+}
+/* 고정 — 바 · 칸 높이 · 폭(크기 표의 값) */
+.ds-shell__bottom:has(> .ds-tabbar--docked) {
+  height: calc(64px + var(--safe-b, env(safe-area-inset-bottom, 0px)));
+}
+
+/* ── PageShell footer 본문 아래 문구 — 본문(flex: 1) 다음이라 짧은 화면에서도 맨 아래 · 본문과 같은 폭(안내 · 경고) ── */
+.ds-shell__foot {
+  width: 100%;
+  max-width: var(
+    --ds-shell-w,
+    calc(var(--max-width-content) + 2 * var(--page-margin))
+  );
+  margin: 0 auto;
+  padding: var(--spacing-sm) var(--page-margin) var(--spacing-lg);
+  display: grid;
+  gap: var(--spacing-3xs);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--color-text-secondary);
+  text-align: center;
+  word-break: keep-all;
+}
+.ds-shell__foot p {
+  margin: 0;
+}
+
+/* ── 왼쪽 칸(sidebar) — 창 위에서 아래까지 왼쪽 한 칸(따로 스크롤) · 상단 바 · 본문 · 아래 줄은 오른쪽 칸(.ds-shell__col — 사이드바 없는 틀과 같은 세로 틀) ── */
+.ds-shell--side {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+/* 붙은 칸(sticky)은 제 쌓임 맥락 — 상단 바(--z-header)보다 한 층 위에 두어 접힘에서 펼쳐 보기 패널이 상단 바를 덮는다(서비스 이름이 바 밑에 잘리지 않음) */
+.ds-shell__side {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--z-header) + 1);
+  display: flex;
+  height: 100dvh;
+}
+/* 왼쪽 칸이 있는 화면 — 문서 끝에서 더 굴려도 화면째 튀지 않음(트랙패드 · 휠 고무줄 — 왼쪽 칸이 본문과 함께 끌려 올라가지 않게) */
+html:has(.ds-shell--side) {
+  overscroll-behavior-y: none;
+}
+.ds-shell__col {
+  min-width: 0;
+  isolation: isolate; /* 오른쪽 칸(상단 바 · 본문)을 제 쌓임 맥락으로 — 안쪽의 z-index(sticky 헤더 · floating 등)가 왼쪽 사이드바 위로 올라가지 않게 */
+}
+
+/* ── 옆 칸(aside) — 본문 안 두 칸 · 1024 이상 본문 옆에 붙는 칸(폭 --ds-aside-w · 상단 바 아래에 붙고 넘치면 칸 안 스크롤) ·
+   1024 미만은 한 칸(end 는 본문 아래 · start 는 본문 위) · 본문 ↔ 옆 칸은 구역 사이(--spacing-2xl) ── */
+.ds-shell__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-2xl);
+}
+.ds-shell__body,
+.ds-shell__aside {
+  min-width: 0;
+}
+/* 붙는 자리 — 본문 위 여백 아래(본문 윗선과 같은 높이) · 붙은 상단 바가 있으면 그 아래(STYLE 10.2 의 top + 본문 위 여백) */
+.ds-shell__aside {
+  --_aside-top: var(--spacing-md);
+}
+.ds-shell:has(.ds-header.is-sticky) .ds-shell__aside {
+  --_aside-top: calc(
+    var(--header-height) + var(--safe-t, env(safe-area-inset-top, 0px)) +
+      var(--spacing-md)
+  );
+}
+@media (max-width: 1023px) {
+  /* 한 칸 — 스크롤 칸이 아니므로 가장자리(포커스 링 · 그림자)를 자르지 않음 */
+  .ds-shell__aside > .ds-sa > .ds-sa__vp {
+    overflow: visible;
+  }
+}
+@media (min-width: 1024px) {
+  /* wide 를 주지 않으면 줄 상한 = 본문 단(600) + 옆 칸 + 사이 — 본문은 600 그대로 · 아래 문구 · 넓은 화면 아래 행동 줄도 같은 폭 */
+  .ds-shell--aside {
+    --ds-shell-w: calc(
+      var(--max-width-content) + var(--ds-aside-w) + var(--spacing-2xl) + 2 *
+        var(--page-margin)
+    );
+  }
+  .ds-shell__cols {
+    grid-template-columns: minmax(0, 1fr) var(--ds-aside-w);
+    align-items: start;
+  }
+  .ds-shell__cols--start {
+    grid-template-columns: var(--ds-aside-w) minmax(0, 1fr);
+  }
+  .ds-shell__aside {
+    position: sticky;
+    top: var(--_aside-top);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--_aside-top) - var(--spacing-lg));
+  }
+}
+
+/* ── 화면 열림 — 본문 바로 아래 칸만 움직임(상단 바 · 아래 줄 · 떠 있는 버튼은 제자리) · 끝나면 transform 을 남기지 않음(fill backwards) ── */
+.ds-shell__main:is(.is-enter-push, .is-enter-pop) > :not(.ds-dock) {
+  animation: ds-enter-up var(--transition-normal) backwards;
+}
+@media (max-width: 1023px) {
+  .ds-shell__main.is-enter-push > :not(.ds-dock) {
+    animation: ds-enter-from-end var(--transition-smooth) backwards;
+  }
+  .ds-shell__main.is-enter-pop > :not(.ds-dock) {
+    animation: ds-enter-from-start var(--transition-smooth) backwards;
+  }
+}
+@keyframes ds-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--spacing-xs));
+  }
+}
+@keyframes ds-enter-from-end {
+  from {
+    opacity: 0;
+    transform: translateX(var(--spacing-xl));
+  }
+}
+@keyframes ds-enter-from-start {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--spacing-xl)));
+  }
+}

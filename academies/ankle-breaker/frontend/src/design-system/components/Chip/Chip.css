@@ -1,0 +1,122 @@
+/* ── Chip · Tag · Status ─────────────────────────────── */
+.ds-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2xs); /* 아이콘 ↔ 글 6 — 조작 컴포넌트 공통 */
+  --_chip-h: var(--size-control-sm);
+  --_chip-px: var(--spacing-sm);
+  border: 1px solid var(--color-border-strong);
+  --_chip-radius: var(--radius-full);
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
+  font: inherit;
+  --_chip-font: var(--control-text-sm);
+  --_chip-line: var(--control-leading-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  /* 크기 — size · 플랫폼 값 */
+  height: var(--_chip-h);
+  padding: 0 var(--_chip-px);
+  font-size: var(--_chip-font);
+  line-height: var(--_chip-line);
+  border-radius: var(--_chip-radius);
+}
+/* 고정 — 작은 칩 높이 · 빼기 버튼 지름 */
+.ds-chip--sm {
+  --_chip-h: 24px;
+  --_chip-px: var(--spacing-xs);
+  --_chip-font: var(--control-text-xs);
+  --_chip-line: var(--control-leading-xs);
+}
+.ds-chip[aria-pressed="true"] {
+  background: var(--color-selected-bg);
+  border-color: var(--color-selected-bg);
+  color: var(--color-bg-primary);
+  font-weight: var(--font-weight-semibold);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-chip[aria-pressed="false"]:not(:disabled):hover {
+    background-image: linear-gradient(var(--color-surface-hover) 0 0);
+  }
+}
+.ds-chip--input {
+  cursor: default;
+  padding-right: var(--spacing-3xs);
+  background: var(--color-bg-tertiary);
+  border-color: transparent;
+}
+.ds-chip__x {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-chip__x:not(:disabled):hover {
+    background: var(--color-surface-pressed);
+    color: var(--color-text-primary);
+  }
+}
+/* 꺼진 칩 — 꺼진 버튼과 같은 결(회색 채움 · 흐린 글 · 누름 막음) */
+.ds-chip:disabled,
+.ds-chip.is-disabled {
+  background: var(--ds-fill);
+  border-color: transparent;
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+.ds-chip__x:disabled {
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+/* 빼기 칩 포커스 — ✕ 가 키보드 포커스를 받으면 링은 칩 전체 둘레(칩 모서리를 따름) · ✕ 자체 링은 그리지 않음 */
+.ds-chip--input:has(.ds-chip__x:focus-visible) {
+  box-shadow: var(--shadow-focus-ring);
+}
+.ds-chip--input .ds-chip__x:focus-visible {
+  box-shadow: none;
+}
+
+/* ── 모바일 크기 — data-platform="mobile" 안에서는 같은 size 가 터치 크기로(size = 역할 · 값 = 플랫폼 · 폭 · 기기와 상관없이) ── */
+/* 고정 — 작은 칩 높이 · 빼기 버튼 지름 */
+.ds-chip--xs {
+  --_chip-h: 24px;
+  --_chip-px: var(--spacing-xs);
+  --_chip-font: var(--control-text-xs);
+  --_chip-line: var(--control-leading-xs);
+}
+.ds-chip.ds-chip--sm {
+  --_chip-h: var(--size-control-xs);
+  --_chip-px: var(--spacing-sm);
+  --_chip-font: var(--control-text-sm);
+  --_chip-line: var(--control-leading-sm);
+}
+.ds-chip.ds-chip--md {
+  --_chip-h: var(--size-control-sm);
+  --_chip-px: var(--spacing-md);
+  --_chip-font: var(--control-text-md);
+  --_chip-line: var(--control-leading-md);
+}
+[data-platform="mobile"] .ds-chip--xs {
+  --_chip-h: var(--size-control-xs);
+}
+[data-platform="mobile"] .ds-chip.ds-chip--sm {
+  --_chip-h: var(--size-control-sm);
+}
+[data-platform="mobile"] .ds-chip.ds-chip--md {
+  --_chip-h: var(--size-control-md);
+}
+.ds-chip.ds-chip--input,
+[data-platform="mobile"] .ds-chip.ds-chip--input {
+  padding-right: var(--spacing-3xs);
+} /* ✕ 자리 */
+
+/* 아이콘 — 글과 6(묶음 사이 gap 하나) · 크기는 size 를 따름(sm 14 · md 16) */
+.ds-chip__ic {
+  flex: none;
+}

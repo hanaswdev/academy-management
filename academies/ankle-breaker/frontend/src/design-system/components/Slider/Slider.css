@@ -1,0 +1,80 @@
+/* ── Slider — 바 4 · 채운 쪽 --color-action-primary · 핸들 20(터치 24) ── */
+.ds-slider {
+  --_slider-h: var(--spacing-3xs);
+  --_slider-w: calc(var(--spacing-md) + var(--spacing-3xs));
+}
+[data-platform="mobile"] .ds-slider {
+  --_slider-w: calc(var(--spacing-md) + var(--spacing-xs));
+}
+.ds-slider__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+}
+.ds-slider__value {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.ds-slider__input {
+  width: 100%;
+  height: var(--size-control-sm);
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+.ds-slider__input::-webkit-slider-runnable-track {
+  height: var(--_slider-h);
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    90deg,
+    var(--color-action-primary) var(--p),
+    var(--ds-fill) var(--p)
+  );
+}
+.ds-slider__input::-moz-range-track {
+  height: var(--_slider-h);
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    90deg,
+    var(--color-action-primary) var(--p),
+    var(--ds-fill) var(--p)
+  );
+}
+.ds-slider__input::-webkit-slider-thumb {
+  width: var(--_slider-w);
+  height: var(--_slider-w);
+  margin-top: calc((var(--_slider-h) - var(--_slider-w)) / 2);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-text-inverse);
+  box-shadow:
+    var(--shadow-thumb),
+    0 0 0 1px var(--color-border-strong);
+  appearance: none;
+}
+.ds-slider__input::-moz-range-thumb {
+  width: var(--_slider-w);
+  height: var(--_slider-w);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-text-inverse);
+  box-shadow:
+    var(--shadow-thumb),
+    0 0 0 1px var(--color-border-strong);
+}
+.ds-slider__input:focus-visible {
+  outline: none;
+}
+.ds-slider__input:focus-visible::-webkit-slider-thumb {
+  box-shadow: var(--shadow-focus-ring);
+}
+.ds-slider__input:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.ds-slider.is-disabled :is(.ds-field__label, .ds-slider__value) {
+  color: var(--color-text-disabled);
+}

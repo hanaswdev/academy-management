@@ -1,0 +1,22 @@
+# ankle-breaker API (Gunicorn, 127.0.0.1:5011). docs/SYSTEM.md §6.
+# 설치: sudo cp ankle-breaker-api.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#       sudo systemctl enable --now ankle-breaker-api
+# 환경변수는 config.py가 backend/.env를 직접 읽는다.
+[Unit]
+Description=ankle-breaker API (Gunicorn)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/srv/academy-management/academies/ankle-breaker/backend
+ExecStart=/srv/academy-management/academies/ankle-breaker/backend/venv/bin/python -m gunicorn -c gunicorn.conf.py wsgi:app
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

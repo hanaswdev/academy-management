@@ -1,0 +1,60 @@
+/* ── Empty State ──────────────────────────────────────── */
+/* 고정 — 빈 화면 최소 높이 · 그림 지름 */
+.ds-empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--spacing-xs);
+  min-height: 220px;
+  padding: var(--spacing-xl) var(--spacing-lg);
+  text-align: center;
+}
+.ds-empty__icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ds-fill);
+  color: var(--color-text-primary);
+}
+.ds-empty b {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-empty > span:not(.ds-empty__icon) {
+  max-width: 28ch;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+.ds-empty .ds-btn {
+  margin-top: var(--spacing-xs);
+}
+.ds-empty--sm {
+  min-height: 150px;
+  padding: var(--spacing-md);
+  gap: var(--spacing-3xs);
+}
+.ds-empty--sm .ds-empty__icon {
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+}
+.ds-empty--sm b {
+  font-size: var(--font-size-sm);
+}
+/* 화면 전체 — PageShell 밖에서 창 높이 가운데(로그인 필요 · 오류 · PC 화면 필요) · 위아래 안전 영역만큼 더 비움 */
+.ds-empty--screen {
+  min-height: 100dvh;
+  padding: calc(
+      var(--spacing-4xl) + var(--safe-t, env(safe-area-inset-top, 0px))
+    )
+    var(--spacing-md)
+    calc(var(--spacing-4xl) + var(--safe-b, env(safe-area-inset-bottom, 0px)));
+  background: var(--color-bg-secondary);
+}
+
+/* 완료 — 아이콘 원만 tone(색 짝 옅은 면 + 색 글자) · 다른 kind 는 무채색 */
+.ds-empty[data-tone] .ds-empty__icon {
+  background: var(--tone-soft);
+  color: var(--tone-text);
+}

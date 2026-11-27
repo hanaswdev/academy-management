@@ -1,0 +1,83 @@
+/* ── Field (Text Field · Dropdown · Date Picker 공통) ──── */
+.ds-pop__search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin: var(--spacing-xs);
+  padding: 0 var(--spacing-3xs) 0 var(--spacing-sm);
+  height: var(--size-control-md);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-tertiary);
+}
+/* 기본 폭(size 20 글자)을 0 으로 — 패널 폭(max-content) 계산에 입력 필드 기본 폭이 들어가지 않게(WebKit) · 폭은 flex 가 채움 */
+.ds-pop__search input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  outline: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-input);
+}
+.ds-pop__all {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: var(--size-control-lg);
+  padding: 0 var(--spacing-md);
+  background: var(--color-bg-elevated);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: box-shadow var(--transition-normal);
+}
+/* 「전체」 ↔ 항목 사이 선 — 리스트 줄처럼 체크박스 왼끝부터 패널 오른쪽 여백까지(패널 끝까지 긋지 않음 · 항목 체크박스 왼끝 = 목록 안쪽 4 + 줄 12 = 16) */
+.ds-pop__all::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--spacing-md) 0;
+  height: 1px;
+  background: var(--color-border);
+}
+/* 여럿 고르기 목록을 내리면 「전체」 줄 아래 그림자(상단 바 올림과 같은 --shadow-sm) · 목록 위 흐림은 끔(그림자가 대신) · 아래 남은 항목은 흐림 */
+.ds-pop__all:has(+ .ds-pop__scroll > .is-more-t) {
+  box-shadow: var(--shadow-sm);
+}
+.ds-pop__all + .ds-pop__scroll > .is-more-t:not(.is-more-b) {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.ds-pop__all + .ds-pop__scroll > .is-more-t.is-more-b {
+  -webkit-mask-image: linear-gradient(
+    #000 calc(100% - var(--spacing-xl)),
+    transparent
+  );
+  mask-image: linear-gradient(#000 calc(100% - var(--spacing-xl)), transparent);
+}
+.ds-pop__group {
+  padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-3xs);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-tertiary);
+}
+.ds-pop__empty {
+  padding: var(--spacing-lg);
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+}
+.ds-pop__foot {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs);
+}

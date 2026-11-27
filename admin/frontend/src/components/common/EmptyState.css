@@ -1,0 +1,27 @@
+.empty-panel {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--spacing-xs);
+  min-height: 208px;
+  padding: var(--spacing-3xl);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  text-align: center;
+}
+
+.empty-panel__icon {
+  width: 28px;
+  height: 28px;
+  color: var(--color-text-tertiary);
+}
+
+.empty-panel__title {
+  font-weight: var(--font-weight-semibold);
+}
+
+.empty-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  text-align: center;
+}

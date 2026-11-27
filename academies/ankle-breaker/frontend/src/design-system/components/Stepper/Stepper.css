@@ -1,0 +1,172 @@
+/* ── Progress · Stepper ───────────────────────────────── */
+.ds-stepper {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+.ds-stepper li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-xs);
+  text-align: center;
+}
+/* 고정 — 표지 원 지름에 맞춘 이음선 자리 */
+.ds-stepper--horizontal li + li::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  right: calc(50% + 18px);
+  left: calc(-50% + 18px);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--tone-gray-border);
+}
+.ds-stepper--horizontal li.is-done + li::before {
+  background: var(--color-action-primary);
+}
+.ds-stepper__dot {
+  position: relative;
+  z-index: 1;
+  width: var(--size-control-xs);
+  height: var(--size-control-xs);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-bg-primary);
+  box-shadow: inset 0 0 0 2px var(--color-border-strong);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-tertiary);
+}
+.ds-stepper li.is-done .ds-stepper__dot {
+  background: var(--color-action-primary);
+  box-shadow: none;
+  color: var(--color-text-inverse);
+}
+.ds-stepper li.is-current .ds-stepper__dot {
+  box-shadow:
+    inset 0 0 0 2px var(--color-action-primary),
+    0 0 0 4px var(--color-action-primary-light);
+  color: var(--color-action-primary);
+}
+.ds-stepper li.is-error .ds-stepper__dot {
+  background: var(--tone-error-fill);
+  box-shadow: 0 0 0 4px var(--tone-red-soft);
+  color: var(--color-text-inverse);
+}
+.ds-stepper__text {
+  display: grid;
+  gap: var(--spacing-4xs);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+.ds-stepper__text b {
+  font-weight: var(--font-weight-semibold);
+}
+.ds-stepper li.is-done b,
+.ds-stepper li.is-current b {
+  color: var(--color-text-primary);
+}
+.ds-stepper li.is-error b {
+  color: var(--tone-red-text);
+}
+.ds-stepper__text small {
+  font-size: var(--font-size-xs);
+}
+.ds-stepper li.is-done small,
+.ds-stepper li.is-current small {
+  color: var(--color-text-secondary);
+}
+.ds-stepper--vertical {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ds-stepper--vertical li {
+  grid-template-columns: 28px minmax(0, 1fr);
+  justify-items: start;
+  align-items: start;
+  gap: var(--spacing-sm);
+  text-align: left;
+  padding-bottom: var(--spacing-lg);
+}
+.ds-stepper--vertical li:last-child {
+  padding-bottom: 0;
+}
+.ds-stepper--vertical li + li::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: calc(-1 * var(--spacing-lg) + var(--spacing-4xs));
+  height: calc(var(--spacing-lg) - var(--spacing-3xs));
+  width: 2px;
+  background: var(--tone-gray-border);
+}
+.ds-stepper--vertical li.is-done + li::before {
+  background: var(--color-action-primary);
+}
+.ds-stepper--vertical .ds-stepper__text {
+  padding-top: var(--spacing-3xs);
+  font-size: var(--font-size-sm);
+}
+@media (max-width: 479px) {
+  .ds-stepper--horizontal .ds-stepper__text small {
+    display: none;
+  }
+}
+
+/* ── Stepper 세로 — 잇는 선을 점 아래부터 다음 점 위까지(설명이 여러 줄이어도 끊기지 않게) ── */
+.ds-stepper--vertical li + li::before {
+  content: none;
+}
+/* 고정 — 표지 원 지름에 맞춘 이음선 자리 */
+.ds-stepper--vertical li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 32px;
+  bottom: var(--spacing-3xs);
+  width: 2px;
+  border-radius: 1px;
+  background: var(--tone-gray-border);
+}
+.ds-stepper--vertical li.is-done:not(:last-child)::after {
+  background: var(--color-action-primary);
+}
+
+/* ── Stepper marker="dot" — 숫자 원 대신 작은 점(진행 · 이력) ── */
+/* 고정 — 표지 원 지름에 맞춘 이음선 자리 */
+.ds-stepper--dot .ds-stepper__dot {
+  width: 12px;
+  height: 12px;
+}
+.ds-stepper--dot li.is-todo .ds-stepper__dot {
+  box-shadow: inset 0 0 0 2px var(--color-border-strong);
+}
+.ds-stepper--dot li.is-current .ds-stepper__dot {
+  background: var(--color-action-primary);
+  box-shadow: 0 0 0 4px var(--color-action-primary-light);
+}
+.ds-stepper--horizontal.ds-stepper--dot li + li::before {
+  top: 5px;
+  right: calc(50% + 10px);
+  left: calc(-50% + 10px);
+}
+.ds-stepper--horizontal.ds-stepper--dot li {
+  gap: var(--spacing-sm);
+}
+.ds-stepper--vertical.ds-stepper--dot li {
+  grid-template-columns: 12px minmax(0, 1fr);
+}
+.ds-stepper--vertical.ds-stepper--dot .ds-stepper__dot {
+  margin-top: var(--spacing-3xs);
+}
+.ds-stepper--vertical.ds-stepper--dot .ds-stepper__text {
+  padding-top: 0;
+}
+.ds-stepper--vertical.ds-stepper--dot li:not(:last-child)::after {
+  left: 5px;
+  top: 20px;
+  bottom: 0;
+}

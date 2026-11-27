@@ -1,0 +1,48 @@
+/* ── ViewSwitch — 같은 자리에서 바뀌는 보기 · 바뀌는 동안 나가는 보기의 그림(복제)을 같은 자리에 겹쳐 두고 함께 움직임 ·
+   움직이는 동안만 옆으로 나간 내용을 자름(문서가 가로로 넓어지지 않게) · 높이 전환 중 · 높이를 바로 바꾼 페이지 본문은 위아래도 자름 ── */
+.ds-views {
+  position: relative;
+  min-width: 0;
+}
+/* 바깥에 준 배치(ds-stack 간격 · flex · grid)는 안쪽 칸이 이어받는다 — 내용은 움직이는 안쪽 칸의 자식이므로 바깥 배치는 그 칸 하나에만 걸린다.
+   안쪽 칸은 바깥 줄을 가로로 다 채운다(grid 는 모든 칸 · flex 는 남은 폭). */
+.ds-views__in {
+  display: inherit;
+  flex-direction: inherit;
+  flex-wrap: inherit;
+  grid-template-columns: inherit;
+  grid-auto-flow: inherit;
+  place-items: inherit;
+  place-content: inherit;
+  gap: inherit;
+  grid-column: 1 / -1;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* 움직이는 동안 그림의 위아래(z -1 · 1)가 이 안에서만 견주어지게 */
+.ds-views.is-moving {
+  overflow-x: clip;
+  isolation: isolate;
+}
+/* 가로로 넘기는 동안만 — 넓힌 띠(패널 여백 · 컴포넌트가 --_vf-l · --_vf-r 로 줌)에서 옅어짐 · 본문 폭 안은 그대로 · 멈추면 is-edge 가 걷혀 흐림이 남지 않음 */
+.ds-views.is-moving.is-edge {
+  --_vf: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--_vf-l, 0px),
+    #000 calc(100% - var(--_vf-r, 0px)),
+    transparent
+  );
+  -webkit-mask-image: var(--_vf);
+  mask-image: var(--_vf);
+}
+/* 나가는 보기의 그림 — 누를 수 없고(inert) 읽히지 않음(aria-hidden) · 자리 · 폭 · 위아래 · 바탕은 컴포넌트가 줌 */
+.ds-views__ghost {
+  position: absolute;
+  margin: 0;
+  pointer-events: none;
+}
+/* 높이 전환 중 · 높이를 바로 바꾼 페이지 본문(나가는 그림이 새 높이 밖으로 나가 아래 내용에 겹치거나 문서를 늘리지 않게)에는 위아래도 자름 */
+.ds-views:is(.is-sizing, .is-cut) {
+  overflow: clip;
+}

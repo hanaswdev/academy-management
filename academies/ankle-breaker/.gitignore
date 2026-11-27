@@ -1,0 +1,25 @@
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+backend/venv/
+.pytest_cache/
+
+# uploads
+backend/uploads/*
+backend/private_uploads/
+!backend/uploads/.gitkeep
+
+# node
+node_modules/
+frontend/dist/
+
+# editor / os
+.DS_Store
+.vscode/
+.idea/
+*.log

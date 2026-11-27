@@ -1,0 +1,62 @@
+/* ── Chip · Tag · Status ─────────────────────────────── */
+/* 고정 — 태그 높이 · 상태 점 크기 */
+.ds-tag {
+  display: inline-flex;
+  align-items: center;
+  --_tag-h: 24px;
+  --_tag-px: var(--spacing-xs);
+  --_tag-radius: var(--radius-full);
+  --_tag-font: var(--font-size-xs);
+  background: var(--tone-soft);
+  color: var(--tone-text);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  /* 크기 — size · 플랫폼 값 */
+  height: var(--_tag-h);
+  padding: 0 var(--_tag-px);
+  font-size: var(--_tag-font);
+  border-radius: var(--_tag-radius);
+}
+.ds-tag--sm {
+  --_tag-h: 20px;
+  --_tag-px: var(--spacing-2xs);
+  --_tag-font: var(--font-size-xs);
+}
+/* 회색 태그 면은 회색 채움 — data-fill="solid" 안에서는 불투명(fill.css) */
+.ds-tag:is([data-tone="gray"], [data-tone="neutral"]) {
+  background: var(--ds-fill);
+}
+.ds-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+  color: var(--tone-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+.ds-status--sm {
+  font-size: var(--font-size-xs);
+}
+.ds-status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone-dot);
+}
+
+/* ── 작은 태그 글자 — 모바일에서는 12(10 은 폰에서 읽기 어려움) ── */
+[data-platform="mobile"] :is(.ds-tag--sm, .ds-status--sm) {
+  font-size: var(--font-size-xs);
+}
+
+/* 아이콘 — 글과 6 · 크기는 size 를 따름(sm 14 · md 16) */
+.ds-tag__ic {
+  flex: none;
+}
+.ds-tag__ic:first-child {
+  margin-inline-end: var(--spacing-2xs);
+}
+.ds-tag__ic:last-child {
+  margin-inline-start: var(--spacing-2xs);
+}

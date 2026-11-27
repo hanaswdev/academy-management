@@ -1,0 +1,100 @@
+/* ── FileField 파일 칸 — 칸 전체가 OS 파일 고르기 · 끌어 놓는 동안 테두리 ── */
+.ds-file {
+  position: relative;
+  cursor: pointer;
+}
+.ds-file__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.ds-file__input:disabled {
+  cursor: default;
+}
+.ds-file:has(.ds-file__input:focus-visible),
+.ds-file.is-over {
+  box-shadow: inset 0 0 0 2px var(--color-action-primary);
+}
+.ds-file__clear {
+  position: relative;
+  z-index: 1;
+}
+/* drop — 끌어 놓는 큰 칸(점선) · 고른 파일은 아래 목록 */
+/* 고정 — 끌어 놓기 칸 높이 */
+.ds-file--drop {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  min-height: 132px;
+  padding: var(--spacing-lg) var(--spacing-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-input);
+  box-shadow: none;
+  outline: 1px dashed var(--color-border-strong);
+  outline-offset: -1px;
+  text-align: center;
+}
+/* 높이를 정한 놓는 칸(height) — 칸이 그 높이에 서고 아이콘 · 제목 · 설명은 위아래 가운데(세로 가운데 맞춤 그대로) */
+.ds-file--drop.is-h {
+  height: var(--ds-h);
+  min-height: 0;
+}
+.ds-file--drop .ds-dd__value {
+  flex: none;
+  max-width: 100%;
+}
+/* 놓는 칸 안 제목(title) — EmptyState 제목과 같은 글 값 · 한 줄(넘치면 말줄임) · 글자색은 칸을 따름(꺼지면 흐림) */
+.ds-file__title {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-file--drop.is-over {
+  background: var(--ds-fill);
+}
+.ds-file--drop.is-over,
+.ds-file--drop:has(.ds-file__input:focus-visible) {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+.ds-field.is-error .ds-file--drop {
+  outline-color: var(--color-error);
+  box-shadow: none;
+}
+.ds-file__list {
+  display: grid;
+  gap: var(--spacing-3xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-file__list li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: var(--size-control-md);
+  padding: 0 var(--spacing-xs) 0 var(--spacing-sm);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--tone-gray-border);
+  color: var(--color-text-secondary);
+}
+.ds-file__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+}
+.ds-file__size {
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-tertiary);
+}

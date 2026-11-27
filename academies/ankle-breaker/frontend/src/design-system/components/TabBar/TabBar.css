@@ -1,0 +1,108 @@
+/* ── Tab Bar (폰) ─────────────────────────────────────── */
+.ds-tabbar {
+  position: fixed;
+  z-index: var(--z-floating);
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  background: var(--color-bg-elevated);
+  transition: transform var(--transition-normal);
+}
+/* 고정 — 바 · 칸 높이 · 폭(크기 표의 값) */
+.ds-tabbar--docked {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(64px + var(--safe-b, env(safe-area-inset-bottom, 0px)));
+  padding-bottom: calc(
+    var(--spacing-xs) + var(--safe-b, env(safe-area-inset-bottom, 0px))
+  );
+  border-top: 1px solid var(--color-border);
+}
+.ds-tabbar--docked.is-hidden {
+  transform: translateY(100%);
+}
+.ds-tabbar button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--spacing-4xs);
+  border: 0;
+  background: none;
+  color: var(--color-text-tertiary);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+.ds-tabbar button.is-on {
+  color: var(--color-action-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-tabbar__icon {
+  position: relative;
+  display: grid;
+}
+/* 고정 — 아이콘 위 숫자 표지 자리 */
+.ds-tabbar__icon .ds-count--on-icon {
+  top: calc(-1 * var(--spacing-2xs));
+  right: -10px;
+}
+@media (min-width: 1024px) {
+  .ds-tabbar {
+    display: none;
+  }
+}
+
+/* ── TabBar variant="capsule" — iOS 26 떠 있는 유리 캡슐(.is-glass) · 고른 칸은 안쪽 알약이 미끄러져 옴(무채색 · 아이콘만 파랑) ── */
+.ds-tabbar--capsule.is-glass {
+  --glass-k: 2.2;
+} /* 아래로 지나가는 글자와 바 글자가 겹쳐 보이지 않게 진하게 */
+/* 고정 — 바 · 칸 높이 · 폭(크기 표의 값) */
+.ds-tabbar--capsule {
+  left: var(--spacing-md);
+  right: var(--spacing-md);
+  bottom: calc(
+    var(--spacing-sm) + var(--safe-b, env(safe-area-inset-bottom, 0px))
+  );
+  height: 64px;
+  padding: var(--spacing-4xs);
+  border-radius: var(--radius-full);
+} /* 그림자 · 테두리는 유리(.is-glass)가 */
+/* fill="solid" — 흰 면 + 테두리 + 떠 있는 그림자(뒤가 비치지 않음) */
+.ds-tabbar--capsule.ds-tabbar--solid {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-float);
+}
+.ds-tabbar--capsule.is-hidden {
+  transform: translateY(
+    calc(
+      100% + var(--spacing-md) + var(--safe-b, env(safe-area-inset-bottom, 0px))
+    )
+  );
+}
+.ds-tabbar--capsule button {
+  position: relative;
+  z-index: 1;
+  border-radius: var(--radius-full);
+}
+.ds-tabbar--capsule button,
+.ds-tabbar--capsule button.is-on {
+  color: inherit;
+} /* 글자 · 아이콘은 유리 글자색 · 고른 칸은 알약 · 파란 아이콘 · 굵게 */
+.ds-tabbar--capsule button.is-on .ds-tabbar__icon {
+  color: var(--color-action-primary);
+}
+.ds-tabbar__thumb {
+  position: absolute;
+  top: var(--spacing-4xs);
+  bottom: var(--spacing-4xs);
+  left: 0;
+  width: var(--w);
+  transform: translateX(var(--x));
+  border-radius: var(--radius-full);
+  background: var(--color-bg-bar-thumb);
+  pointer-events: none;
+  transition:
+    transform var(--transition-normal),
+    width var(--transition-normal);
+}

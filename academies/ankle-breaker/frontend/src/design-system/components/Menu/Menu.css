@@ -1,0 +1,20 @@
+/* ── Menu — 팝업 목록(ds-pop)과 같은 패널 · 지우기 같은 위험 행동은 오류 색 ── */
+.ds-menu .ds-opt svg {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+.ds-menu .ds-menu__danger,
+.ds-menu .ds-menu__danger svg {
+  color: var(--tone-red-text);
+}
+/* 꺼진 항목 — 글 · 아이콘 모두 흐린 글자색(위험 항목도) */
+.ds-menu .ds-opt[aria-disabled],
+.ds-menu .ds-opt[aria-disabled] svg {
+  color: var(--color-text-disabled);
+}
+
+/* 줄 높이 · 글자 */
+.ds-menu .ds-opt {
+  min-height: var(--size-item, var(--size-control-lg));
+  font-size: var(--font-size-sm);
+}

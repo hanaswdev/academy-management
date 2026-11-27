@@ -1,0 +1,103 @@
+/* ── Header ───────────────────────────────────────────── */
+.ds-bc ol {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+  min-width: 0;
+}
+.ds-bc li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+.ds-bc li + li::before {
+  content: "/";
+  color: var(--color-border-strong);
+}
+.ds-bc a,
+.ds-bc__link {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+/* 주소 없는 칸(onClick 만) — 글 링크와 같은 꼴의 버튼 */
+.ds-bc__link {
+  display: inline-flex;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.ds-bc li[aria-current] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-bc :is(a, .ds-bc__link):hover {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+  }
+}
+
+/* ── 경로 — maxItems 면 가운데를 ⋯ 로 접음 · 칸이 모자라면 앞 칸이 먼저 줄고(「…」 · 글 한 자 반 폭까지) 지금 화면은 앞 칸이 다 준 뒤에 줄어듦
+   「…」로 편 경로는 줄지 않고 그 칸 안에서 가로로 넘김(ScrollArea · 바 없이 넘친 쪽 흐림 · 끝 맞춤) ── */
+.ds-bc.is-truncate li:not([aria-current]) {
+  flex: 0 1000 auto;
+  min-width: 1.5em;
+}
+.ds-bc.is-truncate li[aria-current] {
+  flex: 0 1 auto;
+}
+.ds-bc.is-all li {
+  flex: none;
+}
+.ds-bc.is-all .ds-trunc {
+  overflow: visible;
+  text-overflow: clip;
+}
+.ds-bc.is-truncate :is(a, .ds-bc__link) {
+  min-width: 0;
+  overflow: hidden;
+}
+.ds-bc__more {
+  display: inline-grid;
+  place-items: center;
+  width: var(--size-control-xs);
+  height: var(--size-control-xs);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-bc__more:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text-primary);
+  }
+}
+/* 터치 영역 — 손가락 기기에서 글 칸의 누르는 영역을 위아래 44(--size-control-xl)로(보이는 크기 · 배치는 그대로 · 옆 칸과 겹치지 않게 폭은 글 폭) */
+@media (pointer: coarse) {
+  .ds-bc :is(a, .ds-bc__link) {
+    position: relative;
+  }
+  .ds-bc :is(a, .ds-bc__link)::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: max(100%, var(--size-control-xl));
+    transform: translateY(-50%);
+  }
+}

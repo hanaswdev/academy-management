@@ -1,0 +1,713 @@
+/* ── ListItem 리스트 줄 — 제목 14 · regular(표 칸 · 메뉴 줄과 같은 글자) · 앞 칸 · 글(제목 · 오른쪽 위 meta · 부제 두 줄 「…」 · 아래 칸) · 뒤 칸 · 셰브런 · 고른 줄은 무채색 · 단계 들여쓰기 32 ── */
+.ds-li {
+  --_li-x: var(
+    --spacing-md
+  ); /* 줄 박스 왼쪽 ~ 첫 단계 글 시작 — 옆 여백 목록은 xs(아래) */
+  /* 줄 값 하나 — 놓인 곳(카드 · 카드 없는 묶음 · 옆 여백 목록 · 혼자)과 관계없이: PC 위아래 10 · 한 줄 44 · 앞 칸 36(그림 위아래 12 · 앞 칸 줄 60) · 글까지 12 / 폰 8 · 52 · 44(10 · 64) · 12 — 좌우만 놓인 곳이 정함 */
+  --_lc-py: calc(var(--spacing-xs) + var(--spacing-4xs));
+  --_lc-min: var(--size-control-xl);
+  --_lc-lead: var(--size-control-md);
+  --_lc-lead-py: var(--spacing-sm);
+  --_lc-lead-font: var(--font-size-sm);
+  --_lc-gap: var(--spacing-sm);
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  padding-left: calc(var(--_li-x) + var(--ds-li-depth, 0) * var(--spacing-2xl));
+  min-height: max(
+    var(--_lc-min),
+    var(--ds-li-min, 0px)
+  ); /* 한 줄 높이 · 앞 칸 그림이 있는 줄이 하나라도 있는 묶음은 그 줄 높이(--ds-li-min · List 가 잼) */
+  background:
+    linear-gradient(var(--_li-s1, transparent) 0 0),
+    linear-gradient(var(--_li-s2, transparent) 0 0), var(--ds-surface);
+  color: var(--color-text-primary);
+  text-align: left;
+}
+@media (max-width: 639px) {
+  .ds-li {
+    --_lc-py: var(--spacing-xs);
+    --_lc-min: var(--size-control-2xl);
+    --_lc-lead: var(--size-control-xl);
+    --_lc-lead-py: calc(var(--spacing-xs) + var(--spacing-4xs));
+    --_lc-lead-font: var(--font-size-lg);
+  }
+}
+.ds-li.is-tap {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 상태 층 — 줄 제 면 위에 얹는다(--_li-s1 올림 · 누름 / --_li-s2 고름) · 세기 사다리 올림 5 < 고름 8 < 고른 줄에 올림 10 < 누름 12 */
+.ds-li.is-selected {
+  --_li-s2: var(--color-surface-selected);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-li.is-tap:hover {
+    --_li-s1: var(--color-surface-hover);
+  }
+  .ds-li.is-tap.is-selected:not(:active):hover {
+    --_li-s1: transparent;
+    --_li-s2: var(--color-surface-selected-hover);
+  }
+}
+.ds-li.is-tap:active {
+  --_li-s1: var(--color-surface-pressed);
+  --_li-s2: transparent;
+}
+/* 뒤 칸 스위치 줄 — 줄을 눌러도 켜지되 누름 면은 칠하지 않음(반응은 핸들 · 올림 · 포커스는 그대로 · 고른 줄은 고름 면 그대로) */
+.ds-li.is-tap:has(> .ds-li__main > .ds-li__trail > .ds-switch-row):active {
+  --_li-s1: transparent;
+}
+.ds-li.is-tap.is-selected:has(
+    > .ds-li__main > .ds-li__trail > .ds-switch-row
+  ):active {
+  --_li-s2: var(--color-surface-selected);
+}
+/* 줄 안 따로 누르는 것(앞 · 뒤 칸 버튼 · 링크 · 체크 · 스위치)에 올리거나 누르는 동안은 줄 면을 칠하지 않는다 — 그 컴포넌트만 */
+.ds-li.is-tap:has(
+    :is(.ds-li__lead, .ds-li__trail) :is(button, a, label):is(:hover, :active)
+  ) {
+  --_li-s1: transparent;
+}
+.ds-li.is-tap.is-selected:has(
+    :is(.ds-li__lead, .ds-li__trail) :is(button, a, label):is(:hover, :active)
+  ) {
+  --_li-s2: var(--color-surface-selected);
+}
+.ds-li:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--color-border-focus);
+}
+/* 앞 칸 — 폭이 하나인 칸(PC 36 · 폰 44) · 아바타와 아이콘 원은 칸 폭 · 체크 · 라디오 박스는 칸 가운데 — 글 시작선이 모든 줄에서 같다 */
+.ds-li__lead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  width: var(--_lc-lead);
+  margin-right: var(--_lc-gap);
+  padding-block: var(--_lc-lead-py);
+}
+.ds-li__lead .ds-choice {
+  gap: 0;
+}
+/* 줄 안 체크 · 라디오 · 스위치(앞 칸 체크 · 뒤 칸 이름 없는 체크 · 스위치) — 줄 높이에 들지 않는다: 칸 높이 0 안에 가운데로 놓여 위아래로 넘치고
+   줄 높이는 글 줄 수가 정한다(한 줄 52 · PC 44). 누르는 칸은 ::after 로 위아래 44(--size-control-xl) · 올림 · 누름 면은 ::before(32 · 가운데) */
+.ds-li .ds-li__lead > .ds-choice,
+.ds-li .ds-li__trail > :is(.ds-choice--bare, .ds-switch-row--bare) {
+  position: relative;
+  isolation: isolate;
+  height: 0;
+  min-height: 0;
+  margin-inline: 0;
+  padding-block: 0;
+}
+.ds-li .ds-li__lead > .ds-choice::after,
+.ds-li .ds-li__trail > :is(.ds-choice--bare, .ds-switch-row--bare)::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--size-control-xl);
+  transform: translateY(-50%);
+}
+/* 뒤 칸 박스(체크 · 라디오)는 오른쪽 끝이 줄 오른쪽 여백 선 — 누르는 칸 44 · 올림 면 32 는 박스 가운데로 넓힘 */
+.ds-li .ds-li__trail > .ds-choice--bare {
+  min-width: 0;
+}
+.ds-li .ds-li__trail > .ds-choice--bare::after {
+  inset-inline: calc((var(--size-control-xl) - var(--icon-size-md)) / -2);
+}
+.ds-li .ds-li__lead > .ds-choice::before,
+.ds-li .ds-li__trail > .ds-choice--bare::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--size-control-sm);
+  transform: translateY(-50%);
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+.ds-li .ds-li__trail > .ds-choice--bare::before {
+  inset-inline: calc((var(--size-control-sm) - var(--icon-size-md)) / -2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-li .ds-li__lead > .ds-choice:not(.is-disabled):hover::before,
+  .ds-li .ds-li__trail > .ds-choice--bare:not(.is-disabled):hover::before {
+    background: var(--color-surface-hover);
+  }
+}
+.ds-li .ds-li__lead > .ds-choice:not(.is-disabled):active::before,
+.ds-li .ds-li__trail > .ds-choice--bare:not(.is-disabled):active::before {
+  background: var(--color-surface-pressed);
+}
+/* 앞 칸 그림(아이콘 원 · Avatar · 사진)의 위아래는 칸 여백(--_lc-lead-py)이 정한다 — 체크박스는 줄 높이에 들지 않음(위) */
+.ds-li__lead > :not(.ds-choice) {
+  margin-block: 0;
+}
+.ds-li__lead .ds-avatar {
+  --_avatar-h: var(--_lc-lead);
+  --_avatar-font: var(--_lc-lead-font);
+}
+.ds-li__lead .ds-choice__text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+} /* 앞 칸 체크 이름은 화면 읽기에만 */
+/* 앞 칸 아이콘 원(부서 등) — 칸 폭(PC 36 · 폰 44) · 그림은 지름의 절반 */
+.ds-li__icon {
+  --_li-glyph: calc(var(--_lc-lead) / 2);
+  width: var(--_lc-lead);
+  height: var(--_lc-lead);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--color-text-secondary);
+}
+.ds-li__icon > svg {
+  width: var(--_li-glyph);
+  height: var(--_li-glyph);
+}
+.ds-li__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--_lc-py) var(--spacing-md) var(--_lc-py) 0;
+}
+.ds-li__fold {
+  flex: none;
+  margin-right: calc(var(--spacing-3xs) * -1);
+  color: var(--color-text-secondary);
+}
+.ds-li__fold.is-open {
+  transform: rotate(90deg);
+}
+.ds-li__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--spacing-3xs);
+}
+.ds-li__top {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+/* 제목 ↔ meta — meta 가 길어도 제목은 칸의 절반(최대 8em)을 지키고 meta 가 한 줄 「…」 로 줄어든다 */
+.ds-li__title {
+  flex: 1;
+  min-width: min(50%, 8em);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--control-text-md);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--control-leading-md);
+}
+/* 작은 글은 제목 기준선에 놓되 줄 박스를 키우지 않는다(줄 높이 1 — 제목 줄 높이 안에 들어감) */
+.ds-li__title small {
+  margin-left: var(--spacing-3xs);
+  line-height: 1;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-secondary);
+}
+.ds-li__meta {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.ds-li__sub {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--font-size-xs);
+  line-height: var(--control-leading-xs);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+/* 부제 줄 + 오른쪽 끝 subMeta(태그 · 배지) — 부제는 한 줄 「…」 · subMeta 는 줄지 않음 */
+.ds-li__subrow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+.ds-li__subrow > .ds-li__sub {
+  flex: 1;
+  min-width: 0;
+  -webkit-line-clamp: 1;
+}
+.ds-li__submeta {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+}
+.ds-li__trail {
+  flex: none;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+/* 행동 줄(action) — 줄 전체가 행동: 제목 · 앞 칸 아이콘 글자가 그 색(굵기 · 자리는 다른 줄과 같음) · danger 는 위험 색 */
+.ds-li--action-primary {
+  --_li-action: var(--color-action-primary-strong);
+}
+.ds-li--action-danger {
+  --_li-action: var(--tone-red-text);
+}
+:is(.ds-li--action-primary, .ds-li--action-danger)
+  :is(.ds-li__title, .ds-li__icon) {
+  color: var(--_li-action);
+}
+/* 고정 — 셰브런: 획 오른쪽 끝이 줄 오른쪽 여백 선보다 정확히 2 안쪽(시각 보정 — 뾰족한 끝을 선에 맞추면 튀어나와 보임)
+   그림 18(24 칸의 9 ~ 15 · 획 2)의 오른쪽 끝은 박스 오른쪽에서 폭 1/3(6) 안 — 박스를 4 내밀어 끝이 2 남음(정수 자리 · 그림 크기가 3 의 배수라야 정수) */
+.ds-li__chev {
+  flex: none;
+  margin-right: calc(var(--spacing-4xs) - 18px / 3);
+  color: var(--color-text-tertiary);
+}
+
+/* ── 카드 없는 묶음(List variant="plain") — 놓인 면 끝에서 끝(부모 폭 · 모서리 · 테두리 없음 · 올림 면 끝에서 끝) · 줄 좌우는 화면 옆 여백과 같은 값(폰 16 · PC 24)
+   시트 · 창 · 드로어 · 팝오버 몸통 안에서는 아래 옆 여백 목록 꼴이 이긴다 ── */
+.ds-list--plain .ds-li {
+  --_li-x: var(--spacing-xl);
+}
+@media (max-width: 639px) {
+  .ds-list--plain .ds-li {
+    --_li-x: var(--spacing-md);
+  }
+}
+.ds-list--plain .ds-li > .ds-li__main {
+  padding-right: var(--_li-x);
+}
+
+/* ── 두 꼴 — 패널 끝 목록(기본): 바탕은 네모 · 패널 끝에서 끝 · 글 시작 16 + 단계 × 32
+   옆 여백 목록(시트 · 창 · 옆 패널 · 팝오버 · data-list="inset"): 바탕은 둥근 모서리 · 양옆 xs 내밂 · 글 시작 0 + 단계 × 32
+   선 값(line)과 관계없이 들여쓰기 · 글 시작 · 줄 높이가 같다 ── */
+:is(
+    .ds-sheet__body,
+    .ds-modal__body,
+    .ds-drawer__body,
+    .ds-popover__body,
+    [data-list="inset"]
+  )
+  .ds-li {
+  --_li-x: var(--spacing-xs);
+  margin-inline: calc(var(--spacing-xs) * -1);
+  border-radius: var(--radius-md);
+}
+:is(
+    .ds-sheet__body,
+    .ds-modal__body,
+    .ds-drawer__body,
+    .ds-popover__body,
+    [data-list="inset"]
+  )
+  .ds-li
+  > .ds-li__main {
+  padding-right: var(--spacing-xs);
+}
+
+/* ── 가로선 — 아래 줄 위 1px 를 덮는 그림 · 색은 줄 사이 선 --color-border-row(자리 · 높이 그대로)
+   선은 글 시작선(앞 칸 뒤 = 줄 본문 .ds-li__main 왼쪽)부터 오른쪽 줄 여백 앞까지 — 앞 칸 밑으로 긋지 않음 · 단계(depth)가 다른 두 줄 사이는 덜 들여쓴 줄의 글 시작선부터(바로 위 줄 단계 --_li-up 보다 깊은 만큼만 왼쪽으로 당김)
+   올림 면은 줄 전체를 채우고 선은 그 위에 남는다(옆 여백 목록은 면을 선에서 뗌 — 아래) · line 을 안 주면 패널 끝 목록 · 한 카드 horizontal · 옆 여백 목록 none · 줄마다 카드 none · 하위 줄(depth)도 묶음의 선(ListItem.jsx — 묶음 값만 씀)
+   Collapse 안 첫 줄도 위 줄과 가르는 선 — Accordion 패널(.ds-acc__panel · 헤더가 줄이 아님)은 빼고 · 우선순위는 그대로(:where) ── */
+.ds-li__main {
+  position: relative;
+}
+:is(
+    .ds-li + .ds-li,
+    .ds-collapse:where(:not(.ds-acc__panel)) .ds-li,
+    .ds-collapse + .ds-li
+  ):is(.ds-li--line-horizontal, :not([class*="ds-li--line-"]))
+  > .ds-li__main::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(
+    max(0, var(--ds-li-depth, 0) - var(--_li-up, 0)) * var(--spacing-2xl) * -1
+  );
+  right: var(--_li-x);
+  height: 1px;
+  background: var(--color-border-row);
+  pointer-events: none;
+}
+:is(
+    .ds-sheet__body,
+    .ds-modal__body,
+    .ds-drawer__body,
+    .ds-popover__body,
+    [data-list="inset"]
+  )
+  :is(
+    .ds-li + .ds-li,
+    .ds-collapse:where(:not(.ds-acc__panel)) .ds-li,
+    .ds-collapse + .ds-li
+  ):not([class*="ds-li--line-"])
+  > .ds-li__main::before {
+  content: none;
+}
+/* 바로 위 줄의 단계(--_li-up) — 이웃 줄 · Collapse 안 첫 줄은 그 앞 줄 · Collapse 바로 뒤 줄은 제 단계(펼친 하위 줄이 더 깊음 · 접혔으면 위 줄과 같은 단) · 단계 7 이상 뒤는 정하지 않음(맨 위 단 글 시작선) */
+.ds-li:not([style*="--ds-li-depth"]) + .ds-li,
+.ds-li:not([style*="--ds-li-depth"]) + .ds-collapse > div > .ds-li:first-child {
+  --_li-up: 0;
+}
+.ds-li[style*="--ds-li-depth: 1;"] + .ds-li,
+.ds-li[style*="--ds-li-depth: 1;"] + .ds-collapse > div > .ds-li:first-child {
+  --_li-up: 1;
+}
+.ds-li[style*="--ds-li-depth: 2;"] + .ds-li,
+.ds-li[style*="--ds-li-depth: 2;"] + .ds-collapse > div > .ds-li:first-child {
+  --_li-up: 2;
+}
+.ds-li[style*="--ds-li-depth: 3;"] + .ds-li,
+.ds-li[style*="--ds-li-depth: 3;"] + .ds-collapse > div > .ds-li:first-child {
+  --_li-up: 3;
+}
+.ds-li[style*="--ds-li-depth: 4;"] + .ds-li,
+.ds-li[style*="--ds-li-depth: 4;"] + .ds-collapse > div > .ds-li:first-child {
+  --_li-up: 4;
+}
+.ds-li[style*="--ds-li-depth: 5;"] + .ds-li,
+.ds-li[style*="--ds-li-depth: 5;"] + .ds-collapse > div > .ds-li:first-child {
+  --_li-up: 5;
+}
+.ds-li[style*="--ds-li-depth: 6;"] + .ds-li,
+.ds-li[style*="--ds-li-depth: 6;"] + .ds-collapse > div > .ds-li:first-child {
+  --_li-up: 6;
+}
+.ds-collapse + .ds-li {
+  --_li-up: var(--ds-li-depth, 0);
+}
+/* 옆 여백 목록에서 가로선을 켠 줄 — 둥근 면을 선에서 뗀다(줄 안 위 2 · 아래 1 · Tree 값) · 면 · 포커스 링은 ::before(들여쓰기 뒤부터) · 줄 높이 · 글 · 선 자리는 그대로 · 리스트 카드 안 줄은 카드 끝에서 끝 */
+:is(
+    .ds-sheet__body,
+    .ds-modal__body,
+    .ds-drawer__body,
+    .ds-popover__body,
+    [data-list="inset"]
+  )
+  .ds-li--line-horizontal:not(:is(.ds-list--card, .ds-list--cards) .ds-li) {
+  isolation: isolate;
+  background: var(--ds-surface);
+}
+:is(
+    .ds-sheet__body,
+    .ds-modal__body,
+    .ds-drawer__body,
+    .ds-popover__body,
+    [data-list="inset"]
+  )
+  .ds-li--line-horizontal:not(
+    :is(.ds-list--card, .ds-list--cards) .ds-li
+  )::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--spacing-4xs) 0 1px
+    calc(var(--ds-li-depth, 0) * var(--spacing-2xl));
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--_li-s1, transparent) 0 0),
+    linear-gradient(var(--_li-s2, transparent) 0 0);
+  pointer-events: none;
+}
+:is(
+    .ds-sheet__body,
+    .ds-modal__body,
+    .ds-drawer__body,
+    .ds-popover__body,
+    [data-list="inset"]
+  )
+  .ds-li--line-horizontal:not(
+    :is(.ds-list--card, .ds-list--cards) .ds-li
+  ):focus-visible {
+  box-shadow: none;
+}
+:is(
+    .ds-sheet__body,
+    .ds-modal__body,
+    .ds-drawer__body,
+    .ds-popover__body,
+    [data-list="inset"]
+  )
+  .ds-li--line-horizontal:not(
+    :is(.ds-list--card, .ds-list--cards) .ds-li
+  ):focus-visible::before {
+  box-shadow: inset 0 0 0 2px var(--color-border-focus);
+}
+
+/* 섞인 줄 — 앞 칸 있는 줄이 하나라도 있는 목록에서 앞 칸 없는 줄은 가장 넓은 앞 칸 폭(+ 글까지 · useRowMin 이 잼)을 비운다 — 펼친 하위 줄도(깊이만큼 더 들임) · 글 시작선 · 줄 사이 선이 모든 줄에서 한 선 */
+.ds-list .ds-li:not(:has(> .ds-li__lead)) > .ds-li__main {
+  margin-inline-start: var(--ds-li-lead, 0px);
+}
+
+/* ── 리스트 카드(List variant card · cards) 안 줄 — 줄 박스 = 카드 안쪽 끝까지(네모 · 카드 모서리로 자름) · 좌우 · 위아래 · 앞 칸은 List 의 카드 값(List.css)
+   시트 · 모달 몸통 안에 놓여도 카드 값이 이긴다 · 한 카드는 line 을 안 주면 horizontal(옆 여백 목록 안에서도) · 줄마다 카드는 줄 사이 선 없음(세로선만 · 카드 밖) ── */
+.ds-list:is(.ds-list--card, .ds-list--cards) .ds-li {
+  --_li-x: var(--_lc-x);
+  margin-inline: 0;
+  border-radius: 0;
+}
+.ds-list.ds-list--cards > .ds-li,
+.ds-list.ds-list--cards .ds-collapse > div > .ds-li {
+  border-radius: var(--radius-xl);
+}
+/* 줄마다 카드의 하위 줄(depth · Collapse 로 펼친 줄도) — 카드를 단계만큼 들여 놓는다(단 하나 = --spacing-2xl · 카드 폭이 그만큼 줄어듦) · 카드 안 글 시작선은 맨 위 카드와 같다
+   카드 면은 다른 카드와 같이 테두리 자리 안쪽 · 면 · 포커스 박스는 그 카드 전체(안쪽 모서리) */
+.ds-list--cards > .ds-li[style*="--ds-li-depth"],
+.ds-list--cards .ds-collapse > div > .ds-li[style*="--ds-li-depth"] {
+  margin-left: calc(var(--ds-li-depth) * var(--spacing-2xl));
+  padding-left: var(--_li-x);
+  background-clip: padding-box;
+}
+.ds-list--cards
+  > .ds-li[style*="--ds-li-depth"]:is(
+    :not([class*="ds-li--line-"]),
+    .ds-li--line-none,
+    .ds-li--line-horizontal
+  )::before,
+.ds-list--cards
+  .ds-collapse
+  > div
+  > .ds-li[style*="--ds-li-depth"]:is(
+    :not([class*="ds-li--line-"]),
+    .ds-li--line-none,
+    .ds-li--line-horizontal
+  )::before,
+.ds-list--cards > .ds-li--line-vertical[style*="--ds-li-depth"]::after,
+.ds-list--cards
+  .ds-collapse
+  > div
+  > .ds-li--line-vertical[style*="--ds-li-depth"]::after {
+  left: 0;
+  border-radius: calc(var(--radius-xl) - 1px);
+}
+/* 줄마다 카드의 세로선(line="vertical") — 카드 밖 들여쓴 틈 가운데(단마다 한 줄) · 하위 카드 묶음의 위에서 아래까지 이어 그림(카드 사이 8 을 덮음 · 묶음 첫 카드는 카드 위 끝 2 아래에서 시작 · 마지막 카드는 아래 끝 2 위에서 끝남) */
+.ds-list--cards > .ds-li--line-vertical[style*="--ds-li-depth"]::before,
+.ds-list--cards
+  .ds-collapse
+  > div
+  > .ds-li--line-vertical[style*="--ds-li-depth"]::before {
+  --_li-top: calc(
+    clamp(0, var(--ds-li-depth) - var(--_li-up, 0), 1) *
+      (var(--spacing-xs) + var(--spacing-4xs))
+  );
+  top: calc(-1px - var(--spacing-xs));
+  bottom: -1px;
+  left: calc(
+    -1px - var(--ds-li-depth) * var(--spacing-2xl) + var(--spacing-2xl) / 2
+  );
+}
+.ds-list--cards
+  > .ds-li--line-vertical[style*="--ds-li-depth"]:not(
+    :has(+ .ds-li[style*="--ds-li-depth"], + .ds-collapse.is-open)
+  )::before,
+.ds-list--cards
+  .ds-collapse
+  > div
+  > .ds-li--line-vertical[style*="--ds-li-depth"]:last-child::before {
+  bottom: 1px;
+}
+/* 한 카드의 첫 · 끝 줄 — 면 · 포커스 박스가 카드 안쪽 모서리(테두리 자리 1 안)를 따름 · 헤더 띠 아래 첫 줄은 네모 · 접힌 Collapse 앞 줄과 펼친 Collapse 의 끝 줄이 끝 줄 */
+.ds-list.ds-list--card > .ds-li:first-child {
+  border-top-left-radius: calc(var(--radius-xl) - 1px);
+  border-top-right-radius: calc(var(--radius-xl) - 1px);
+}
+.ds-list.ds-list--card > .ds-li:last-child,
+.ds-list.ds-list--card > .ds-li:has(+ .ds-collapse:last-child:not(.is-open)),
+.ds-list.ds-list--card
+  > .ds-collapse.is-open:last-child
+  > div
+  > .ds-li:last-child {
+  border-bottom-left-radius: calc(var(--radius-xl) - 1px);
+  border-bottom-right-radius: calc(var(--radius-xl) - 1px);
+}
+/* 한 카드의 끝 단계 줄 — 들여쓴 면(::before · 세로선 꼴은 ::after)의 왼쪽 아래는 네모(오른쪽만 카드 모서리) */
+.ds-list.ds-list--card .ds-li[style*="--ds-li-depth"]::before,
+.ds-list.ds-list--card .ds-li--line-vertical[style*="--ds-li-depth"]::after {
+  border-bottom-left-radius: 0;
+}
+.ds-list:is(.ds-list--card, .ds-list--cards) .ds-li > .ds-li__main {
+  padding-right: var(--_lc-x);
+}
+.ds-list.ds-list--card
+  :is(
+    .ds-li + .ds-li,
+    .ds-collapse:where(:not(.ds-acc__panel)) .ds-li,
+    .ds-collapse + .ds-li
+  ):not([class*="ds-li--line-"])
+  > .ds-li__main::before {
+  content: "";
+}
+.ds-list.ds-list--cards .ds-li > .ds-li__main::before {
+  content: none;
+}
+
+/* ── 높은 줄(글 세 줄 이상 — List 가 재서 is-tall) — 앞 칸 · 끝 칸 · 셰브런을 글 위 끝에 맞춘다(가운데면 첫 줄과 떨어져 보임)
+   줄 안 체크 · 라디오 · 스위치는 높이 0 꼴을 풀어 제 높이로 위에 놓는다(줄 높이는 글이 정해 바뀌지 않음) · 앞 칸 위 여백 = 글 위 여백 ── */
+.ds-li.is-tall > :is(.ds-li__lead, .ds-li__main) {
+  align-items: flex-start;
+}
+.ds-li.is-tall
+  :is(
+    .ds-li__lead > .ds-choice,
+    .ds-li__trail > :is(.ds-choice--bare, .ds-switch-row--bare)
+  ) {
+  height: auto;
+}
+.ds-li.is-tall > .ds-li__lead {
+  padding-top: var(--_lc-py);
+}
+
+/* ── 단계 줄의 면 — 올림 · 누름 · 고름 · 포커스 면은 그 줄의 들여쓰기(단계 × 32)에서 시작해 오른쪽 끝까지(앞 칸 왼쪽 − 줄 안쪽 여백 · 깊을수록 안으로) · 둥근 면은 왼쪽 끝도 둥글게
+   세로선 꼴은 아래 절이 ::before 를 선으로 · 면을 ::after 로 바꾼다(가장 안쪽 선 + 8 뒤부터) ── */
+.ds-li[style*="--ds-li-depth"] {
+  isolation: isolate;
+  background: var(--ds-surface);
+}
+.ds-li[style*="--ds-li-depth"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc(var(--ds-li-depth) * var(--spacing-2xl));
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--_li-s1, transparent) 0 0),
+    linear-gradient(var(--_li-s2, transparent) 0 0);
+  pointer-events: none;
+}
+/* 포커스 링도 면을 따라 */
+.ds-li[style*="--ds-li-depth"]:focus-visible {
+  box-shadow: none;
+}
+.ds-li[style*="--ds-li-depth"]:focus-visible::before,
+.ds-li--line-vertical[style*="--ds-li-depth"]:focus-visible::after {
+  box-shadow: inset 0 0 0 2px var(--color-border-focus);
+}
+
+/* ── 세로선 — 단계마다 부모 앞 칸 가운데 · 들여쓰기 안에 그려 자리를 바꾸지 않음 · 하위 줄의 올림 · 누름 · 고름 면은 가장 안쪽 선 + 4 뒤부터(선을 덮지 않음)
+   가장 안쪽 선(제 위 단)은 따로 그려 첫 자식 줄(Collapse 안 첫 줄)에서는 위 단 줄 면 아래 2 에서 시작 · 바깥 단 선은 줄 높이 전부 ── */
+/* 고정 — 셰브런(18) · 앞 칸 체크(누르는 칸 32 안 박스 20) 가운데 */
+.ds-li--line-vertical {
+  --_li-line: 9px;
+}
+.ds-li--line-vertical:has(> .ds-li__lead > .ds-choice:first-child) {
+  --_li-line: 16px;
+}
+.ds-list:is(.ds-list--card, .ds-list--cards)
+  .ds-li--line-vertical:has(> .ds-li__lead > .ds-choice:first-child) {
+  --_li-line: calc(var(--_lc-lead) / 2);
+}
+.ds-li--line-vertical[style*="--ds-li-depth"] {
+  isolation: isolate;
+  background: var(--ds-surface);
+}
+.ds-li--line-vertical[style*="--ds-li-depth"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--_li-x) + var(--_li-line));
+  width: calc(var(--ds-li-depth) * var(--spacing-2xl));
+  background:
+    repeating-linear-gradient(
+        90deg,
+        var(--color-border-row) 0 1px,
+        transparent 1px var(--spacing-2xl)
+      )
+      0 0 / calc((var(--ds-li-depth) - 1) * var(--spacing-2xl)) 100% no-repeat,
+    linear-gradient(var(--color-border-row) 0 0)
+      calc((var(--ds-li-depth) - 1) * var(--spacing-2xl)) var(--_li-top, 0px) /
+      1px 100% no-repeat;
+  z-index: auto;
+  right: auto;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+.ds-li--line-vertical[style*="--ds-li-depth"]:focus-visible::before {
+  box-shadow: none;
+}
+/* 첫 자식 줄 — Collapse 안 첫 줄 · 나란히 둔 줄에서 단이 하나 깊어진 첫 줄 */
+.ds-collapse > div > .ds-li--line-vertical:first-child,
+.ds-li:not([style*="--ds-li-depth"])
+  + .ds-li--line-vertical[style*="--ds-li-depth: 1;"],
+.ds-li[style*="--ds-li-depth: 1;"]
+  + .ds-li--line-vertical[style*="--ds-li-depth: 2;"],
+.ds-li[style*="--ds-li-depth: 2;"]
+  + .ds-li--line-vertical[style*="--ds-li-depth: 3;"],
+.ds-li[style*="--ds-li-depth: 3;"]
+  + .ds-li--line-vertical[style*="--ds-li-depth: 4;"],
+.ds-li[style*="--ds-li-depth: 4;"]
+  + .ds-li--line-vertical[style*="--ds-li-depth: 5;"],
+.ds-li[style*="--ds-li-depth: 5;"]
+  + .ds-li--line-vertical[style*="--ds-li-depth: 6;"] {
+  --_li-top: var(--spacing-4xs);
+}
+.ds-li--line-vertical[style*="--ds-li-depth"]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc(
+    var(--_li-x) + (var(--ds-li-depth) - 1) * var(--spacing-2xl) +
+      var(--_li-line) + 1px + var(--spacing-3xs)
+  );
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--_li-s1, transparent) 0 0),
+    linear-gradient(var(--_li-s2, transparent) 0 0);
+  pointer-events: none;
+}
+/* ListItem 나무 — 셰브런(expanded)는 줄 끝 */
+.ds-li__main > .ds-li__fold {
+  order: 3;
+}
+
+/* ── 모바일 — 폰 목록 제목은 입력 값과 같은 16(줄 높이 짝은 입력 필드와 같은 --line-height-base) · 부제 · 제목 안 small 한 단계 아래 · lg 는 한 단계 위(굵기 600) ── */
+[data-platform="mobile"] .ds-li__title {
+  font-size: var(--font-size-input);
+  line-height: var(--line-height-base);
+}
+[data-platform="mobile"] .ds-li__title small,
+[data-platform="mobile"] .ds-li__sub {
+  font-size: var(--font-size-sm);
+}
+[data-platform="mobile"] .ds-li__sub {
+  line-height: var(--line-height-sm);
+}
+
+/* 폰 줄 제목 16 / 24 — 두 줄 줄 60(위아래 8 + 24 + 4 + 설명 16 + 8 · 폰 서비스 data-platform mobile 은 설명 20 이라 64) · 한 줄은 최소 52 — 놓인 곳(카드 · 카드 없는 묶음 · 옆 여백 목록 · 혼자)과 관계없이 · 위 data-platform 규칙 뒤라 폰 폭에서는 이것이 이긴다 */
+@media (max-width: 639px) {
+  .ds-li .ds-li__title {
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-lg);
+  }
+}

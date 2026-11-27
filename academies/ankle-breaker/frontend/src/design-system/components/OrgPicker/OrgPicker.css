@@ -1,0 +1,344 @@
+/* ── OrgPicker — 위 칸(찾기 · 고른 것 띠) + 지금 부서 카드(헤더 띠 + 줄) · 넓은 꼴은 세 칸(조직도 · 지금 부서 카드 · 고른 사람)
+   카드는 DS 리스트 카드(List card)의 면 · 줄 값 그대로 — 헤더 띠는 카드 안 헤더 띠(tint)와 같은 면 · 아래 선 · 위아래(폰 12 · PC 10) · 좌우 = 줄 좌우(폰 16 · PC 24)
+   위 칸 ↔ 카드 16 · 찾기 ↔ 고른 것 띠 12(띠 안 위 여백 — 띠가 접히면 함께 접힘) ── */
+.ds-orgpick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+.ds-orgpick > .ds-field__label {
+  margin-bottom: calc(var(--spacing-xs) - var(--spacing-md));
+}
+.ds-orgpick__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+/* 검색 필드 없이 띠만 — 띠가 접히면 위 칸이 자리를 차지하지 않음(카드 위 간격 16 을 띠 안 아래 여백으로) */
+.ds-orgpick__top.is-solo {
+  margin-bottom: calc(var(--spacing-md) * -1);
+}
+
+/* ── fill — 높이는 놓인 곳(모달 · 시트 · 드로어 · 팝오버 몸통 · 높이를 정한 칸) · 화면 본문에 바로 두면 잰 높이(--_fill-h)
+   위 칸은 제자리 · 카드(넓으면 칸 셋)가 남는 높이 · 카드 몸만 스크롤 ── */
+.ds-orgpick.is-fill {
+  height: var(--_fill-h, 100%);
+  min-height: 0;
+}
+.ds-orgpick.is-fill > :is(.ds-orgpick__card, .ds-orgpick__cols) {
+  flex: 1;
+  min-height: 0;
+}
+/* 카드 면이 칸 높이까지 — fill 이면 남는 높이 · 넓은 꼴 세 칸은 fill 이 아니어도 가장 긴 칸 높이(세 칸 위 · 아래 끝이 같음) */
+:is(.ds-orgpick.is-fill, .ds-orgpick--wide) .ds-orgpick__card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+:is(.ds-orgpick.is-fill, .ds-orgpick--wide) .ds-orgpick__card > .ds-list {
+  flex: 1;
+  min-height: 0;
+}
+.ds-orgpick.is-fill .ds-orgpick__body {
+  flex: 1;
+}
+/* 패널 몸통 안 fill — 몸통은 스크롤하지 않고 OrgPicker 가 남는 높이를 채움(패널 설명이 있으면 그 아래) */
+:is(.ds-modal__body, .ds-sheet__body, .ds-drawer__body, .ds-popover__body):has(
+  > .ds-orgpick.is-fill
+) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+:is(.ds-modal__body, .ds-sheet__body, .ds-drawer__body, .ds-popover__body)
+  > .ds-orgpick.is-fill {
+  flex: 1 1 0;
+  height: auto;
+}
+
+/* ── 카드 헤더 띠 — 띠 위 보조 글은 한 단 진하게(strong-muted · 띠 안 버튼 · 작은 글도) · 안 높이 = 버튼 sm 높이(PC 32 · 폰 36) — 보기마다 띠 높이가 같음 ── */
+.ds-orgpick__band {
+  --_band-in: var(--size-control-sm);
+  --color-text-secondary: var(--color-text-strong-muted);
+  --color-text-tertiary: var(--color-text-strong-muted);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  min-height: calc(var(--_band-in) + 2 * var(--_lc-hy) + 1px);
+  padding: var(--_lc-hy) var(--_lc-x);
+  border-bottom: 1px solid var(--color-border-row);
+  background: var(--color-bg-table-head);
+}
+/* 경로 칸 — 남는 폭 · 경로(지금 부서 굵게)는 칸 제목 글자(PC 16 · 폰 18) · 사람 수는 보조 글 14 */
+.ds-orgpick__where {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+  min-width: 0;
+}
+.ds-orgpick__where > .ds-bc {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--font-size-md);
+}
+.ds-orgpick__n {
+  flex: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+/* 전체 선택 — [글 · 박스] 차례 · 박스 오른끝 = 띠 오른쪽 여백 선 = 아래 줄 끝 선 · 누르는 칸 44 는 띠 안 높이 위아래 여백으로 넘침 */
+.ds-orgpick__all {
+  flex: none;
+  flex-direction: row-reverse;
+  margin-block: calc((var(--_band-in) - var(--size-control-xl)) / 2);
+}
+.ds-orgpick__title {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-base);
+}
+.ds-orgpick__found {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+[data-platform="mobile"] .ds-orgpick__band {
+  --_band-in: var(--size-control-md);
+}
+@media (max-width: 639px) {
+  .ds-orgpick__where > .ds-bc,
+  .ds-orgpick__title {
+    font-size: var(--font-size-lg);
+  }
+}
+
+/* ── 카드 몸 — 줄(리스트 카드 줄 값) · 빈 카드 · 고른 목록 묶음 이름 ── */
+.ds-orgpick__body,
+.ds-orgpick__rows {
+  min-width: 0;
+}
+.ds-orgpick__empty {
+  padding: var(--spacing-xl) var(--_lc-x);
+}
+.ds-orgpick__sec {
+  margin: 0;
+  padding: var(--spacing-sm) var(--_lc-x) var(--spacing-3xs);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+/* 사람 줄 끝 체크 · 라디오 — 상태를 보이는 모양만(누름은 줄 하나) · 박스 둘레 올림 · 누름 면도 없음 */
+.ds-orgpick .ds-li__trail > .ds-orgpick__mark {
+  pointer-events: none;
+}
+/* 고를 수 없는 사람 — 꺼짐 규칙(choice.css): 이름 · 부제는 흐린 글자색 · 사진은 0.5 · 체크 · 라디오는 제 꺼짐 */
+.ds-orgpick .ds-li.is-disabled :is(.ds-li__title, .ds-li__sub) {
+  color: var(--color-text-disabled);
+}
+.ds-orgpick .ds-li.is-disabled > .ds-li__lead > .ds-avatar {
+  opacity: 0.5;
+}
+/* 다 펼친 부서 묶음(고른 목록)은 안 칸을 자르지 않음 — 줄 포커스 · 올림 면이 묶음 경계에서 잘리지 않게(움직이는 동안만 자름) */
+.ds-orgpick .ds-collapse.is-settled > div {
+  overflow: visible;
+}
+.ds-orgpick__more svg {
+  transition: transform var(--transition-fold);
+}
+.ds-orgpick__more.is-open svg {
+  transform: rotate(180deg);
+}
+
+/* ── 고른 것 띠 — 비면 접힘(Collapse) · 띠와 요약 줄은 띠 한 칸 높이(숨은 견본과 같은 칸에 겹침) ── */
+.ds-orgpick__slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  padding-top: var(--spacing-sm);
+}
+.ds-orgpick__top.is-solo .ds-orgpick__slot {
+  padding-top: 0;
+  padding-bottom: var(--spacing-md);
+}
+.ds-orgpick__slot > * {
+  grid-area: 1 / 1;
+}
+.ds-orgpick__sizer {
+  visibility: hidden;
+  justify-self: start;
+}
+/* 고른 것 띠 — 사진 · 이름 칸을 가로로(넘치면 옆으로 밀림 · 바 없음) · 누르면 빠짐 */
+.ds-orgpick__strip {
+  display: flex;
+  gap: var(--spacing-sm);
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.ds-orgpick__strip::-webkit-scrollbar {
+  display: none;
+}
+.ds-orgpick__pick {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-3xs);
+  width: var(--size-control-2xl);
+  padding: var(--spacing-3xs) 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-2xs);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-orgpick__pick:not(:disabled):hover {
+    background: var(--color-surface-hover);
+  }
+}
+.ds-orgpick__pick:active {
+  background: var(--color-surface-pressed);
+}
+.ds-orgpick__pick:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+.ds-orgpick__pick:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.ds-orgpick__face {
+  position: relative;
+  display: inline-grid;
+}
+/* 고정 — 빼기 표시 지름 · 아이콘 크기 */
+.ds-orgpick__x {
+  position: absolute;
+  top: calc(var(--spacing-4xs) * -1);
+  right: calc(var(--spacing-4xs) * -1);
+  display: grid;
+  place-items: center;
+  width: var(--spacing-md);
+  height: var(--spacing-md);
+  border: 1px solid var(--ds-surface);
+  border-radius: var(--radius-full);
+  background: var(--color-text-strong-muted);
+  color: var(--color-bg-primary);
+}
+.ds-orgpick__name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* 고른 것 요약 줄 — 줄 전체가 버튼 하나(겹친 아바타 · 「n명」 · 줄 끝 셰브런) · 아바타 왼끝 = 검색 필드 왼끝(누름 면은 양옆 8 넓힘) */
+.ds-orgpick__sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+  width: calc(100% + 2 * var(--spacing-xs));
+  min-width: 0;
+  margin-inline: calc(var(--spacing-xs) * -1);
+  padding: var(--spacing-3xs) var(--spacing-xs);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-orgpick__sum:hover {
+    background: var(--color-surface-hover);
+  }
+}
+.ds-orgpick__sum:active {
+  background: var(--color-surface-pressed);
+}
+.ds-orgpick__sum:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+.ds-orgpick__sum b {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.ds-orgpick__sum > svg {
+  flex: none;
+  color: var(--color-text-tertiary);
+}
+
+/* ── 넓은 꼴 세 칸 — 조직도 · 지금 부서 카드 · 고른 사람(사이 16) · 세 칸 같은 폭 · 높이가 같음(가장 긴 칸 · fill 이면 남는 높이 — 칸마다 몸만 스크롤 · 헤더 띠 고정) ── */
+/* 고정 — 칸 최소 240(자리가 줄면 세 칸이 함께 줆 · 세 칸 최소 752 아래 자리는 좁은 꼴 — orgIndex WIDE_MIN) · 큰 모달 권장 폭 1032(칸 320 × 3 + 사이 16 × 2 + 모달 몸통 여백 20 × 2) */
+.ds-orgpick__cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(240px, 1fr));
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+/* 좁은 꼴 상세(fill) — 카드 몸은 스크롤하지 않고 상세가 남는 높이를 채움 · 상세(AccessPanel)의 헤더 · 도구 줄은 제자리 · 줄 칸만 스크롤(넓은 꼴 셋째 칸과 같음) */
+.ds-orgpick.is-fill
+  .ds-orgpick__card--now.is-detail
+  .ds-orgpick__body
+  > .ds-sa__vp {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ds-orgpick.is-fill
+  .ds-orgpick__card--now.is-detail
+  :is(.ds-orgpick__rows, .ds-orgpick__rows > .ds-views) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.ds-orgpick.is-fill .ds-orgpick__card--now.is-detail .ds-views__in {
+  min-height: 0;
+}
+/* 상세(detail)가 있으면 셋째 칸이 주 작업 칸 — 1 : 1 : 1.5(최소 폭은 같음) · 상세는 칸 높이를 채움 */
+.ds-orgpick__cols.has-detail {
+  grid-template-columns: repeat(2, minmax(240px, 1fr)) minmax(240px, 1.5fr);
+}
+.ds-orgpick__detail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.ds-orgpick__detail > * {
+  flex: 1;
+  min-height: 0;
+}
+/* 조직도 칸 — 줄 면 왼끝 = 헤더 띠 글 시작(트리 줄 칸 여백 8 을 뺀 몸 여백) · 경로 한 줄은 칸 끝에서 끝 · 글 시작은 맨 위 단 셰브런 칸 */
+.ds-orgpick__card--tree .ds-tree {
+  padding: var(--spacing-xs) calc(var(--_lc-x) - var(--spacing-xs));
+}
+.ds-orgpick__card--tree .ds-tree__path {
+  padding-inline: calc(var(--_lc-x) + var(--spacing-4xs))
+    calc(var(--_lc-x) - var(--spacing-xs));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-orgpick__more svg {
+    transition: none;
+  }
+}

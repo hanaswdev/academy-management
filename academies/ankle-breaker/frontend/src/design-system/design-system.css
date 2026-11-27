@@ -1,0 +1,662 @@
+/* ===========================================================================
+   플랫폼 디자인 시스템 · design-system.css
+   디자인 토큰 한 파일. 글꼴 파일(@font-face)은 fonts.css 에 따로 둔다.
+   Pretendard 1.3.9 (SIL Open Font License 1.1 — fonts/OFL-LICENSE.txt)
+
+   [불러오기]
+     React(Vite) : src/main.jsx 에서  import './design-system/design-system.css'
+                   글꼴을 따로 불러오지 않는 서비스만  import './design-system/fonts.css'
+     HTML        : <link rel="stylesheet" href="/design-system/design-system.css">
+     폰트 경로는 이 파일 기준 ./fonts/web/ — 파일과 fonts 폴더를 같은 자리에 둔다.
+
+   [구성]
+     0. 폰트 — html 기본 글꼴(@font-face 는 fonts.css)
+     1. 팔레트(System Color Palette)  — 색 "재료" 한 벌. 색 줄 일곱은 50 ~ 950 열한 단계(회사 값은 제 번호) · gray 는 50 · 75 · 100 ~ 900 · neutral 은 50 ~ 950
+          회색 줄 둘(gray 라이트 · neutral 다크) · 고정 색 --color-fixed-*(두 테마 같은 값)
+          라이트 gray: 100 패널 안의 패널 · 200 옅은 면 · 300 화면 바탕 · 나눔 선 · 400 표 헤더 · 줄 사이 선 · 500 ~ 600 경계 · 아이콘 · 700 ~ 950 글자
+     2. 색 짝(tone)                  — tone props 가 고르는 팔레트 이름의 옅은 면 · 글자 · 테두리 · 점(뱃지 · 보드 컬럼 · 표식)
+     3. 의미 색(Semantic Color)       — 컴포넌트 CSS 는 이것만 쓴다
+     4. 그라데이션
+     5. 글자 · 간격 · 크기 · 모서리 · 그림자 · 효과 · 움직임
+     6. 레이아웃 · 겹침 순서
+     7. 다크 — [data-theme="dark"] 에서 의미 토큰만 다시 정의(팔레트는 한 벌 · 다크는 다른 단계를 가리킴)
+     8. 화면 폭 단계 — 그리드 값 · 터치 크기 · 폰 글자 축소
+
+   [테마] <html data-theme="light|dark"> — 없으면 라이트.
+     "시스템 따름"은 첫 화면 그리기 전에 아래 한 줄로 정한다(index.html <head> 안 <script>).
+       document.documentElement.dataset.theme = localStorage.getItem('theme')
+         || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+     (다크 값을 미디어 쿼리에 한 번 더 복사하지 않으려고 스크립트로 정한다 — 다크 값은 7번 한 곳에만)
+
+   [색 사용 원칙 — 파란색(브랜드)은 아껴 쓴다]
+     - 파란 채움(--color-action-primary)은 화면당 가장 중요한 동작 1개
+     - 선택된 상태(필터 · 보기 전환 · 메뉴)는 무채색(--color-selected-*, --color-nav-active-*)
+     - hover 는 무채색(--color-surface-hover) · 마우스가 있는 기기에서만
+     - 빨강 · 호박은 지연 · 임박처럼 행동이 필요한 상태, 초록은 완료
+     - 데이터 표현(진행률 · 오늘 · 그래프)은 브랜드 파랑부터
+
+   [화면 폭 단계] CSS 변수는 media query 에 쓸 수 없어 값으로 고정한다.
+     sm 640 · md 768 · lg 1024 · xl 1280
+
+   [폰트 서버 응답] Content-Type font/woff2 · Cache-Control: public, max-age=31536000, immutable
+     local() 은 쓰지 않는다 — PC 에 설치된 다른 패널이 섞이지 않게. 판이 바뀌면 파일 이름의 번호를 바꾼다.
+   ======================================================================== */
+
+/* 0. 폰트 ================================================================= */
+/* 글꼴 파일(@font-face)은 fonts.css — 서비스가 같은 글꼴을 이미 불러오면 넣지 않는다 */
+html {
+  font-family: var(--font-family);
+  font-synthesis: none; /* 없는 굵기 · 기울임을 브라우저가 흉내내지 않게 */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root {
+  color-scheme: light;
+
+  /* =========================================================================
+   * 1. 팔레트 — 한 벌(라이트 · 다크가 같이 쓴다 · 다크는 의미 토큰이 다른 단계를 고른다)
+   * ===================================================================== */
+
+  /* Red — 오류 · 위험 */
+  --color-system-red-50: #fef3f2;
+  --color-system-red-100: #fee4e2;
+  --color-system-red-200: #fecdca;
+  --color-system-red-300: #fda49d;
+  --color-system-red-400: #f9786e;
+  --color-system-red-500: #f04438;
+  --color-system-red-600: #d92d20;
+  --color-system-red-700: #b42318;
+  --color-system-red-800: #860000;
+  --color-system-red-900: #5d0000;
+  --color-system-red-950: #400000;
+
+  /* Amber — 노랑(주황빛 없는 노랑 · 주의 = 노랑) · 진한 채움 500 · 600(점 · 진행 · 차트 넷째 계열)은 주황빛 그대로 */
+  --color-system-amber-50: #fffbeb;
+  --color-system-amber-100: #fef3c7;
+  --color-system-amber-200: #fde68a;
+  --color-system-amber-300: #fcd34d;
+  --color-system-amber-400: #fbbf24;
+  --color-system-amber-500: #f59e0b;
+  --color-system-amber-600: #d97706;
+  --color-system-amber-700: #b45309;
+  --color-system-amber-800: #92400e;
+  --color-system-amber-900: #78350f;
+  --color-system-amber-950: #451a03;
+
+  /* Green — 완료(성공) */
+  --color-system-green-50: #ecfdf3;
+  --color-system-green-100: #e7f9eb;
+  --color-system-green-200: #a6f4c5;
+  --color-system-green-300: #6fdc92;
+  --color-system-green-400: #33c257;
+  --color-system-green-500: #12b76a;
+  --color-system-green-600: #039855;
+  --color-system-green-700: #067647;
+  --color-system-green-800: #005330;
+  --color-system-green-900: #00381f;
+  --color-system-green-950: #002511;
+
+  /* Teal — 업무 상태(컬럼) 색 구분 · 차트 다섯째 계열 */
+  --color-system-teal-50: #effbf9;
+  --color-system-teal-100: #dcf4ef;
+  --color-system-teal-200: #b6e5dc;
+  --color-system-teal-300: #8ed6ca;
+  --color-system-teal-400: #61c7b8;
+  --color-system-teal-500: #14b8a6;
+  --color-system-teal-600: #11968a;
+  --color-system-teal-700: #0f766e;
+  --color-system-teal-800: #00514b;
+  --color-system-teal-900: #003632;
+  --color-system-teal-950: #002320;
+
+  /* Blue — 대표색(브랜드) · 정보 */
+  --color-system-blue-50: #edf3ff;
+  --color-system-blue-100: #d6e2ff;
+  --color-system-blue-200: #bbd0ff;
+  --color-system-blue-300: #84a7ff;
+  --color-system-blue-400: #5d95fb;
+  --color-system-blue-500: #2384f5;
+  --color-system-blue-600: #0a65d2;
+  --color-system-blue-700: #0b56b3;
+  --color-system-blue-800: #01418e;
+  --color-system-blue-900: #002a64;
+  --color-system-blue-950: #001a46;
+
+  /* Purple */
+  --color-system-purple-50: #f4f3ff;
+  --color-system-purple-100: #e7e7fe;
+  --color-system-purple-200: #dbdbfe;
+  --color-system-purple-300: #cfcffe;
+  --color-system-purple-400: #c3c2fd;
+  --color-system-purple-500: #b8b6fc;
+  --color-system-purple-600: #7f56d9;
+  --color-system-purple-700: #6941c6;
+  --color-system-purple-800: #4b2597;
+  --color-system-purple-900: #330f70;
+  --color-system-purple-950: #220251;
+
+  /* Pink — 일정 유형 · 바로가기 아이콘 구분 */
+  --color-system-pink-50: #fdf2fa;
+  --color-system-pink-100: #fde3ec;
+  --color-system-pink-200: #f6c5d7;
+  --color-system-pink-300: #efa7c2;
+  --color-system-pink-400: #e589ae;
+  --color-system-pink-500: #db6a9a;
+  --color-system-pink-600: #ce4787;
+  --color-system-pink-700: #c11574;
+  --color-system-pink-800: #7f0249;
+  --color-system-pink-900: #580031;
+  --color-system-pink-950: #3c001f;
+
+  /* Gray — 라이트의 면 · 글자 · 테두리(회사 값) */
+  --color-system-gray-50: #f8f9fb;
+  --color-system-gray-100: #f5f6f8;
+  --color-system-gray-200: #f2f4f7;
+  --color-system-gray-300: #eef0f3;
+  --color-system-gray-400: #e4e7ec;
+  --color-system-gray-500: #d0d5dd;
+  --color-system-gray-600: #98a2b3;
+  --color-system-gray-700: #667085;
+  --color-system-gray-800: #475467;
+  --color-system-gray-900: #344054;
+  --color-system-gray-950: #111827;
+
+  /* Neutral(무채색) — 다크의 면 · 글자 · 테두리(아주 옅은 차가운 기) */
+  --color-system-neutral-50: #e8e9ec;
+  --color-system-neutral-100: #dcdde2;
+  --color-system-neutral-200: #cfd0d6;
+  --color-system-neutral-300: #a0a2ac;
+  --color-system-neutral-400: #91939d;
+  --color-system-neutral-500: #72747d;
+  --color-system-neutral-600: #55565e;
+  --color-system-neutral-700: #34353c;
+  --color-system-neutral-800: #2a2b30;
+  --color-system-neutral-900: #212226;
+  --color-system-neutral-950: #1a1b1e;
+
+  /* White · Black — 테마와 관계없이 고정 */
+  --color-system-white: #ffffff;
+  --color-system-black: #000000;
+
+  /* 고정 색 — 두 테마 같은 값(단계 줄 밖) · 그림자 · 스크림 · 그라데이션 */
+  --color-fixed-shadow: #101828;
+  --color-fixed-scrim: #0f1115;
+  --color-fixed-brand-1: #4da0ff;
+
+  /* =========================================================================
+   * 2. 색 짝(tone)
+   * --tone-<팔레트 이름>-<쓰임>: 컴포넌트의 tone props 가 고르는 팔레트 이름 여덟(red · amber · green · teal · blue · purple · pink · gray).
+   *   쓰임 넷 — soft 옅은 면 · text 색 글자 · border 옅은 면 테두리 · dot 점 · 그래프 표식. 뱃지 · 보드 컬럼에 쓴다.
+   *   "보조 색 배경 + 진한 글자"라 메인 버튼(진한 채움)보다 늘 약하게 보인다. 서비스는 컬럼에 이 이름(gray, blue …)을 저장한다.
+   *   역할 이름(primary · secondary · success · warning · error · info · neutral)은 따로 값을 두지 않는다 — styles/tone.css 가
+   *   대표색 묶음 · 색 짝(주의 = amber · 성공 = green · 오류 = red · 안내 = blue — 면 · 테두리 · 글자가 같은 값) · gray 짝을 가리킨다. 점은 진한 상태색(3번).
+   *   쓰임 밖 이름: warning-dot(amber 500 점 — 두 테마 같은 값 · 뒤집힌 면 위 표식도 이 값) · warning-icon · warning-icon-fill(주의 아이콘 선 · 채움) ·
+   *   error-fill(흰 글자를 얹는 빨강 채움 — 알림 배지 · 오류 단계 점) · success · error-dot-inverse(뒤집힌 면 — 토스트 — 위 표식 · 두 테마 같은 값).
+   * ===================================================================== */
+  --tone-red-soft: var(--color-system-red-50);
+  --tone-red-text: var(--color-system-red-700);
+  --tone-red-border: var(--color-system-red-200);
+  --tone-red-dot: var(--color-system-red-500);
+  --tone-amber-soft: var(--color-system-amber-100);
+  --tone-amber-text: var(--color-system-amber-800);
+  --tone-amber-border: var(--color-system-amber-200);
+  --tone-amber-dot: var(--color-system-amber-500);
+  --tone-green-soft: var(--color-system-green-100);
+  --tone-green-text: var(--color-system-green-700);
+  --tone-green-border: var(--color-system-green-200);
+  --tone-green-dot: var(--color-system-green-500);
+  --tone-teal-soft: var(--color-system-teal-50);
+  --tone-teal-text: var(--color-system-teal-700);
+  --tone-teal-border: var(--color-system-teal-200);
+  --tone-teal-dot: var(--color-system-teal-500);
+  --tone-blue-soft: var(--color-system-blue-50);
+  --tone-blue-text: var(--color-system-blue-600);
+  --tone-blue-border: var(--color-system-blue-200);
+  --tone-blue-dot: var(--color-system-blue-500);
+  --tone-purple-soft: var(--color-system-purple-50);
+  --tone-purple-text: var(--color-system-purple-700);
+  --tone-purple-border: var(--color-system-purple-200);
+  --tone-purple-dot: var(--color-system-purple-600);
+  --tone-pink-soft: var(--color-system-pink-50);
+  --tone-pink-text: var(--color-system-pink-700);
+  --tone-pink-border: var(--color-system-pink-200);
+  --tone-pink-dot: var(--color-system-pink-700);
+  --tone-gray-soft: var(--color-system-gray-200);
+  --tone-gray-text: var(--color-system-gray-800);
+  --tone-gray-border: var(--color-border); /* gray 짝 테두리 · 화면 바탕에 바로 그리는 선(표 선 · 탭 밑줄 · 정의 리스트 줄 · 단계 연결선 · 글자 버튼 밑줄 · 꺼진 밑줄형 칸 · 파일 리스트 줄 · 상단 바 들림 선 · 헤더 펼침 패널 선) — 나눔 선과 같은 글자색 투명도 */
+  --tone-gray-dot: var(--color-system-gray-600);
+  --tone-warning-dot: var(--color-system-amber-500);
+  --tone-error-fill: var(--color-system-red-600);
+  --tone-success-dot-inverse: var(--color-system-green-400);
+  --tone-error-dot-inverse: var(--color-system-red-500);
+  --tone-warning-icon: var(--color-system-amber-900); /* 주의 아이콘 — 라이트는 노랑 400 으로 채운 세모 + 900 선 · 느낌표 */
+  --tone-warning-icon-fill: var(--color-system-amber-400);
+
+  /* =========================================================================
+   * 3. 의미 색
+   * ===================================================================== */
+
+  /* 표면 — 위로 올라올수록 밝아진다(다크) */
+  --color-bg-primary: var(--color-system-white); /* 카드 · 패널 표면 */
+  --color-bg-secondary: var(--color-system-gray-300); /* 페이지 배경 — 흰 패널과 대비 1.14(패널은 테두리 없이 면 대비로 구분) */
+  --color-bg-tertiary: var(--color-system-gray-200); /* muted 영역 */
+  --color-bg-subtle: var(--color-system-gray-100); /* 패널 안의 패널 — Card subtle · CodeBlock · 패널 안에 둔 Accordion contained(흰 패널 위 1.08) */
+  --color-bg-table-head: var(--color-system-gray-400); /* 표 헤더 줄 · 목록 헤더 띠(header="tint") — 흰 본문 1.24 · 화면 바탕보다 한 단 진함(1.09) · 띠 위 보조 글은 strong-muted */
+  --color-bg-elevated: var(--color-system-white); /* 그림자 카드 — 팝오버 · 창 · 떠 있는 카드 */
+  --color-bg-grouped: var(--color-bg-secondary); /* 패널을 품은 그림자 카드 — 한 단 낮은 바탕(안의 패널은 그림자 카드 면) */
+  --color-bg-input: var(--color-system-white); /* 패널 · 그림자 카드 위 조작 면(입력 필드 · 테두리 버튼 · 체크박스 · 칩 · 세그먼트 고른 칸) — 다크는 놓인 면 + 글자색 6% */
+  --color-bg-thumb: var(--color-bg-input); /* 트랙 안 고른 칸 면(세그먼트) — 라이트 흰 면 + 옅은 그림자 · 다크는 그림자 없이 글자색 12% */
+  --color-bg-bar-thumb: var(--color-surface-selected); /* 바 안 고른 칸 면(TabBar capsule) — 라이트 고름 층 · 다크 글자색 12% */
+  --color-border-segment: color-mix(in srgb, var(--color-text-primary) 16%, transparent); /* 세그먼트 고르지 않은 칸 사이 구분선 */
+  --color-bg-overlay: color-mix(in srgb, var(--color-fixed-scrim) 45%, transparent); /* 겹친 창 막 */
+  --color-bg-inverse: color-mix(in srgb, var(--color-system-gray-950) 92%, transparent); /* 토스트 · 툴팁 · 값 풍선 */
+  --color-bg-blur: color-mix(in srgb, var(--color-bg-primary) 82%, transparent); /* 흐림 바(뒤가 비침) */
+  --color-bg-veil: color-mix(in srgb, var(--color-bg-primary) 72%, transparent); /* 불러오는 동안 내용 덮개 */
+  --color-bg-veil-blur: color-mix(in srgb, var(--color-bg-primary) 55%, transparent); /* 흐림 덮개 */
+  /* 사진 위 — 두 테마 같은 값 */
+  --color-media-fg-muted: color-mix(in srgb, var(--color-system-white) 60%, transparent);
+  --color-media-ring: color-mix(in srgb, var(--color-system-black) 12%, transparent);
+  --color-media-scrim: color-mix(in srgb, var(--color-system-black) 55%, transparent);
+
+  /* 글자 */
+  --color-text-primary: var(--color-system-gray-950);
+  --color-text-strong-muted: var(--color-system-gray-900);
+  --color-text-secondary: var(--color-system-gray-700); /* 보조 글(흰 패널 위) — 흰 패널 4.97 · 회색 면 위는 놓인 면이 아래 값으로 바꿈(styles/fill.css) */
+  --color-text-secondary-strong: var(--color-system-gray-800); /* 회색 면(화면 바탕 · 패널 안의 패널 · 코드 박스 · 패널을 품은 그림자 카드 바탕 · 고름 층) 위 보조 글 — 화면 바탕 6.73 · 패널 안의 패널 7.11 · 고름 층 6.52 */
+  --color-text-tertiary: var(--color-system-gray-700); /* 흐린 글 — 패널 · 입력 필드 위 4.83(화면 바탕 위 글은 secondary) */
+  --color-text-placeholder: var(--color-system-gray-700); /* 입력 필드 자리 글 — 흰 입력 필드 4.83 */
+  --color-text-disabled: var(--color-system-gray-500);
+  --color-text-inverse: var(--color-system-white); /* 색 채움 위 글자 */
+
+  /* 테두리 */
+  --color-border: color-mix(in srgb, var(--color-text-primary) 7%, transparent); /* 옅은 선 — 글자색 투명도라 놓인 면과 관계없이 같은 세기(흰 패널 위 gray-300 과 같음) */
+  --color-border-row: color-mix(in srgb, var(--color-text-primary) 11%, transparent); /* 줄 사이 선 — 글자색 11% · 놓인 면과 관계없이 같은 세기(흰 패널 · 올린 면 · 화면 바탕 · 패널 안의 패널 위 1.25) */
+  --color-border-strong: color-mix(in srgb, var(--color-text-primary) 19%, transparent); /* 경계선 — 입력 필드 · outline 버튼 · 칩 · 꺼진 스위치 트랙 · 보드 컬럼(흰 패널 위 gray-500 과 같음) */
+  --color-border-field: color-mix(in srgb, var(--color-text-primary) 15%, transparent); /* 입력 필드 테두리(켜진 상태) — 경계선보다 한 단계 옅게(흰 패널 위 gray-400 과 gray-500 사이) · 올림은 경계선 + 글자색 28% */
+  --color-border-choice: color-mix(in srgb, var(--color-text-primary) 41%, transparent); /* 고르기 표시(체크박스 · 라디오) 안 고른 테두리 — 경계선보다 한 단계 진하게(흰 패널 위 gray-600 과 같음) */
+  --color-border-focus: var(--color-system-blue-600);
+
+  /* 동작 — 브랜드 파랑(대표 동작 전용) */
+  --color-action-primary: var(--color-system-blue-500);
+  --color-action-primary-light: var(--color-system-blue-50);
+  --color-action-primary-border: var(--color-system-blue-100); /* 옅은 대표색 면의 테두리(secondary 버튼) — 면(50)과 거의 같은 세기 */
+  --color-action-primary-strong: var(--color-system-blue-600); /* 대표색 글자 — 링크 · 강조 */
+
+  /* 상태 층 — 글자색을 옅게 얹는다(놓인 면보다 한 단계 · 다크도 같은 토큰) · 세기 사다리: 올림 5 < 고름 8 < 고른 줄에 올림 10 < 누름 12 */
+  --color-surface-hover: color-mix(in srgb, var(--color-text-primary) 5%, transparent); /* 목록 · 버튼 hover */
+  --color-surface-selected: color-mix(in srgb, var(--color-text-primary) 8%, transparent); /* 고른 줄 · 지금 메뉴 */
+  --color-surface-selected-hover: color-mix(in srgb, var(--color-text-primary) 10%, transparent); /* 고른 줄에 올림 */
+  --color-surface-pressed: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  --color-solid-hover: color-mix(in srgb, var(--color-system-black) 21%, transparent); /* 진한 채움(대표색 버튼) 올림 — 제 면 위에 얹는 검정 덮개 · 두 테마 같음 */
+  --color-fill: color-mix(in srgb, var(--color-text-primary) 6%, transparent); /* 회색 채움(입력 필드 · 아이콘 칸 · 꺼진 버튼) — 패널 · 그림자 카드 위 */
+  --color-fill-screen: var(--color-fill); /* 화면 바탕 위 회색 채움 — 라이트는 회색 채움과 같음 */
+  --color-selected-bg: var(--color-system-gray-950); /* 선택된 필터 · 보기 전환 */
+  --color-nav-active-icon: var(--color-system-blue-500);
+
+  /* 진한 상태색 — 점 · 오류 테두리 · 위험 버튼 올림(상태의 글자 · 면 · 테두리는 색 짝) */
+  --color-success: var(--color-system-green-700);
+  --color-error: var(--color-system-red-600);
+
+  /* 코드 색칠 — 강조기 클래스(Prism · highlight.js)에 CodeBlock 이 입힘 · 코드 박스 면(gray-100 · 채움) 위 4.9 이상 · 굵기 · 기울임은 바꾸지 않음(고치는 칸 글자와 겹침) */
+  --color-code-function: var(--color-system-purple-700); /* 함수 · 클래스 이름 */
+
+  /* 차트 — 계열 차례: 대표색 · 초록 · 보라 · 호박(amber) · 청록 · 빨강 */
+  --color-chart-1: var(--color-action-primary); /* 첫 계열은 대표색을 따른다 */
+  --color-chart-2: var(--color-system-green-500);
+  --color-chart-3: var(--color-system-purple-600);
+  --color-chart-4: var(--color-system-amber-500);
+  --color-chart-5: var(--color-system-teal-500);
+  --color-chart-6: var(--color-system-red-500);
+  --color-chart-other: var(--color-system-gray-600); /* 합계 선 · 덤벨 잇는 선 */
+  --color-chart-grid: var(--color-system-gray-300); /* 눈금선 */
+  --color-chart-plan: var(--color-system-gray-900); /* 계획 점선 */
+  --color-chart-up: var(--color-system-red-600); /* ▲ 증가 글자 */
+  --color-chart-down: var(--color-system-blue-600); /* ▼ 감소 글자 */
+
+  /* =========================================================================
+   * 4. 그라데이션
+   * ===================================================================== */
+  --gradient-primary: linear-gradient(160deg, var(--color-fixed-brand-1) 0%, var(--color-system-blue-500) 50%, var(--color-system-blue-600) 100%);
+  --gradient-avatar: linear-gradient(140deg, var(--color-system-teal-50) 0%, var(--color-system-purple-100) 100%); /* 사진 없는 아바타 */
+  --gradient-skeleton: linear-gradient(90deg, var(--color-bg-tertiary) 25%, var(--color-bg-primary) 50%, var(--color-bg-tertiary) 75%); /* 스켈레톤 반짝임 */
+
+  /* =========================================================================
+   * 5. 글자
+   * Pretendard Variable 하나로 굵기 100~900 을 쓴다(fonts.css 의 @font-face). Mac · Windows 같은 글꼴.
+   * ===================================================================== */
+  --font-family: "Pretendard Variable", Pretendard, sans-serif;
+  --font-numeric: tabular-nums; /* 표 · 금액 · 시각 — font-variant-numeric 값 */
+
+  /* 크기 — 한 줄 스케일. 사이 값(11 · 13px)은 두지 않는다. 더 작은 단계가 필요하면 3xs 를 앞에 추가 */
+  --font-size-2xs: 10px;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-input: 16px;      /* 입력 글자 — iOS 는 16px 미만 입력 필드을 누르면 화면을 확대하므로 PC·폰 같음 */
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 30px;
+  --font-size-4xl: 36px;
+
+  /* 굵기 — Variable Font 라 100~900 모두 같은 파일 */
+  --font-weight-thin: 100;
+  --font-weight-extralight: 200;
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+
+  --line-height-none: 1;
+  --line-height-tight: 1.1;
+  --line-height-normal: 1.3;
+  --line-height-relaxed: 1.6;
+  --line-height-xs: 16px;
+  --line-height-sm: 20px;
+  --line-height-base: 24px;
+  --line-height-lg: 28px;
+  --line-height-xl: 28px;
+  --line-height-2xl: 32px;
+
+  --letter-spacing-display: -0.035em;
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-body: -0.01em;
+
+  /* =========================================================================
+   * 간격 — 한 줄 스케일. 복합 이름(xs-sm 등)은 쓰지 않는다. 더 작은 단계는 5xs 를 앞에 추가
+   * ===================================================================== */
+  --spacing-4xs: 2px;
+  --spacing-3xs: 4px;
+  --spacing-2xs: 6px;
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 20px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 40px;
+  --spacing-4xl: 48px;
+  --spacing-5xl: 64px;
+
+  /* =========================================================================
+   * 크기 — 조작 요소 · 줄 높이
+   * PC 는 sm · md, 손가락으로 누르는 곳은 xl(44) 이상
+   * ===================================================================== */
+  --size-control-xs: 28px; /* 표 안 작은 버튼 · 칩 */
+  --size-control-sm: 32px; /* PC 보조 버튼 · 필터 칩 */
+  --size-control-md: 36px; /* PC 기본 버튼 · 입력 필드 */
+  --size-control-lg: 40px; /* PC 큰 버튼 · 검색 필드 */
+  --size-control-xl: 44px; /* 터치 최소 · 폰 입력 필드 */
+  --size-control-2xl: 52px; /* 폰 아래 행동 알약 */
+  --size-control-3xl: 56px; /* 폰 큰 입력 필드 · 버튼(xl · 로그인 · 가입) */
+  --size-field-xl: 48px; /* 입력 필드 · 버튼 xl(로그인 · 가입) — PC 48 은 단계 토큰(44 · 52) 사이라 숫자로 · 터치 · 폰은 3xl 56(아래) */
+  --size-row-default: 44px; /* PC 표 줄(기본) */
+  --size-row-touch: 52px; /* 폰 리스트 줄 */
+  --size-field: var(--size-control-md); /* 입력 필드 · Select 트리거 — 터치 기기는 44(아래) */
+  --size-item: var(--size-control-md); /* 팝업 · 메뉴 행 */
+  --icon-size-sm: 16px; /* 글자 옆 아이콘 */
+  --icon-size-md: 20px; /* 메뉴 · 아이콘 버튼 */
+  --icon-size-lg: 24px; /* 큰 버튼 · 빈 화면 보조 */
+
+  /* =========================================================================
+   * 모서리
+   * ===================================================================== */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
+  --radius: 8px;
+
+  /* =========================================================================
+   * 그림자
+   * ===================================================================== */
+  --shadow-sm: 0 1px 3px 0 color-mix(in srgb, var(--color-fixed-shadow) 8%, transparent), 0 1px 2px -1px color-mix(in srgb, var(--color-fixed-shadow) 6%, transparent);
+  --shadow-lg: 0 10px 15px -3px color-mix(in srgb, var(--color-fixed-shadow) 8%, transparent), 0 4px 6px -4px color-mix(in srgb, var(--color-fixed-shadow) 6%, transparent);
+  --shadow-xl: 0 20px 25px -5px color-mix(in srgb, var(--color-fixed-shadow) 10%, transparent), 0 8px 10px -6px color-mix(in srgb, var(--color-fixed-shadow) 8%, transparent);
+  --shadow-float: 0 12px 32px -8px color-mix(in srgb, var(--color-fixed-shadow) 18%, transparent), 0 2px 6px color-mix(in srgb, var(--color-fixed-shadow) 6%, transparent);
+  --shadow-primary: 0 8px 20px -6px color-mix(in srgb, var(--color-action-primary) 45%, transparent);
+  --shadow-thumb: 0 1px 1px color-mix(in srgb, var(--color-fixed-shadow) 8%, transparent); /* 트랙 안 떠 보이는 칸 — 아래 퍼짐 2 ≤ 트랙 틈 2 */
+  --shadow-focus-ring: 0 0 0 2px var(--color-border-focus);
+
+  /* 흐림 · 유리 효과 */
+  --blur-glass: 20px;
+  --blur-header: 8px;
+  --glass-bg: color-mix(in srgb, var(--color-bg-primary) 85%, transparent);
+  --glass-bg-strong: color-mix(in srgb, var(--color-bg-primary) 95%, transparent);
+
+  /* =========================================================================
+   * 움직임
+   * ===================================================================== */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 250ms ease;
+  --transition-fold: 300ms cubic-bezier(0.2, 0, 0, 1); /* 펼침 · 접힘(높이 · 셰브런) — 내용이 240 보다 길면 늘림(Collapse) */
+  --transition-smooth: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-sheet: 500ms cubic-bezier(0.32, 0.72, 0, 1); /* 바텀 시트 · 화면 넘김 */
+  --transition-spring: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-bounce: 500ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --delay-hovercard: 400ms; /* 올린 뒤 올림 카드가 뜨기까지 */
+  --delay-tooltip: 500ms; /* 올린 뒤 툴팁이 뜨기까지 */
+
+  /* =========================================================================
+   * 6. 레이아웃
+   * ===================================================================== */
+  --layout-content-max: 1760px; /* 본문 최대 너비(좌우 여백 제외). 넘으면 가운데 정렬 */
+  --grid-columns: 4; /* 폰 4 · sm 8 · lg 12 (아래 media query) */
+  --grid-gutter: 16px;
+  --page-margin: 16px;
+  --header-height: 56px; /* 상단 바(AppHeader · 붙은 사이드바 맨 위 줄) 높이 — 붙은 바 아래에 붙는 칸은 top: calc(var(--header-height) + var(--safe-t, env(safe-area-inset-top, 0px))) */
+  --sidebar-width: 248px;
+  --sidebar-collapsed-width: 68px;
+  --panel-detail-width: 420px; /* 목록-상세 오른쪽 상세 패널 */
+  --dialog-width-sm: 400px;
+  --dialog-width-md: 560px;
+  --dialog-width-lg: 800px;
+  --dialog-width-xl: 960px; /* 창 xl — 표 · 다단 양식 · 편집기 */
+  --max-width-mobile: 480px;
+  --max-width-content: 600px; /* 입력 양식 · 읽는 글 */
+  --max-width-table: 1200px; /* 목록 · 표 화면 본문 단(PageShell wide="table") */
+  --max-width-dashboard: 1440px; /* 대시보드 · 여러 칸 화면 본문 단(PageShell wide="dashboard") */
+
+  /* 겹침 순서 */
+  --z-sticky: 20; /* 페이지 안 고정 줄 — 상단 바 아래 */
+  --z-sidebar: 30;
+  --z-header: 40;
+  --z-floating: 40;
+  --z-overlay: 50;
+  --z-popover: 60;
+  --z-toast: 70;
+
+  /* =========================================================================
+   * 옛 이름 — 서비스 CSS 가 아직 쓰는 이름. 새 이름을 가리키고 다음 패널에서 없앤다
+   *   DS 컴포넌트 · 공통 CSS · 미리보기는 쓰지 않는다(check:tokens · scripts/public-tokens.txt 「옛 이름」)
+   * ========================================================================= */
+  --color-today: var(--color-action-primary);
+  --color-nav-active-bg: var(--color-surface-selected);
+  --color-nav-active-text: var(--color-text-primary);
+  --color-info: var(--tone-blue-text);
+  --color-info-light: var(--tone-blue-soft);
+  --color-info-border: var(--tone-blue-border);
+  --color-error-light: var(--tone-red-soft);
+  --color-warning-border: var(--tone-amber-border);
+  --color-success-light: var(--tone-green-soft);
+  --color-warning: var(--tone-amber-text);
+  --color-warning-strong: var(--tone-amber-text);
+  --color-warning-light: var(--tone-amber-soft);
+  --color-action-primary-hover: color-mix(in srgb, var(--color-action-primary), var(--color-system-black) 21%);
+  --color-border-hover: color-mix(in srgb, var(--color-border-strong), var(--color-text-primary) 28%);
+  --shadow-card: var(--shadow-sm);
+}
+
+/* ===========================================================================
+ * 7. 다크 모드
+ * 순수 검정 대신 아주 옅은 차가운 기가 도는 무채색(neutral) 짙은 회색 배경, 위로 올라올수록 밝아지는 표면
+ * (페이지 < 카드 < 팝오버), 채도를 낮추고 명도를 올린 상태색, 순백보다 낮춘 본문색.
+ * 본문 대비는 WCAG AA(4.5:1) 이상.
+ * 팔레트는 다시 정의하지 않는다. 의미 토큰이 팔레트의 다른 단계를 가리키므로 컴포넌트는 의미 토큰만 쓴다.
+ * ======================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* 다크 — 팔레트는 :root 한 벌 · 의미 토큰이 같은 팔레트의 다른 단계를 가리킨다
+     면 · 글자 · 테두리는 무채색(neutral) 줄 — 화면 검정(black) < 카드 900 < 떠 있는 면 800 · 표 헤더 700 · 글자: 본문 100 · 보조 300 · 흐린 400 · 테두리: 면보다 밝은 700
+     색 글자 · 링크 300 ~ 400 · 옅은 색 면은 그 색 400 을 반투명으로(면 24% · 테두리 46%) · 대표색 톤은 --color-action-primary 에서 */
+  /* 면 */
+  --color-bg-secondary: var(--color-system-black); /* 화면 — 카드(900)와 대비 1.32 · 950 은 비워 둠 */
+  --color-bg-primary: var(--color-system-neutral-900);
+  --color-bg-elevated: var(--color-system-neutral-800);
+  --color-bg-grouped: var(--color-system-neutral-900); /* 패널을 품은 그림자 카드 — 안의 패널 800 이 한 단 위(1.13) */
+  --color-bg-tertiary: var(--color-system-neutral-800);
+  --color-bg-subtle: var(--color-system-neutral-800);
+  --color-bg-table-head: var(--color-system-neutral-700); /* 표 헤더 · 목록 헤더 띠 — 카드 900 위 1.30 */
+  --color-bg-input: var(--color-fill); /* 놓인 면 + 회색 채움 — 패널 · 그림자 카드 위 6% · 화면 바탕 위 12%(fill.css 가 놓인 면별로) */
+  --color-fill-screen: color-mix(in srgb, var(--color-text-primary) 12%, transparent); /* 화면 바탕(검정) 위 채움 — 1.21(6% 는 1.08 로 안 보임) */
+  --color-bg-thumb: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  --color-bg-bar-thumb: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  --color-bg-inverse: color-mix(in srgb, var(--color-system-neutral-700) 96%, transparent);
+
+  /* 글자 */
+  --color-text-primary: var(--color-system-neutral-100);
+  --color-text-strong-muted: var(--color-system-neutral-200);
+  --color-text-secondary: var(--color-system-neutral-300);
+  --color-text-secondary-strong: var(--color-system-neutral-300);
+  --color-text-tertiary: var(--color-system-neutral-400);
+  --color-text-placeholder: var(--color-system-neutral-300); /* 자리 글 — 입력 필드(놓인 면 + 채움) 위 4.5 이상 */
+  --color-text-disabled: var(--color-system-neutral-600);
+
+  /* 테두리 */
+  --color-border: color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+  --color-border-row: color-mix(in srgb, var(--color-text-primary) 28%, transparent); /* 줄 사이 선 — 글자색 28%(패널 900 위 2.17 · 올린 면 800 위 2.15 · 검정 바탕 위 1.97) */
+  --color-border-strong: color-mix(in srgb, var(--color-text-primary) 44%, transparent); /* 입력 필드 · 체크 · 라디오 테두리 — 패널 위 neutral-500 과 같음(대비 3.41) */
+  --color-border-field: color-mix(in srgb, var(--color-text-primary) 36%, transparent);
+  --color-border-choice: var(--color-border-strong);
+  --color-border-focus: var(--color-system-blue-400);
+
+  /* 행동 · 고름 */
+  --color-action-primary: var(--color-system-blue-500);
+  --color-action-primary-light: color-mix(in srgb, var(--color-action-primary) 12%, transparent);
+  --color-action-primary-border: color-mix(in srgb, var(--color-action-primary) 16%, transparent); /* 면(12%) 바로 위 */
+  --color-action-primary-strong: var(--color-system-blue-300);
+  --color-selected-bg: var(--color-system-neutral-50);
+  --color-nav-active-icon: var(--color-system-blue-300);
+
+  /* 상태 */
+  --color-success: var(--color-system-green-400);
+  --color-error: var(--color-system-red-400);
+  --color-code-function: var(--color-system-purple-400); /* 300 은 본문 글과 거의 같은 밝기 */
+
+  /* 차트 계열 — 채움은 라이트보다 한 단계 밝게 · 카드 면 대비 3 이상. 첫 계열은 진행 색(= 대표색) · 셋째는 600 그대로(보라 500 은 채도가 낮은 라벤더라 색상이 흐려짐) · 넷째는 amber-400 · 여섯째는 red-300(400 은 오류 · 증가 색) */
+  --color-chart-1: var(--color-action-primary);
+  --color-chart-2: var(--color-system-green-400);
+  --color-chart-3: var(--color-system-purple-600);
+  --color-chart-4: var(--color-system-amber-400);
+  --color-chart-5: var(--color-system-teal-400);
+  --color-chart-6: var(--color-system-red-300);
+  --color-chart-other: var(--color-system-neutral-400);
+  --color-chart-grid: var(--color-system-neutral-700);
+  --color-chart-plan: var(--color-system-neutral-200);
+  --color-chart-up: var(--color-system-red-400);
+  --color-chart-down: var(--color-system-blue-300);
+
+  /* 색 짝 — 옅은 면은 400 을 24% · 테두리 46% · 글자 300 · 점 400. 노랑(amber)은 면 28% · 테두리 48%. 반투명 면이 회색 카드 · 떠 있는 패널 위에서 바탕과 같은 밝기로 묻히지 않는 값 */
+  --tone-red-soft: color-mix(in srgb, var(--color-system-red-400) 24%, transparent);
+  --tone-red-text: var(--color-system-red-300);
+  --tone-red-dot: var(--color-system-red-400);
+  --tone-amber-soft: color-mix(in srgb, var(--color-system-amber-400) 28%, transparent);
+  --tone-amber-text: var(--color-system-amber-300);
+  --tone-amber-dot: var(--color-system-amber-400);
+  --tone-green-soft: color-mix(in srgb, var(--color-system-green-400) 24%, transparent);
+  --tone-green-text: var(--color-system-green-300);
+  --tone-green-dot: var(--color-system-green-400);
+  --tone-teal-soft: color-mix(in srgb, var(--color-system-teal-400) 24%, transparent);
+  --tone-teal-text: var(--color-system-teal-300);
+  --tone-teal-dot: var(--color-system-teal-400);
+  --tone-blue-soft: color-mix(in srgb, var(--color-system-blue-400) 24%, transparent);
+  --tone-blue-text: var(--color-system-blue-300);
+  --tone-blue-dot: var(--color-system-blue-400);
+  --tone-purple-soft: color-mix(in srgb, var(--color-system-purple-400) 24%, transparent);
+  --tone-purple-text: var(--color-system-purple-300);
+  --tone-purple-dot: var(--color-system-purple-400);
+  --tone-pink-soft: color-mix(in srgb, var(--color-system-pink-400) 24%, transparent);
+  --tone-pink-text: var(--color-system-pink-300);
+  --tone-pink-dot: var(--color-system-pink-400);
+  --tone-gray-soft: var(--color-system-neutral-800);
+  --tone-gray-text: var(--color-system-neutral-200);
+  --tone-gray-dot: var(--color-system-neutral-400);
+  --tone-gray-border: color-mix(in srgb, var(--color-text-primary) 15%, transparent); /* 검정 화면 바로 위 — 패널 위 10%(나눔 선)와 같은 세기 · 패널 안은 styles/fill.css 가 나눔 선으로 */
+  --tone-red-border: color-mix(in srgb, var(--color-system-red-400) 46%, transparent);
+  --tone-amber-border: color-mix(in srgb, var(--color-system-amber-400) 48%, transparent);
+  --tone-warning-icon: var(--color-system-amber-300);
+  --tone-warning-icon-fill: transparent;
+  --tone-green-border: color-mix(in srgb, var(--color-system-green-400) 46%, transparent);
+  --tone-teal-border: color-mix(in srgb, var(--color-system-teal-400) 46%, transparent);
+  --tone-blue-border: color-mix(in srgb, var(--color-system-blue-400) 46%, transparent);
+  --tone-purple-border: color-mix(in srgb, var(--color-system-purple-400) 46%, transparent);
+  --tone-pink-border: color-mix(in srgb, var(--color-system-pink-400) 46%, transparent);
+
+  /* 그라데이션 */
+  --gradient-avatar: linear-gradient(140deg, color-mix(in srgb, var(--color-system-teal-500) 24%, var(--color-system-neutral-900)) 0%, color-mix(in srgb, var(--color-system-purple-500) 24%, var(--color-system-neutral-900)) 100%);
+
+  /* 그림자 · 겹침 · 유리 — 어두운 바탕에서는 검정을 진하게 */
+  --color-bg-overlay: color-mix(in srgb, var(--color-system-black) 60%, transparent);
+  --shadow-thumb: 0 0 transparent; /* 다크는 그림자 없이 면 밝기 + 테두리로 띄움 */
+  --shadow-sm: 0 1px 3px 0 color-mix(in srgb, var(--color-system-black) 45%, transparent);
+  --shadow-lg: 0 10px 20px -4px color-mix(in srgb, var(--color-system-black) 55%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-system-white) 8%, transparent); /* 떠 있는 패널(팝오버 · 메뉴 · 고르기 목록 · 토스트 · 헤더 바 패널) 가장자리 선 — 검정 화면 위에서 그림자가 보이지 않으므로(--shadow-xl 과 같은 선) */
+  --shadow-xl: 0 20px 32px -8px color-mix(in srgb, var(--color-system-black) 60%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-system-white) 8%, transparent); /* 올린 면(시트 · 창 · 드로어) 가장자리 선 — 검정 화면 · 가림 위에서 그림자가 보이지 않으므로 */
+  --shadow-float: 0 16px 40px -8px color-mix(in srgb, var(--color-system-black) 70%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-system-white) 4%, transparent);
+}
+
+/* ===========================================================================
+ * 8. 화면 폭 단계
+ * ======================================================================== */
+
+/* 그리드 — 폰 4칸 · sm 8칸 · lg 12칸 */
+@media (min-width: 640px) {
+  :root { --grid-columns: 8; --grid-gutter: 16px; --page-margin: 24px; }
+}
+@media (min-width: 1024px) {
+  :root { --grid-columns: 12; --grid-gutter: 24px; --page-margin: 32px; }
+}
+@media (min-width: 1280px) {
+  :root { --page-margin: 40px; }
+}
+
+/* 터치 기기 · 폰 — 입력 필드 · 팝업 행 44 */
+@media (pointer: coarse), (max-width: 639px) {
+  :root { --size-field: var(--size-control-xl); --size-item: var(--size-control-xl); }
+}
+/* 터치 기기 — 입력 필드 · 버튼 xl 56(lg 52 와 같은 결 · data-platform="mobile" 은 base.css) */
+@media (pointer: coarse) {
+  :root { --size-field-xl: var(--size-control-3xl); }
+}
+
+/* 폰(639px 이하) — 큰 단계만 한 칸씩 줄이고 본문(sm 14)·보조(xs 12)는 그대로 */
+@media (max-width: 639px) {
+  :root {
+    --font-size-md: 15px;
+    --font-size-lg: 16px;
+    --font-size-xl: 18px;
+    --font-size-2xl: 20px;
+    --font-size-3xl: 22px;
+    --font-size-4xl: 26px;
+    --line-height-base: 22px;
+    --line-height-lg: 24px;
+    --line-height-xl: 26px;
+    --line-height-2xl: 28px;
+
+    --spacing-lg: 16px;
+    --spacing-xl: 20px;
+    --spacing-2xl: 24px;
+    --spacing-3xl: 32px;
+    --spacing-4xl: 40px;
+    --spacing-5xl: 48px;
+
+    --radius-xl: 12px;
+    --radius-2xl: 14px;
+  }
+}

@@ -1,0 +1,190 @@
+/* 시설관리 (06_FACILITY_CHECKLIST.md) */
+
+.facility-layout {
+  display: grid;
+  grid-template-columns: calc(var(--spacing-5xl) * 4) minmax(0, 1fr);
+  gap: var(--spacing-lg);
+  align-items: start;
+}
+
+@media (max-width: 1023px) {
+  .facility-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.facility-toolbar,
+.facility-meta,
+.facility-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.facility-actions {
+  gap: var(--spacing-2xs);
+}
+
+.facility-note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary-strong);
+}
+
+.facility-strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ── 장소 목록 ───────────────────────────────────────── */
+
+.facility-place-list {
+  display: grid;
+  gap: var(--spacing-3xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facility-place {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+  border-radius: var(--radius-md);
+  background: var(--ds-surface, var(--color-bg-primary));
+}
+
+.facility-place__main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  min-height: var(--size-control-md);
+  padding: 0 var(--spacing-xs);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-strong-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.facility-place__main:hover {
+  background: var(--color-surface-hover);
+}
+
+.facility-place__main:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+/* 고름은 중립색 (STYLE 2) */
+.facility-place.is-selected .facility-place__main {
+  background: var(--color-surface-selected);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.facility-place.is-off .facility-place__name {
+  color: var(--color-text-tertiary);
+}
+
+.facility-place__name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.facility-place__count {
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+/* ── 점검 항목 표 ────────────────────────────────────── */
+
+.facility-table-card {
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-primary);
+}
+
+.facility-table {
+  width: 100%;
+}
+
+.facility-table .facility-table__handle {
+  width: var(--spacing-3xl);
+  padding-right: 0;
+}
+
+.facility-table .facility-table__num {
+  width: var(--spacing-3xl);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+  text-align: right;
+}
+
+.facility-table .facility-table__end {
+  text-align: right;
+}
+
+.facility-table tbody tr {
+  background: var(--color-bg-primary);
+}
+
+.facility-off td {
+  color: var(--color-text-tertiary);
+}
+
+.facility-title {
+  display: grid;
+  gap: var(--spacing-3xs);
+  min-width: 0;
+}
+
+.facility-sub {
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.facility-photo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.facility-empty {
+  padding: var(--spacing-xl);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.facility-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.facility-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-lg);
+  align-items: start;
+}
+
+@media (max-width: 639px) {
+  .facility-form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,8 @@
+import multiprocessing
+
+bind = "127.0.0.1:5001"
+workers = min(multiprocessing.cpu_count() * 2 + 1, 5)
+timeout = 30
+accesslog = "-"
+errorlog = "-"
+forwarded_allow_ips = "127.0.0.1"

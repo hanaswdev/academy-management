@@ -1,0 +1,30 @@
+/* ── 한 줄 끝 처리(truncate) — 기본 「…」: 칸 폭까지 줄고 글 끝 처리 · fade 는 넘칠 때만 끝 흐림 · none 은 줄이지 않음 ── */
+.ds-trunc {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* 고정 — 끝 흐림 폭 */
+.ds-trunc.is-fade {
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 calc(100% - 24px),
+    transparent
+  );
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+/* 격자 칸 안에서도 칸 폭까지 — 자동 최소 폭(글 폭)을 끔 · 명시도 0 이라 컴포넌트가 정한 최소 폭(창 아래 버튼 88 등)이 이긴다 */
+:where(.ds-btn, .ds-chip, .ds-tag, .ds-status):where(.is-truncate) {
+  max-width: 100%;
+  min-width: 0;
+}
+.ds-btn.is-truncate .ds-btn__in {
+  min-width: 0;
+  max-width: 100%;
+}
+.ds-status.is-truncate i {
+  flex: none;
+}

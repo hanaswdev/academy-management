@@ -1,0 +1,29 @@
+.segmented {
+  display: inline-flex;
+  gap: var(--spacing-4xs);
+  padding: var(--spacing-4xs);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-tertiary);
+}
+
+.segmented__item {
+  height: 30px;
+  padding: 0 var(--spacing-sm);
+  border-radius: calc(var(--radius-md) - 2px);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.segmented__item:hover {
+  color: var(--color-text-primary);
+}
+
+.segmented__item[aria-checked="true"] {
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-xs);
+}

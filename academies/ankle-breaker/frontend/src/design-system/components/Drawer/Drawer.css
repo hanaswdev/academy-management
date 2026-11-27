@@ -1,0 +1,86 @@
+/* ── Drawer — 넓은 화면 오른쪽 패널 · 화면 높이 · 오른쪽에서 밀려 나옴 · 스크림 없는 꼴은 뒤 화면을 그대로 둠 ── */
+.ds-scrim.ds-scrim--end {
+  place-items: stretch end;
+  padding: 0;
+}
+.ds-drawer {
+  width: 100%;
+  height: 100%;
+  min-height: 0; /* 스크림 격자 칸 — 내용이 길어도 화면 높이(몸통이 넘김) */
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-xl);
+  animation: ds-drawer-end var(--transition-smooth) both;
+}
+.ds-drawer--sm {
+  max-width: var(--dialog-width-sm);
+}
+.ds-drawer--md {
+  max-width: var(--dialog-width-md);
+}
+.ds-drawer--lg {
+  max-width: var(--dialog-width-lg);
+}
+/* 크기 열기 — width 는 패널 폭(화면 폭을 넘지 않음) · 폰은 BottomSheet 라 쓰지 않음 */
+.ds-drawer.is-w {
+  max-width: min(var(--ds-w), 100vw);
+}
+.ds-drawer--float {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-overlay);
+  outline: 1px solid transparent; /* 강제 색 모드에서만 보이는 가장자리(그 모드는 그림자를 끔) */
+  outline-offset: -1px;
+}
+.ds-drawer__head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: max(var(--spacing-md), var(--safe-t, env(safe-area-inset-top, 0px)))
+    var(--spacing-xs) var(--spacing-xs) var(--spacing-lg);
+}
+.ds-drawer__head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
+}
+/* 몸통 — 스크롤 칸(ScrollArea · 겹쳐 뜨는 핸들)이 남는 높이를 채우고 보는 칸이 여백을 가짐 */
+.ds-drawer__scroll {
+  flex: 1;
+}
+.ds-drawer__body {
+  padding: 0 var(--spacing-lg) var(--spacing-lg);
+  overscroll-behavior: contain;
+}
+.ds-drawer__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-lg)
+    max(var(--spacing-sm), var(--safe-b, env(safe-area-inset-bottom, 0px)));
+  border-top: 1px solid var(--color-border);
+}
+
+/* 열고 닫는 움직임(usePresence) */
+.ds-drawer.is-closing {
+  animation: ds-drawer-end-out var(--transition-normal) both;
+  pointer-events: none;
+}
+.ds-drawer.is-in {
+  animation: none;
+}
+@keyframes ds-drawer-end {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes ds-drawer-end-out {
+  to {
+    transform: translateX(100%);
+  }
+}

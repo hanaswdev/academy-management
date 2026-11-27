@@ -1,0 +1,27 @@
+/* ── Popover — 팝업 목록(ds-pop)과 같은 패널 · 안 여백 · 제목 한 줄 · 내용이 길면 패널 안에서 스크롤 ── */
+.ds-popover {
+  width: max-content;
+  max-width: var(--dialog-width-sm);
+  padding: var(--spacing-md);
+  gap: var(--spacing-xs);
+}
+/* width — 패널 폭(내용 폭 대신 · 화면 폭 − 여백을 넘지 않음) · 높이 상한은 maxHeight(자리 계산 상한과 함께) */
+.ds-popover.is-w {
+  width: var(--ds-w);
+  max-width: calc(100vw - 2 * var(--spacing-xs));
+}
+.ds-popover__title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+/* 몸통 — 스크롤 칸이 패널 오른쪽 · 아래 여백까지 닿아 핸들이 패널 끝에 붙고, 보는 칸이 그 여백을 다시 가짐 */
+.ds-popover__scroll {
+  margin: 0 calc(-1 * var(--spacing-md)) calc(-1 * var(--spacing-md)) 0;
+}
+.ds-popover__body {
+  padding: 0 var(--spacing-md) var(--spacing-md) 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,26 @@
+/* 크기 표 — size 줄마다 글자 · 줄 높이 짝(높이는 --size-control-*). 컴포넌트는 자기 size 줄의 짝을 가져다 쓴다
+   xs 12/16 · sm 14/20 · md 14/20 · lg 16/24 · xl 16/24(lg 와 같은 글자 · 높이만 큼) — 글자 토큰 이름(md = 16)과 컴포넌트 size 이름은 다른 축이다 */
+:root {
+  --control-text-xs: var(--font-size-xs);
+  --control-leading-xs: var(--line-height-xs);
+  --control-text-sm: var(--font-size-sm);
+  --control-leading-sm: var(--line-height-sm);
+  --control-text-md: var(--font-size-sm);
+  --control-leading-md: var(--line-height-sm);
+  --control-text-lg: var(--font-size-md);
+  --control-leading-lg: var(--line-height-base);
+  --control-text-xl: var(--font-size-md);
+  --control-leading-xl: var(--line-height-base);
+}
+/* 폰(639 이하 · data-platform="mobile") — md 15 / 22 · lg · xl 16 / 24. 글자 토큰이 폰에서 한 단 작아지므로 md 는 --font-size-md(15) · lg · xl 은 --font-size-lg(16)
+   입력 값은 폰 16 고정(field.css) · ListItem 폰 제목은 16(ListItem.css)이라 바뀌지 않는다 */
+@media (max-width: 639px) {
+  [data-platform="mobile"] {
+    --control-text-md: var(--font-size-md);
+    --control-leading-md: var(--line-height-base);
+    --control-text-lg: var(--font-size-lg);
+    --control-leading-lg: var(--line-height-lg);
+    --control-text-xl: var(--font-size-lg);
+    --control-leading-xl: var(--line-height-lg);
+  }
+}

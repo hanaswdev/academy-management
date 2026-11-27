@@ -1,0 +1,31 @@
+/* ── OtpField — 칸마다 숫자 하나 · 칸 높이는 입력 필드(--size-field) · 글자 가운데 ── */
+.ds-otp__boxes {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+.ds-otp__box {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: var(--size-control-2xl);
+  height: var(--size-control-2xl);
+  padding: 0;
+  text-align: center;
+  font: inherit;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-otp__box:focus {
+  outline: none;
+}
+/* 입력 대기 칸(포커스) — 다른 입력 필드의 포커스 선과 같은 대표색(--color-action-primary) · outline 은 박스 2px · underline 은 밑줄 2px(쉬는 칸 · 채운 칸 1px) · 오류 칸은 error */
+.ds-field--outline:not(.is-error) .ds-otp__box:focus-within {
+  box-shadow: inset 0 0 0 2px var(--color-action-primary);
+}
+.ds-field--underline .ds-otp__box:focus-within {
+  box-shadow: inset 0 -2px 0 var(--color-action-primary);
+}
+.ds-field--underline.is-error .ds-otp__box {
+  box-shadow: inset 0 -2px 0 var(--color-error);
+}

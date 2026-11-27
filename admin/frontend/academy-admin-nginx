@@ -1,0 +1,152 @@
+# academy-management 관리자 페이지 (ADMIN.md §2, §12)
+#
+#   https://admin.sports-academy.net  (443)
+#          /          → admin/frontend/dist (React SPA, history fallback)
+#          /assets/   → 빌드 산출물 (해시 파일명, 장기 캐시)
+#          /uploads/  → admin/backend/uploads (학원 앰블럼·대표사진)
+#          /api/      → Gunicorn 127.0.0.1:5001 (Flask API)
+#   http://admin.sports-academy.net (80), http://<IP>:5002 → https://admin.sports-academy.net 로 이동
+#
+#   https://api.sports-academy.net  (443) — 학원 서비스(서버 간 호출)용 admin API 입구. 다음만 연다:
+#          /api/service/*                       API Key 인증 (점검 상태, 지점, 자격증명)
+#          POST /api/logs/access, /api/logs/menu  API Key 인증 (로그 수집)
+#          /api/health
+#     관리자 화면용 API(/api/auth, /api/academies …)는 여기서 열지 않는다 → 404.
+#     같은 서버의 학원 서비스는 이 주소 대신 http://127.0.0.1:5001 을 직접 부른다.
+#
+# 인증서: Let's Encrypt (certbot, nginx authenticator). 자동 갱신 후 nginx reload (deploy-hook).
+#   sudo certbot certonly --nginx -d admin.sports-academy.net --deploy-hook "systemctl reload nginx"
+#   api.sports-academy.net 은 `api.sports-academy.net` 인증서(SAN: api., ankle-breaker.)를 쓴다.
+#
+# 설치:
+#   cd /srv/academy-management/admin/frontend && npm ci && npm run build
+#   sudo cp academy-admin-nginx /etc/nginx/sites-available/academy-admin
+#   sudo ln -sf /etc/nginx/sites-available/academy-admin /etc/nginx/sites-enabled/academy-admin
+#   sudo nginx -t && sudo systemctl reload nginx
+#
+# 보안 헤더는 server 블록에만 둔다. location 안에서 add_header를 쓰면 server의 add_header가
+# 모두 사라지므로, 캐시는 add_header 대신 expires로 정한다.
+
+# HTTP → HTTPS
+server {
+    listen 80;
+    listen [::]:80;
+    server_name admin.sports-academy.net;
+    server_tokens off;
+    return 301 https://admin.sports-academy.net$request_uri;
+}
+
+# 예전 주소 (http://13.124.79.112:5002) → HTTPS 도메인
+server {
+    listen 5002;
+    listen [::]:5002;
+    server_name _;
+    server_tokens off;
+    return 301 https://admin.sports-academy.net$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name admin.sports-academy.net;
+
+    ssl_certificate /etc/letsencrypt/live/admin.sports-academy.net/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/admin.sports-academy.net/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    root /srv/academy-management/admin/frontend/dist;
+    index index.html;
+
+    server_tokens off;
+    client_max_body_size 6m;    # 이미지 5MB + multipart 여유 (backend MAX_CONTENT_LENGTH와 같다)
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    # Flask API
+    location /api/ {
+        proxy_pass http://127.0.0.1:5001;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+        expires off;
+    }
+
+    # 업로드 이미지 (jpg·png·webp만 저장된다, ADMIN.md §4.5)
+    location /uploads/ {
+        alias /srv/academy-management/admin/backend/uploads/;
+        expires 1h;
+        autoindex off;
+    }
+
+    # Vite 빌드 산출물: 파일명에 해시가 있어 오래 캐시해도 된다
+    location /assets/ {
+        expires 1y;
+        try_files $uri =404;
+    }
+
+    # SPA: 없는 경로는 index.html로 넘겨 react-router가 처리한다. index.html은 매번 새로 확인한다.
+    location / {
+        expires -1;
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+# 학원 서비스용 admin API 입구 (서버 간 호출)
+server {
+    listen 80;
+    listen [::]:80;
+    server_name api.sports-academy.net;
+    server_tokens off;
+    return 301 https://api.sports-academy.net$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name api.sports-academy.net;
+
+    ssl_certificate /etc/letsencrypt/live/api.sports-academy.net/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api.sports-academy.net/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    server_tokens off;
+    client_max_body_size 1m;    # 로그 배치(최대 100건) 정도면 충분하다
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+
+    location /api/service/ {
+        proxy_pass http://127.0.0.1:5001;
+        include /etc/nginx/proxy_params;
+    }
+
+    location ~ ^/api/logs/(access|menu)$ {
+        limit_except POST { deny all; }   # 조회(GET)는 관리자 화면 전용
+        proxy_pass http://127.0.0.1:5001;
+        include /etc/nginx/proxy_params;
+    }
+
+    location = /api/health {
+        proxy_pass http://127.0.0.1:5001;
+        include /etc/nginx/proxy_params;
+    }
+
+    location / {
+        default_type application/json;
+        return 404 '{"error":{"code":"NOT_FOUND","message":"대상을 찾을 수 없습니다."}}';
+    }
+}

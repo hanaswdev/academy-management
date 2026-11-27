@@ -1,0 +1,79 @@
+/* 폰 고르기 창 — Dropdown · DatePicker · TimePicker 공통 · DatePicker · TimePicker 칸 규칙 뒤에 와야 폭이 맞다 */
+/* ── 폰 고르기(Dropdown · DatePicker · TimePicker) — 가운데 모달(폰 Modal 과 같은 결) · 아래 시트는 BottomSheet 몫 ── */
+.ds-scrim.ds-scrim--dialog {
+  place-items: center;
+  padding: var(--spacing-lg);
+}
+/* 고정 — 가운데 모달 폭 · 높이는 폰 Modal 과 같이 화면 높이에서 바깥 여백(위아래)만 뺀 만큼 */
+.ds-pop.ds-pop--dialog {
+  position: relative;
+  width: min(100%, 320px);
+  max-height: min(calc(100dvh - 2 * var(--spacing-lg)), 640px);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-xl);
+  animation: ds-pop var(--transition-smooth) both;
+}
+.ds-pop--dialog.ds-pop--cal {
+  width: min(100%, 360px);
+} /* 달력 일곱 칸(44) + 여백 */
+.ds-pop--dialog.ds-pop--period {
+  width: min(100%, 320px);
+}
+.ds-pop--dialog.ds-pop--time {
+  width: min(100%, 320px);
+}
+.ds-pop--dialog .ds-opt {
+  min-height: var(--size-control-xl);
+  font-size: var(--font-size-md);
+}
+.ds-pop--dialog.is-closing {
+  animation: ds-pop-out var(--transition-normal) both;
+}
+.ds-pop--dialog.is-in {
+  animation: none;
+}
+.ds-pop--cal {
+  overflow-y: auto;
+} /* 시각 휠을 펴도 잘리지 않게 — 팝업 · 창 안에서 스크롤 */
+
+/* ── 여는 꼴(opener) — DatePicker · TimePicker 공통. field 입력 필드(기본 · 끝 아이콘)
+   button 테두리 버튼(Button outline 결 · 앞 아이콘 + 값 · 내용 폭) · text 테두리 없는 글(앞 아이콘 · 셰브런 없음 · 올리면 밑줄) ── */
+:is(.ds-field--opener-button, .ds-field--opener-text) {
+  justify-items: start;
+}
+:is(.ds-field--opener-button, .ds-field--opener-text) .ds-field__box {
+  width: auto;
+  justify-content: flex-start;
+  gap: var(--spacing-2xs);
+}
+:is(.ds-field--opener-button, .ds-field--opener-text) .ds-dd__chev {
+  order: -1;
+  color: currentColor;
+}
+.ds-field--opener-button .ds-field__box {
+  background: transparent; /* outline 버튼 결 — 놓인 면이 비침 */
+  font-weight: var(--font-weight-semibold);
+}
+.ds-field--opener-text .ds-field__box {
+  min-height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-field--opener-text
+    .ds-field__box:hover:not(:focus-visible, :has(:focus-visible)):not(
+      :disabled
+    ):not([aria-expanded="true"]) {
+    box-shadow: none;
+    text-decoration: underline;
+  }
+}
+.ds-field--opener-text .ds-field__box:is(:focus-visible, :has(:focus-visible)),
+.ds-field--opener-text .ds-dd[aria-expanded="true"] {
+  box-shadow: none;
+}
+.ds-field--opener-text .ds-field__box:focus-visible {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-focus-ring);
+}

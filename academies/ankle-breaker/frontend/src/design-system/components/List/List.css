@@ -1,0 +1,112 @@
+/* ── List — ListItem 묶음 · 줄 최소 높이(--ds-li-min)는 useRowMin 이 정한다(앞 칸 그림이 있을 때 앞 칸 줄 높이 = 그림 + 위아래) ── */
+.ds-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ── 리스트 카드(variant card · cards) — 카드에는 줄만 · 카드 여백 0 · 줄이 위아래 · 좌우 여백을 가진다(첫 줄 글 위 = 끝 줄 글 아래)
+   줄 좌우: 폰 16 · PC 24(--_lc-x) · 위아래 · 한 줄 높이 · 앞 칸은 놓인 곳과 관계없이 줄 하나의 값(ListItem.css 의 --_lc-*)
+   앞 칸은 폭이 하나인 칸 — 아바타 · 아이콘 원은 칸 폭(같은 크기 단계 — PC md 36 · 폰 xl 44 · 그림은 지름의 절반) · 체크 · 라디오 박스는 칸 가운데(글 시작선이 모든 줄에서 같음)
+   카드 안 헤더 띠 위아래는 폰 12 · PC 10(--_lc-hy) · 제목 ↔ 카드 · 카드 ↔ 카드는 묶음 안 간격 8 · 묶음 사이 16 은 바깥(ds-stack)이 둔다 ── */
+.ds-listbox {
+  --_lc-x: var(--spacing-xl);
+  --_lc-hy: calc(var(--spacing-xs) + var(--spacing-4xs));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+@media (max-width: 639px) {
+  .ds-listbox {
+    --_lc-x: var(--spacing-md);
+    --_lc-hy: var(--spacing-sm);
+  }
+}
+
+/* 카드 면 — 한 카드는 묶음 전체 · 줄마다 카드는 줄 하나하나(사이 8) · 안 칸은 카드 모서리로 자름
+   테두리 없이 화면 바탕과 면 대비로 구분 — 1px 자리는 투명(글 시작 · 줄 높이 그대로 · 강제 색 모드에서 시스템 테두리로 보임) · 면은 그 자리 안쪽까지(헤더 띠가 카드 끝에 닿음) */
+.ds-list--card,
+.ds-list--cards > .ds-li,
+.ds-list--cards .ds-collapse > div > .ds-li,
+.ds-list--cards > .ds-list__empty {
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl);
+}
+/* 면 색 — 한 카드 · 빈 목록은 바탕 · 줄마다 카드의 줄은 줄 면(--ds-surface)으로 줘서 올림 · 누름 · 고름 층이 그 위에 얹힘 */
+.ds-list--card,
+.ds-list--cards > .ds-list__empty {
+  background: var(--ds-surface) padding-box;
+}
+.ds-list--cards > .ds-li,
+.ds-list--cards .ds-collapse > div > .ds-li {
+  --ds-surface: var(--color-bg-primary);
+  background-clip: padding-box;
+}
+.ds-list--card {
+  overflow: clip;
+}
+.ds-list--cards {
+  gap: var(--spacing-xs);
+}
+/* 줄마다 카드 안 Collapse — 펼친 하위 줄도 카드(사이 8) · 접혀 높이가 0 이어도 카드 사이는 8 하나(위 8 을 거두고 첫 카드 위 바깥 여백으로 — 안 칸 여백은 접힌 높이에 남음) */
+.ds-list--cards > .ds-collapse {
+  margin-top: calc(var(--spacing-xs) * -1);
+}
+.ds-list--cards .ds-collapse > div {
+  display: grid;
+  gap: var(--spacing-xs);
+}
+.ds-list--cards .ds-collapse > div > :first-child {
+  margin-top: var(--spacing-xs);
+}
+
+/* 제목 — 카드 밖 위(기본)는 SectionTitle 과 같은 제목 줄(SectionTitle.css — 글 시작은 카드 안 줄 글 시작선 · 행동은 오른쪽)
+   카드 안 헤더 띠(titlePosition="inside") — 옅은 면(header="tint" · 표 헤더와 같은 면) 또는 면 없음(plain) + 아래 선 · 공백만으로 나누지 않음 */
+.ds-list__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  padding: var(--_lc-hy) var(--_lc-x);
+  border-bottom: 1px solid var(--color-border-row);
+}
+.ds-list__head[data-header="tint"] {
+  /* 띠 위 보조 글 — 띠(라이트 gray-300) 위 secondary 는 4.5 아래라 한 단 진한 strong-muted(띠 안 행동 버튼 · 작은 글도 이 값) */
+  --color-text-secondary: var(--color-text-strong-muted);
+  --color-text-tertiary: var(--color-text-strong-muted);
+  background: var(--color-bg-table-head);
+}
+.ds-list__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-base);
+}
+@media (max-width: 639px) {
+  .ds-list__title {
+    font-size: var(--font-size-lg);
+  }
+}
+.ds-list__acts {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-block: calc(var(--spacing-3xs) * -1);
+}
+/* 카드 아래 설명(note) — 카드 밖 아래(묶음 안 간격 8) · 글 시작은 제목과 같은 카드 안 줄 글 시작선 */
+.ds-listbox__note {
+  margin: 0;
+  padding-inline: calc(1px + var(--_lc-x)) 1px;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  color: var(--color-text-secondary);
+}
+/* 빈 목록 — 줄 자리에 같은 카드로 */
+.ds-list__empty {
+  padding: var(--spacing-xl) var(--_lc-x);
+}
