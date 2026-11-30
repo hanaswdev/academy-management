@@ -213,9 +213,11 @@ def _values(data, current=None):
             f.errors["guardian_phone"] = "미성년자는 보호자 연락처가 필요합니다."
         if not v["guardian_relation"]:
             f.errors["guardian_relation"] = "보호자와의 관계를 선택하세요."
-    if not v["privacy_agreed_at"]:
+    # 메시지 동의는 동의 링크에서 받는다(consent_service). 저장할 때는 "동의 대기"로 둔다.
+    in_person = v["privacy_agree_method"] != "message"
+    if in_person and not v["privacy_agreed_at"]:
         f.errors["privacy_agreed_at"] = "개인정보 수집・이용 동의가 필요합니다."
-    if a is not None and a < GUARDIAN_CONSENT_AGE and not v["guardian_consent_at"]:
+    if in_person and a is not None and a < GUARDIAN_CONSENT_AGE and not v["guardian_consent_at"]:
         f.errors["guardian_consent_at"] = "만 14세 미만은 법정대리인(보호자) 동의가 필요합니다."
     f.check()
     v["phone"] = _digits(v["phone"])
@@ -278,8 +280,13 @@ def create_member(branch_id, data):
             cur.execute("UPDATE ankle_breaker.counsels SET member_id = %s WHERE id = %s", (mid, v["counsel_id"]))
         r = _get(cur, branch_id, mid)
     out = {"member": _base(r), "sent": None}
-    if send_welcome and v["privacy_agree_method"] == "message":
-        out["sent"] = notify(branch_id, r, "MEMBER_WELCOME", {"동의링크": ""}, automatic=False, soft=True)
+    if send_welcome and v["privacy_agree_method"] == "message" and not r["privacy_agreed_at"]:
+        from services import consent_service
+
+        try:
+            out["sent"] = consent_service.send_request(branch_id, mid, soft=True)
+        except ApiError as e:
+            out["sent"] = {"error": e.message}
     return out
 
 
@@ -390,6 +397,8 @@ def get_member(branch_id, mid):
             (mid,),
         )
         rental_paid = cur.fetchone()["paid"]
+        from services import consent_service
+        consent = {"pending": consent_service.pending(r), "last_request": consent_service.last_request(cur, mid)}
     sums = [e for e in enrollments]
     status = member_status(sums)
     base = _base(r)
@@ -419,5 +428,6 @@ def get_member(branch_id, mid):
         "uniforms": uniforms,
         "shuttle_rides": shuttle_rides,  # 셔틀 실제 운행 기록(21), 캘린더 표시용
         "lessons": coach_students_service.member_lessons(mid),  # 레슨 상세 정보(24)
+        "consent": consent,  # 비대면 동의: 동의 대기 여부와 마지막 동의 요청
     })
     return base

@@ -18,6 +18,7 @@ from routes.members import bp as members_bp
 from routes.menus import bp as menus_bp
 from routes.messages import bp as messages_bp
 from routes.password import bp as password_bp
+from routes.consent import bp as consent_bp
 from routes.promotion import bp as promotion_bp
 from routes.rental import bp as rental_bp
 from routes.schedule import bp as schedule_bp
@@ -27,5 +28,5 @@ from routes.vehicle import bp as vehicle_bp
 
 
 def register_routes(app):
-    for bp in (health_bp, auth_bp, password_bp, branches_bp, menus_bp, menu_admin_bp, staff_bp, files_bp, vehicle_bp, courts_bp, facility_bp, schedule_bp, finance_bp, promotion_bp, messages_bp, rental_bp, competition_bp, classes_bp, members_bp, uniform_bp, coach_shuttle_bp, coach_facility_bp, coach_schedule_bp, coach_students_bp, coach_emergency_bp, dashboard_bp):
+    for bp in (health_bp, auth_bp, password_bp, consent_bp, branches_bp, menus_bp, menu_admin_bp, staff_bp, files_bp, vehicle_bp, courts_bp, facility_bp, schedule_bp, finance_bp, promotion_bp, messages_bp, rental_bp, competition_bp, classes_bp, members_bp, uniform_bp, coach_shuttle_bp, coach_facility_bp, coach_schedule_bp, coach_students_bp, coach_emergency_bp, dashboard_bp):
         app.register_blueprint(bp)

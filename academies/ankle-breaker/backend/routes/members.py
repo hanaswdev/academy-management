@@ -72,6 +72,14 @@ def update_member(mid):
     return success(member_svc.update_member(g.branch_id, mid, json_body()))
 
 
+@bp.post("/members/<int:mid>/consent-request")
+@menu_required(MEMBERS)
+def consent_request(mid):
+    from services import consent_service
+
+    return success(consent_service.send_request(g.branch_id, mid))
+
+
 @bp.put("/members/<int:mid>/channel")
 @menu_required(MEMBERS)
 def set_channel(mid):

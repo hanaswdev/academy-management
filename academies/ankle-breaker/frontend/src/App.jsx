@@ -17,6 +17,7 @@ import Sidebar from "./components/Sidebar";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { MenuProvider, useMenus } from "./context/MenuContext.jsx";
 import { useAuth } from "./hooks/useAuth";
+import AgreePage from "./pages/auth/AgreePage";
 import PasswordSetupPage from "./pages/auth/PasswordSetupPage";
 import BranchesPage from "./pages/branches/BranchesPage";
 import CourtsPage from "./pages/courts/CourtsPage";
@@ -199,6 +200,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/reset-password" element={<PasswordSetupPage />} />
+          <Route path="/agree/:code" element={<AgreePage />} />
           <Route path="/*" element={<ProtectedLayout />} />
         </Routes>
       </BrowserRouter>

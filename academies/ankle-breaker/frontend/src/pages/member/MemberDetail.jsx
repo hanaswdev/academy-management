@@ -238,6 +238,13 @@ function CalendarTab({ m, onMove }) {
 }
 
 /** 멤버 상세 (Drawer 안): 정보 / 캘린더 / 수강 / 이력 */
+/** 마지막 동의 요청 안내: 보낸 날짜, 만료 여부 */
+function consentRequestText(req) {
+  if (!req) return "아직 요청을 보내지 않았습니다.";
+  const expired = new Date(req.expires_at) < new Date();
+  return `${dt(req.sent_at)} 요청${expired ? " · 링크 만료" : ""}`;
+}
+
 export default function MemberDetail({ data, reload, onChanged }) {
   const toast = useToast();
   const [tab, setTab] = useState("info");
@@ -274,6 +281,16 @@ export default function MemberDetail({ data, reload, onChanged }) {
     try {
       for (const e of waiting) await api(`/api/member/enrollments/${e.id}/payment-message`, { method: "POST" });
       toast({ tone: "success", message: `결제 안내 ${waiting.length}건을 보냈습니다.` });
+    } catch (err) {
+      toast({ tone: "error", message: err.message });
+    }
+  };
+  const sendConsent = async () => {
+    try {
+      const { data } = await api(`/api/member/members/${m.id}/consent-request`, { method: "POST" });
+      if (data?.error) toast({ tone: "error", message: data.error });
+      else toast({ tone: "success", message: "동의 요청 알림톡을 보냈습니다." });
+      reload();
     } catch (err) {
       toast({ tone: "error", message: err.message });
     }
@@ -333,7 +350,22 @@ export default function MemberDetail({ data, reload, onChanged }) {
               { label: "가족", value: m.family.length ? m.family.map((f) => f.name).join(", ") : "-" },
               { label: "주소", value: m.address ? `${m.address}${m.address_detail ? ` ${m.address_detail}` : ""}` : "-" },
               { label: "가입 경로", value: SOURCES[m.source] ?? m.source ?? "-" },
-              { label: "개인정보 동의", value: m.privacy_agreed_at ? `${dt(m.privacy_agreed_at)} · ${AGREE_METHODS[m.privacy_agree_method] ?? "-"}` : "-" },
+              {
+                label: "개인정보 동의",
+                value: m.consent?.pending ? (
+                  <span className="mbr-inline">
+                    <span className="mbr-overdue">동의 대기</span>
+                    <span className="mbr-hint">{consentRequestText(m.consent.last_request)}</span>
+                    <Button variant="outline" size="sm" icon={LuSend} onClick={sendConsent}>
+                      {m.consent.last_request ? "동의 요청 다시 보내기" : "동의 요청 보내기"}
+                    </Button>
+                  </span>
+                ) : m.privacy_agreed_at ? (
+                  `${dt(m.privacy_agreed_at)} · ${AGREE_METHODS[m.privacy_agree_method] ?? "-"}`
+                ) : (
+                  "-"
+                ),
+              },
               { label: "보호자 동의", value: m.guardian_consent_at ? dt(m.guardian_consent_at) : "-" },
               { label: "마케팅 수신 동의", value: m.marketing_agreed_at ? dt(m.marketing_agreed_at) : "N" },
               {

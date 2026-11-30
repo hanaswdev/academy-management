@@ -170,7 +170,13 @@ export default function MemberFormModal({ member = null, prefill = null, onClose
           <SectionTitle title="동의와 채널 가입" />
           <Checkbox
             label="개인정보 수집・이용 동의 (필수)"
-            description={v.privacy_agreed_at ? `동의 ${dt(v.privacy_agreed_at)}` : "동의를 받은 뒤 체크합니다."}
+            description={
+              v.privacy_agreed_at
+                ? `동의 ${dt(v.privacy_agreed_at)}`
+                : v.privacy_agree_method === "message"
+                  ? "메시지 동의는 동의 링크에서 받으면 자동으로 기록됩니다."
+                  : "동의를 받은 뒤 체크합니다."
+            }
             checked={Boolean(v.privacy_agreed_at)}
             onChange={agree("privacy_agreed_at")}
           />
@@ -185,7 +191,13 @@ export default function MemberFormModal({ member = null, prefill = null, onClose
             <>
               <Checkbox
                 label="법정대리인(보호자) 동의"
-                description={v.guardian_consent_at ? `동의 ${dt(v.guardian_consent_at)}` : "만 14세 미만은 필수"}
+                description={
+                  v.guardian_consent_at
+                    ? `동의 ${dt(v.guardian_consent_at)}`
+                    : v.privacy_agree_method === "message"
+                      ? "만 14세 미만은 필수. 동의 링크에서 보호자가 함께 동의합니다."
+                      : "만 14세 미만은 필수"
+                }
                 checked={Boolean(v.guardian_consent_at)}
                 onChange={agree("guardian_consent_at")}
               />
@@ -205,7 +217,13 @@ export default function MemberFormModal({ member = null, prefill = null, onClose
             onChange={set("kakao_channel_joined")}
           />
           {!member && v.privacy_agree_method === "message" && (
-            <Checkbox label="가입・수신 동의 안내 알림톡 보내기" description="알림톡 '멤버 가입 / 수신 동의 안내'(MEMBER_WELCOME)" checked={sendWelcome} onChange={setSendWelcome} />
+            <Checkbox
+              label="동의 요청 알림톡 보내기"
+              description="동의 링크가 담긴 '멤버 가입 / 수신 동의 안내'(MEMBER_WELCOME)를 보냅니다. 링크는 14일 동안 쓸 수 있습니다."
+              checked={sendWelcome}
+              onChange={setSendWelcome}
+              disabled={Boolean(v.privacy_agreed_at)}
+            />
           )}
         </div>
         <TextField
