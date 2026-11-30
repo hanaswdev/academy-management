@@ -3,23 +3,11 @@ import { useParams } from "react-router-dom";
 import { Accordion, Banner, Button, Card, Checkbox, DescriptionList, EmptyState, Loading } from "../../design-system";
 import { GUARDIAN_TERMS, MARKETING_TERMS, PRIVACY_TERMS, REFUSE_NOTE } from "../../constants/consent";
 import { ApiError, api } from "../../utils/api";
+import { closeWindow } from "../../utils/closeWindow";
 import emblem from "../../assets/images/icon_ankle-breaker_mark.png";
 import "../LoginPage.css";
 import "./PasswordSetupPage.css";
 import "./AgreePage.css";
-
-/**
- * 창 닫기. 일반 브라우저는 스크립트가 연 창만 닫을 수 있고, 카카오톡 인앱 브라우저는 전용 주소로 닫는다.
- * 그래도 남아 있으면 직접 닫으라는 안내를 보여 준다.
- */
-function closeWindow(onStillOpen) {
-  if (/KAKAOTALK/i.test(navigator.userAgent)) {
-    window.location.href = "kakaotalk://inappbrowser/close";
-  } else {
-    window.close();
-  }
-  window.setTimeout(() => onStillOpen(true), 400);
-}
 
 /**
  * 비대면 동의 화면 — /agree/:code (19_MEMBERS.md "비대면 동의"). 로그인 없이 연다.

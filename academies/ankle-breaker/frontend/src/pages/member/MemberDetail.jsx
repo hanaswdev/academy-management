@@ -20,6 +20,7 @@ import {
   won,
 } from "../../constants/members";
 import { api } from "../../utils/api";
+import { formatDate } from "../../utils/format";
 import { MoveModal, PaymentModal, RefundModal, TrialModal } from "./EnrollmentModals";
 import EnrollModal from "./EnrollModal";
 import MemberFormModal from "./MemberFormModal";
@@ -100,6 +101,7 @@ function EnrollmentCard({ e, onAction, onMove }) {
     items.push({ label: "결제 확인", onClick: () => onAction("pay", e) });
     items.push({ label: "결제 안내 보내기", onClick: () => onAction("payment-message", e) });
   }
+  if (e.can_renew) items.push({ label: e.renewal ? "재등록 안내 다시 보내기" : "재등록 안내 보내기", onClick: () => onAction("renewal-message", e) });
   if (e.is_payer && e.status === "paid" && !e.is_trial) {
     items.push({ label: "결제 확인 취소", onClick: () => onAction("unpay", e) });
     items.push({ label: "환불", danger: true, onClick: () => onAction("refund", e) });
@@ -134,6 +136,7 @@ function EnrollmentCard({ e, onAction, onMove }) {
             {" · "}
             {e.paid_on ? `결제 ${e.paid_on} ${PAID_METHODS[e.paid_method] ?? ""}` : `결제 방법 ${PAYMENT_METHODS[e.payment_method] ?? "-"}`}
             {e.refund && ` · 환불 ${won(e.refund.refund_amount)} (${e.refund.refunded_on})`}
+            {e.renewal && ` · 재등록 안내 ${formatDate(e.renewal.sent_at)}${e.renewal.new_enrollment_id ? " (재등록 신청)" : ""}`}
           </p>
         )}
         <span>
@@ -267,6 +270,12 @@ export default function MemberDetail({ data, reload, onChanged }) {
       if (type === "payment-message") {
         await api(`/api/member/enrollments/${e.id}/payment-message`, { method: "POST" });
         toast({ tone: "success", message: "결제 안내를 보냈습니다." });
+        return;
+      }
+      if (type === "renewal-message") {
+        const { data } = await api(`/api/member/enrollments/${e.id}/renewal-message`, { method: "POST" });
+        sentToast(toast, data, "재등록 안내를 보냈습니다.");
+        reload();
         return;
       }
       if (type === "unpay") await api(`/api/member/enrollments/${e.id}/payment`, { method: "DELETE" });

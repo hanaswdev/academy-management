@@ -7,6 +7,7 @@ from handler.response_handler import ApiError, created, success
 from services import counsel_service as counsel_svc
 from services import enrollment_service as enr_svc
 from services import member_service as member_svc
+from services import renewal_service
 from utils.validators import json_body
 
 bp = Blueprint("members", __name__, url_prefix="/api/member")
@@ -139,6 +140,12 @@ def undo_payment(eid):
 @menu_required(MEMBERS)
 def payment_message(eid):
     return success(enr_svc.payment_message(g.branch_id, eid))
+
+
+@bp.post("/enrollments/<int:eid>/renewal-message")
+@menu_required(MEMBERS)
+def renewal_message(eid):
+    return success(renewal_service.send(g.branch_id, eid))
 
 
 @bp.post("/enrollments/<int:eid>/cancel")

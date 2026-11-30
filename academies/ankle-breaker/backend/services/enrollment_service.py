@@ -288,7 +288,18 @@ def member_enrollments(cur, branch_id, mid):
     ens = cur.fetchall()
     rows = _rows_by_enrollment(cur, [e["id"] for e in ens])
     now = kst_now()
-    return [_enrollment_out(cur, e, rows.get(e["id"], []), now) for e in ens]
+    from services import renewal_service
+
+    renewals = renewal_service.last_requests(cur, [e["id"] for e in ens])
+    out = []
+    for e in ens:
+        x = _enrollment_out(cur, e, rows.get(e["id"], []), now)
+        # 재등록 안내: 대표 등록, 입금대기・결제완료, 마지막 수업일이 아직 안 지남(19 "결제로 재등록")
+        x["can_renew"] = (x["is_payer"] and not e["is_trial"] and x["status"] in ("waiting_payment", "paid")
+                          and bool(x["end_date"]) and x["end_date"] >= _d(kst_today()))
+        x["renewal"] = renewals.get(e["id"])
+        out.append(x)
+    return out
 
 
 def member_totals(cur, mid):
@@ -754,7 +765,9 @@ def _counsel_status(cur, member_id, status):
     )
 
 
-def create_enrollment(branch_id, mid, data):
+def create_enrollment(branch_id, mid, data, send_payment=True, before_save=None):
+    """수강 등록. send_payment=False면 온라인 결제 안내를 보내지 않는다(결제로 재등록: 링크 화면에서 바로 결제).
+    before_save(cur, v)는 같은 트랜잭션에서 저장 직전에 부른다(재등록 금액 확인)."""
     from services import class_schedule_service as sched
 
     with get_db() as cur:
@@ -773,6 +786,8 @@ def create_enrollment(branch_id, mid, data):
             if cap is not None and any(counts.get(i, 0) >= cap for i in ids):
                 raise ApiError(409, "CONFLICT", "그 사이 정원이 찬 날짜가 있습니다. 날짜를 다시 고르세요.")
             days = [(s["id"], s["date"]) for s in v["sessions"]]
+            if before_save:
+                before_save(cur, v)
         else:
             days = []
             for p in v["slots"]:
@@ -798,7 +813,7 @@ def create_enrollment(branch_id, mid, data):
         for member_id in [mid] + v["co_member_ids"]:
             _counsel_status(cur, member_id, "registered")
     sent = None
-    if v["payment_method"] == "online":
+    if v["payment_method"] == "online" and send_payment:
         sent = _payment_message(branch_id, payer, automatic=True)
     return {"enrollment_id": payer, "sent": sent, "age_warning": v["age_warning"], "slot_warnings": v.get("slot_warnings", [])}
 

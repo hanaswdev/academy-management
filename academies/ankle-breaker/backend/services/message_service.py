@@ -345,6 +345,17 @@ def _update_log(cur, log_id, **v):
     )
 
 
+def _bms_buttons(buttons):
+    """브랜드 메시지(자유형) 버튼: kakaoOptions.bms.buttons, 웹 링크(WL)만. 텍스트형 버튼 이름은 14자까지."""
+    out = []
+    for b in buttons or []:
+        url = b.get("url_mobile") or ""
+        if not url.startswith(("http://", "https://")):
+            continue
+        out.append({"name": (b.get("name") or "")[:14], "linkType": "WL", "linkMobile": url, "linkPc": b.get("url_pc") or url})
+    return out
+
+
 def _payload(t, creds, phone, text, values, buttons):
     """솔라피 메시지 한 건"""
     if t["channel"] == "ata":
@@ -357,9 +368,13 @@ def _payload(t, creds, phone, text, values, buttons):
         }
         return msg, "ata"
     if t["channel"] == "bms":
+        bms = {"targeting": t["targeting"], "chatBubbleType": "TEXT"}
+        links = _bms_buttons(buttons)
+        if links:
+            bms["buttons"] = links
         return {
             "to": phone, "from": creds["sender"], "type": "BMS_FREE", "text": text,
-            "kakaoOptions": {"pfId": creds["pf_id"], "bms": {"targeting": t["targeting"], "chatBubbleType": "TEXT"}},
+            "kakaoOptions": {"pfId": creds["pf_id"], "bms": bms},
         }, "bms"
     lms = _is_lms(text)
     return {"to": phone, "from": creds["sender"], "type": "LMS" if lms else "SMS", "text": text,
