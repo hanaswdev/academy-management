@@ -1,36 +1,33 @@
 import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
-import { Banner, Button, DatePicker, Dropdown, List, ListItem, Menu, Modal, Tabs, TextField, TimePicker, nfc, useToast } from "../../design-system";
+import { Banner, Button, Dropdown, List, ListItem, Menu, Modal, TextField, nfc, useToast } from "../../design-system";
 import AddressField from "../../components/AddressField";
 import { useApiData } from "../../hooks/useApiData";
 import { api } from "../../utils/api";
-import { DIRECTION_ITEMS, WEEKDAY_OPTIONS, place, useSubmit } from "../coach/ShuttleUtils";
+import { place, useSubmit } from "../coach/ShuttleUtils";
 
-/** 셔틀 등록 추가・수정: 요일, 등원/귀가, 시간, 위치(+세부 주소), 기간, 메모 */
-function RegistrationForm({ member, reg, onClose, onSaved }) {
+/** 셔틀 등록 추가・수정: 수강 중인 그룹 수업 + 픽업 위치(+세부 주소) + 메모. 요일・시간・기간은 수강 회차에서 온다 */
+function RegistrationForm({ member, reg, classes, onClose, onSaved }) {
+  const free = classes.filter((c) => !c.registered || c.value === reg?.group_class_id);
   const [v, setV] = useState(() => ({
-    weekday: String(reg?.weekday ?? 1),
-    direction: reg?.direction ?? "pickup",
-    ride_time: reg?.ride_time ?? "",
-    // 새 등록은 멤버 주소를 기본 위치로 (19 주소 = 셔틀 픽업・드롭 위치 기본값)
+    group_class_id: String(reg?.group_class_id ?? (free.length === 1 ? free[0].value : "")),
+    // 새 등록은 멤버 주소를 기본 픽업 위치로 (19 주소 = 셔틀 픽업 위치 기본값)
     location: reg?.location ?? member.address ?? "",
     location_detail: reg?.location_detail ?? (reg ? "" : member.address_detail ?? ""),
-    start_date: reg?.start_date ?? "",
-    end_date: reg?.end_date ?? "",
     memo: reg?.memo ?? "",
   }));
   const [s, run] = useSubmit(onSaved);
   const set = (k) => (val) => setV((o) => ({ ...o, [k]: val ?? "" }));
+  const options = free.map((c) => ({ value: String(c.value), label: c.label, description: c.times }));
+  if (reg && !options.some((o) => o.value === String(reg.group_class_id))) {
+    options.unshift({ value: String(reg.group_class_id), label: reg.class_name, description: "수강 종료" });
+  }
   const save = () =>
     run(async () => {
       const body = {
-        ...v,
-        weekday: Number(v.weekday),
-        ride_time: v.ride_time || null,
+        group_class_id: v.group_class_id ? Number(v.group_class_id) : null,
         location: nfc(v.location.trim()),
         location_detail: nfc(v.location_detail.trim()) || null,
-        start_date: v.start_date || null,
-        end_date: v.end_date || null,
         memo: nfc(v.memo.trim()) || null,
       };
       const path = reg ? `/api/coach/shuttle/registrations/${reg.id}` : `/api/coach/shuttle/members/${member.id}/registrations`;
@@ -50,16 +47,17 @@ function RegistrationForm({ member, reg, onClose, onSaved }) {
     >
       <div className="ds-stack">
         {s.error && <Banner tone="error" title={s.error} />}
-        <div className="mbr-form-row">
-          <Dropdown label="요일" required options={WEEKDAY_OPTIONS} value={v.weekday} onChange={set("weekday")} error={s.errors.weekday} />
-          <TimePicker label="시간" required value={v.ride_time} onChange={set("ride_time")} minuteStep={5} error={s.errors.ride_time} />
-        </div>
-        <div className="ds-field">
-          <span className="ds-field__label">구분</span>
-          <Tabs variant="segment" label="구분" items={DIRECTION_ITEMS} value={v.direction} onChange={set("direction")} />
-        </div>
+        <Dropdown
+          label="수업"
+          required
+          placeholder="수업 선택"
+          options={options}
+          value={v.group_class_id}
+          onChange={set("group_class_id")}
+          error={s.errors.group_class_id}
+        />
         <AddressField
-          label={v.direction === "pickup" ? "픽업 위치" : "드롭 위치"}
+          label="픽업 위치"
           address={v.location}
           detail={v.location_detail}
           onAddressChange={set("location")}
@@ -68,28 +66,26 @@ function RegistrationForm({ member, reg, onClose, onSaved }) {
           detailError={s.errors.location_detail}
           required
         />
-        <div className="mbr-form-row">
-          <DatePicker label="시작일" value={v.start_date} onChange={set("start_date")} error={s.errors.start_date} />
-          <DatePicker label="종료일" value={v.end_date} onChange={set("end_date")} min={v.start_date || undefined} error={s.errors.end_date} />
-        </div>
-        <TextField label="메모" value={v.memo} onValueChange={set("memo")} limit={255} placeholder="예: 정문 앞 하차" />
-        <p className="mbr-hint">기간을 비우면 계속 이용합니다. 운행 배정은 셔틀 화면의 운행 관리에서 합니다. 요일・구분을 바꾸면 운행 배정이 풀립니다.</p>
+        <TextField label="메모" value={v.memo} onValueChange={set("memo")} limit={255} placeholder="예: 아파트 정문 앞" />
+        <p className="mbr-hint">요일・시간・기간은 수강 회차를 따릅니다. 보강・이월・휴강도 자동으로 반영되고, 수업 담당 코치가 수업 전에 데리러 갑니다.</p>
       </div>
     </Modal>
   );
 }
 
-/** 멤버 상세 > 정보: 셔틀 등록(요일별 등원・귀가) */
+/** 멤버 상세 > 정보: 셔틀 등록(수업별 등원 픽업) */
 export default function MemberShuttle({ member, onChanged }) {
   const toast = useToast();
   const res = useApiData(`/api/coach/shuttle/members/${member.id}/registrations`);
   const [editing, setEditing] = useState(null); // {} = 새 등록
   const items = res.data?.items ?? [];
+  const classes = res.data?.classes ?? [];
+  const canAdd = classes.some((c) => !c.registered);
 
   const remove = async (r) => {
     const ok = await Modal.confirm({
       title: "셔틀 등록 삭제",
-      description: `${r.weekday_label}요일 ${r.direction_label} ${r.ride_time} — 운행 배정도 함께 풀립니다.`,
+      description: `${r.class_name} 셔틀 — 지난 운행 기록은 남습니다.`,
       confirmTone: "error",
       confirmProps: { children: "삭제" },
     });
@@ -111,21 +107,21 @@ export default function MemberShuttle({ member, onChanged }) {
         variant="card"
         title="셔틀"
         actions={
-          <Button variant="secondary" size="sm" icon={LuPlus} onClick={() => setEditing({})}>
+          <Button variant="secondary" size="sm" icon={LuPlus} disabled={!canAdd} onClick={() => setEditing({})}>
             셔틀 등록
           </Button>
         }
         empty={<p className="mbr-hint">{res.data ? "셔틀 등록이 없습니다." : "불러오는 중…"}</p>}
-        note={res.data && !res.data.assignable ? "수강 중(체험 포함)인 멤버만 운행에 배정됩니다." : undefined}
+        note={res.data && !classes.length ? "수강 중인 그룹 수업이 있어야 셔틀을 등록할 수 있습니다." : undefined}
       >
         {items.map((r) => (
           <ListItem
             key={r.id}
-            title={`${r.weekday_label} · ${r.direction_label} ${r.ride_time}`}
-            meta={r.route ? `${r.route.depart_time} 운행${r.route.is_active ? "" : "(사용 안 함)"}` : "운행 미배정"}
+            title={r.class_name}
+            meta={r.times ?? "수강 종료"}
             subtitle={[
               place(r.location, r.location_detail),
-              r.start_date || r.end_date ? `${r.start_date ?? ""} ~ ${r.end_date ?? ""}` : null,
+              r.next_date ? `다음 ${r.next_date} · ${r.session_count}회 남음` : "남은 수업 없음",
               r.memo,
             ]
               .filter(Boolean)
@@ -146,6 +142,7 @@ export default function MemberShuttle({ member, onChanged }) {
         <RegistrationForm
           member={member}
           reg={editing.id ? editing : null}
+          classes={classes}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);

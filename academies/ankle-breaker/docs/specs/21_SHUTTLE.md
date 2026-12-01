@@ -4,7 +4,7 @@
 
 코치(운전자・동승자)가 셔틀 운행에 필요한 정보를 보고 기록한다. 지점마다 따로 관리하며 **모바일 우선**으로 만든다.
 
-- 셔틀 이용 학생 조회 (수강 등록의 셔틀 등록, 19_MEMBERS.md)
+- 셔틀 이용 학생 조회 (멤버의 수업별 셔틀 등록, 19_MEMBERS.md)
 - 운행 시 탑승・하차 확인
 - 안전수칙 조회 (/vehicle/management, 04_VEHICLE.md)
 - 차량 점검 체크리스트 체크 (04_VEHICLE.md의 정비 항목)
@@ -15,17 +15,21 @@
 
 화면은 "운행", "안전수칙", "차량 점검", "정비 일정", "정비업체" 탭으로 나눈다.
 
-### 운행 (셔틀 일정)
+### 운행 (셔틀 일정) — 수업 연결 (2026-12-01 결정)
 
-- 주간 캘린더로 셔틀 일정을 보여준다. 오늘이 기본이다.
-- 셔틀 일정은 수강 등록할 때 입력한 셔틀 등록(요일, 시간, 픽업 위치, 드롭 위치)을 모아서 만든다.
-- 운행(노선)은 **차량 + 요일 + 출발 시간** 단위다. 매니저가 운행을 만들고, 셔틀 등록 학생을 운행에 배정하고, 정류장 순서를 정한다.
-- 운행을 누르면 탑승 학생 목록이 정류장 순서대로 나온다: 이름, 픽업/드롭 위치, 보호자 연락처(전화 버튼).
-- 운행 인원이 차량 승차정원(04)을 넘으면 경고한다.
+앵클브레이커는 전담 셔틀 기사가 없고, **코치가 자기 수업 전에 학생을 학원으로 데려온다(등원만)**. 그래서 셔틀은 수업에 붙인다.
 
-| 요일 | 출발 | 차량 | 운전자 | 동승자 | 구분 | 정류장 | 학생 |
-|---|---|---|---|---|---|---|---|
-| 화 | 15:30 | 75로4857 | {코치} | {코치} | 등원(픽업) | 나곡초 정문 → 효성해링톤 후문 | 3명 |
+- **셔틀 등록**(멤버 상세 > 정보 > 셔틀): 수강 중인 그룹 수업 선택 + 픽업 위치(+세부 주소, 기본값은 멤버 주소) + 메모. 요일・시간・시작일・종료일은 입력하지 않는다. 한 멤버는 한 수업에 한 번만 등록한다. 개인 레슨은 대상이 아니다.
+- **운행 = 셔틀 학생이 있는 수업 회차 하나.** 학생은 그 회차에 실제 수강이 잡힌 멤버 중 그 수업으로 셔틀 등록한 멤버다. 보강・이월로 옮긴 회차를 따라가고, 휴강한 회차와 수강이 끝난 뒤는 빠진다. 재등록으로 수강이 이어지면 다시 등록하지 않아도 된다.
+- **운전자 = 그 회차의 담당 코치**(운행 시작 때 기록). 동승자는 없다.
+- **차량**: 지점의 셔틀용 차량(없으면 전체 차량)이 한 대면 자동으로 쓰고, 여러 대면 운행 시작 때 고른다. 탑승 인원이 승차정원을 넘으면 경고만 한다.
+- 주간 띠로 보여 주고 오늘이 기본이다. **코치는 자기 수업의 운행만, 원장・매니저는 지점 전체**를 본다(내 운행 먼저).
+- 운행을 누르면 학생 목록(셔틀 등록 순서): 이름, 픽업 위치, 보호자 연락처, 전화 버튼(미성년은 보호자, 성인은 본인 먼저).
+- 노선・정류장・배정(매니저의 운행 관리)은 없앴다.
+
+| 날짜 | 수업 | 코치(운전) | 차량 | 픽업 위치 | 학생 |
+|---|---|---|---|---|---|
+| 12-02(화) | 16:00 초등반-저학년 | {코치} | 75로4857 | 나곡초 정문 · 효성해링톤 후문 | 3명 |
 
 #### 탑승・하차 확인
 
@@ -63,14 +67,22 @@
 
 | 테이블 | 주요 컬럼 |
 |---|---|
-| `shuttle_routes` | branch_id, vehicle_id, weekday, depart_time, direction(pickup/drop), driver_id, assistant_id, is_active |
-| `shuttle_route_stops` | route_id, seq, location, shuttle_registration_id |
-| `shuttle_runs` | route_id, run_date, safety_checked_at, started_at, ended_at, inside_checked_at, driver_id |
+| `shuttle_registrations` | branch_id, member_id, group_class_id(UNIQUE member+class), location, location_detail, memo |
+| `shuttle_runs` | session_id(UNIQUE, class_sessions), run_date, vehicle_id, driver_id, safety_checked_at, started_at, ended_at, inside_checked_at |
 | `shuttle_run_riders` | run_id, member_id, boarded_at, dropped_at, status(boarded/dropped/absent) |
 | `vehicle_daily_checks` | vehicle_id, item_id, check_date, period_key, result(ok/issue), mileage, note, photo_file_id, checked_by |
 | `schedule_events` | (29) type=`vehicle_maintenance`, vehicle_id, item_ids |
 
-## 구현 메모 (2026-11-27)
+## 구현 메모 (2026-12-01, 수업 연결)
+
+- `sql/33_shuttle_by_class.sql`: 셔틀 등록에 `group_class_id`를 넣고 요일・구분・시간・기간을 뺐다(기존 등록은 수강 중인 그룹 수업으로 옮김). `shuttle_runs`는 `route_id` 대신 `session_id`・`vehicle_id`. `shuttle_routes`・`shuttle_route_stops`・`shuttle_stop_riders`는 지웠다.
+- API(`/api/coach/shuttle`): `GET /week?start=`, `GET /runs/<session_id>`, `POST /runs/<session_id>/safety|start|end`, `POST /runs/<session_id>/riders/<member_id>`. start 본문 `vehicle_id`(차량이 여럿일 때). 등록은 `members/<mid>/registrations`(응답 `classes` = 등록할 수 있는 수업), `registrations/<id>`.
+- 운행 학생: `enrollment_sessions.status = 'active'`, 수강 등록 상태 입금대기・결제완료・수강완료. 운행 기록이 있으면 학생이 빠져도 "수업에서 빠짐"으로 남는다.
+- 하차 알림 `SHUTTLE_DROPPED`의 장소는 늘 "학원". 휴원은 수업 시작 시각으로 판단한다.
+- 다른 기능용 `coach_runs`(코치 일정 23: "셔틀 등원 · 수업명", 수업 시작 시각), `riders_on`(긴급 25・운영현황 30: `title`), `member_rides`(멤버 캘린더 19).
+- 테스트: `sht.py`(39개).
+
+## 구현 메모 (2026-11-27, 노선 방식 — 2026-12-01 수업 연결로 대체)
 
 - 테이블(`sql/24_shuttle.sql`): `shuttle_registrations`(멤버별 요일・등원/귀가・시간・위치+세부 주소・기간・메모), `shuttle_routes`(차량+요일+출발 시간+구분+운전자・동승자), `shuttle_route_stops`(순서・위치+세부 주소), `shuttle_stop_riders`(정류장↔셔틀 등록, 한 등록은 한 운행에만), `shuttle_runs`・`shuttle_run_riders`(날짜별 기록: 안전수칙 확인・출발・잔류 아동 확인・종료, 학생별 탑승/하차/미탑승 시각・처리자・위치), `vehicle_daily_checks`(period_key로 기간당 1행, 이상 있음 `result=issue` + `resolved_at` — 운영현황 30이 읽을 값), `shuttle_maintenance_done`(정비 일정 회차 → 정비 이력).
 - 셔틀 등록은 멤버 상세(정보 탭) "셔틀"에서 한다(`pages/member/MemberShuttle.jsx`, API는 `/api/coach/shuttle/...registrations`, 메뉴 member_members 또는 coach_shuttle). 새 등록의 위치 기본값은 멤버 주소. 요일・구분을 바꾸면 운행 배정이 풀린다. 멤버 목록・상세의 "셔틀 여부"는 종료일이 지나지 않은 등록이 있으면 Y(수업중일 때만 표시).

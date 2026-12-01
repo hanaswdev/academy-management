@@ -1,16 +1,14 @@
 import { useState } from "react";
-import { LuSettings2 } from "react-icons/lu";
-import { Banner, Button, EmptyState, List, ListItem, PeriodNav, SectionTitle, SkeletonPreset, Status, Tag } from "../../design-system";
+import { Banner, EmptyState, List, ListItem, PeriodNav, SectionTitle, SkeletonPreset, Status, Tag } from "../../design-system";
 import { useApiData } from "../../hooks/useApiData";
-import ShuttleRouteManager from "./ShuttleRouteManager";
 import ShuttleRunDetail from "./ShuttleRunDetail";
 import { RUN_STATUS_TONES, WEEKDAY_LABELS, addDays, monday } from "./ShuttleUtils";
 
-/** 운행 탭: 주간 띠(오늘 기본) → 그날 운행(내 운행 먼저) → 운행 상세. 원장・매니저는 운행 관리 */
+/** 운행 탭: 주간 띠(오늘 기본) → 그날 운행(내 운행 먼저) → 운행 상세.
+ *  운행 = 셔틀 학생이 있는 수업 회차(수업 전 등원). 코치는 본인 수업만, 원장・매니저는 전체 */
 export default function ShuttleRunsTab({ options }) {
   const [day, setDay] = useState(options.today);
-  const [open, setOpen] = useState(null); // {route_id, date}
-  const [manage, setManage] = useState(false);
+  const [open, setOpen] = useState(null); // 수업 회차 id
   const start = monday(day);
   const res = useApiData(`/api/coach/shuttle/week?start=${start}`);
   const days = res.data?.days ?? [];
@@ -20,11 +18,6 @@ export default function ShuttleRunsTab({ options }) {
     <div className="ds-stack ds-stack--card">
       <div className="mbr-toolbar">
         <PeriodNav label="주 선택" mode="week" weekStart="mon" value={start} onChange={(v) => setDay(v === monday(options.today) ? options.today : v)} today />
-        {options.is_manager && (
-          <Button variant="outline" icon={LuSettings2} onClick={() => setManage(true)}>
-            운행 관리
-          </Button>
-        )}
       </div>
       <div className="shu-week" role="group" aria-label="요일 선택">
         {Array.from({ length: 7 }, (_, i) => addDays(start, i)).map((d, i) => {
@@ -45,16 +38,19 @@ export default function ShuttleRunsTab({ options }) {
         {!res.data && !res.error ? (
           <SkeletonPreset preset="list" rows={3} />
         ) : (
-          <List variant="cards" empty={<EmptyState size="sm" title="이 날짜에 운행이 없습니다." description={options.is_manager ? "운행 관리에서 운행을 만듭니다." : undefined} />}>
+          <List
+            variant="cards"
+            empty={<EmptyState size="sm" title="이 날짜에 셔틀 운행이 없습니다." description="멤버 상세에서 수업에 셔틀을 등록하면 그 수업 회차가 운행으로 나옵니다." />}
+          >
             {runs.map((r) => (
               <ListItem
                 key={r.id}
-                title={`${r.depart_time} ${r.direction_label} · ${r.vehicle_label}`}
+                title={`${r.class_time} 수업 · ${r.class_name}`}
                 meta={`${r.rider_count}명`}
-                subtitle={[r.closure && `휴원: ${r.closure}`, r.stops_text || "정류장 없음", [r.driver_name && `운전 ${r.driver_name}`, r.assistant_name && `동승 ${r.assistant_name}`].filter(Boolean).join(" · ")].filter(Boolean).join(" · ")}
+                subtitle={[r.closure && `휴원: ${r.closure}`, r.locations_text, r.driver_name && `코치 ${r.driver_name}`, r.vehicle_label].filter(Boolean).join(" · ")}
                 subMeta={r.closure ? <Status tone="gray">휴원</Status> : <Status tone={RUN_STATUS_TONES[r.run_status]}>{r.run_status_label}</Status>}
                 chevron
-                onClick={() => setOpen({ route_id: r.id, date: r.date })}
+                onClick={() => setOpen(r.id)}
               >
                 {(r.mine || r.warning) && (
                   <span className="shu-inline">
@@ -67,16 +63,7 @@ export default function ShuttleRunsTab({ options }) {
           </List>
         )}
       </div>
-      {open && <ShuttleRunDetail routeId={open.route_id} date={open.date} today={options.today} onClose={() => setOpen(null)} onChanged={res.reload} />}
-      {manage && (
-        <ShuttleRouteManager
-          options={options}
-          onClose={() => {
-            setManage(false);
-            res.reload();
-          }}
-        />
-      )}
+      {open && <ShuttleRunDetail sessionId={open} options={options} onClose={() => setOpen(null)} onChanged={res.reload} />}
     </div>
   );
 }

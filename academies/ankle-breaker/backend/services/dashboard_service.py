@@ -379,8 +379,8 @@ def today_items(branch_id, all_branches=False):
             from services import shuttle_service
 
             for r in shuttle_service.riders_on(b, today):
-                items.append({"key": f"shuttle:{r['route_id']}", "kind": "shuttle", "title": f"{r['direction_label']} · {r['vehicle_label']}",
-                              "sub": f"학생 {len(r['riders'])}명", "start_time": r["depart_time"], "end_time": None, "all_day": False,
+                items.append({"key": f"shuttle:{r['session_id']}", "kind": "shuttle", "title": f"셔틀 등원 · {r['class_name']}",
+                              "sub": f"{r['driver_name']} · 학생 {len(r['riders'])}명", "start_time": r["class_time"], "end_time": None, "all_day": False,
                               "link": "/coach/shuttle", "branch_name": names.get(b)})
         except Exception:
             log.exception("dashboard shuttle failed")

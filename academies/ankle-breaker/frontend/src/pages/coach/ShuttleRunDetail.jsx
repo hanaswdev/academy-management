@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LuPhone, LuUndo2 } from "react-icons/lu";
-import { Banner, Button, Checkbox, EmptyState, List, ListItem, SkeletonPreset, Status, Switch, Tag, useToast } from "../../design-system";
+import { Banner, Button, Checkbox, Dropdown, EmptyState, List, ListItem, SkeletonPreset, Status, Switch, Tag, useToast } from "../../design-system";
 import { useApiData } from "../../hooks/useApiData";
 import { api } from "../../utils/api";
 import { RulesList } from "./ShuttleInfoTabs";
@@ -78,16 +78,19 @@ function RiderActions({ x, busy, onAct }) {
   return [undo];
 }
 
-/** 운행 상세: 정류장 순서대로 학생, 안전수칙 확인 → 운행 시작 → 탑승・하차・미탑승 → 운행 종료 */
-export default function ShuttleRunDetail({ routeId, date, today, onClose, onChanged }) {
+/** 운행 상세(수업 회차 하나 = 수업 전 등원): 학생 목록, 안전수칙 확인 → 운행 시작 → 탑승・하차・미탑승 → 운행 종료 */
+export default function ShuttleRunDetail({ sessionId, options, onClose, onChanged }) {
   const toast = useToast();
-  const path = `/api/coach/shuttle/routes/${routeId}/runs/${date}`;
+  const path = `/api/coach/shuttle/runs/${sessionId}`;
   const res = useApiData(path);
   const [override, setOverride] = useState(null);
   const [dialog, setDialog] = useState(null); // safety | end
   const [notify, setNotify] = useState(false);
   const [busy, setBusy] = useState(null);
+  const [vehicleId, setVehicleId] = useState("");
   const data = override ?? res.data;
+  const date = data?.date;
+  const today = options.today;
 
   const update = (d, msg) => {
     setOverride(d);
@@ -98,7 +101,8 @@ export default function ShuttleRunDetail({ routeId, date, today, onClose, onChan
   const start = async () => {
     setBusy("start");
     try {
-      update((await api(`${path}/start`, { method: "POST" })).data, "운행을 시작했습니다.");
+      const body = data.need_vehicle ? { vehicle_id: vehicleId ? Number(vehicleId) : null } : {};
+      update((await api(`${path}/start`, { method: "POST", body })).data, "운행을 시작했습니다.");
     } catch (err) {
       toast({ tone: "error", message: err.message });
     }
@@ -116,15 +120,15 @@ export default function ShuttleRunDetail({ routeId, date, today, onClose, onChan
     setBusy(null);
   };
 
-  const title = data ? `${data.depart_time} ${data.direction_label} · ${data.vehicle_label}` : "운행";
+  const title = data ? `${data.class_time} 수업 · ${data.class_name}` : "운행";
   const running = data?.run_status === "running";
-  const count = data ? data.stops.reduce((n, s) => n + s.riders.length, 0) : 0;
-  const counts = data
-    ? ["boarded", "dropped", "absent"].map((k) => data.stops.reduce((n, s) => n + s.riders.filter((x) => x.status === k).length, 0))
-    : [0, 0, 0];
+  const riders = data?.riders ?? [];
+  const count = riders.filter((x) => !x.removed).length;
+  const counts = ["boarded", "dropped", "absent"].map((k) => riders.filter((x) => x.status === k).length);
+  const vehicleOptions = options.vehicles.map((v) => ({ value: String(v.id), label: v.label, description: v.seats ? `${v.seats}인승` : undefined }));
 
   return (
-    <ShuttlePanel title={title} description={`${date} · ${data?.weekday_label ?? ""}요일`} onClose={onClose} size="lg">
+    <ShuttlePanel title={title} description={data ? `${date} (${data.weekday_label}) · 셔틀 ${data.direction_label}` : undefined} onClose={onClose} size="lg">
       {res.error && <Banner tone="error" title={res.error} action={{ label: "다시 시도", onClick: res.reload }} />}
       {!data && !res.error && <SkeletonPreset preset="list" rows={4} />}
       {data && (
@@ -134,7 +138,7 @@ export default function ShuttleRunDetail({ routeId, date, today, onClose, onChan
               <Status tone={RUN_STATUS_TONES[data.run_status]}>{data.run_status_label}</Status>
               {data.mine && <Tag size="sm" tone="primary">내 운행</Tag>}
               <span className="shu-hint">
-                {[data.driver_name && `운전 ${data.driver_name}`, data.assistant_name && `동승 ${data.assistant_name}`, `학생 ${count}명`, data.seats && `정원 ${data.seats}명`]
+                {[data.driver_name && `코치 ${data.driver_name}`, data.vehicle_label, `학생 ${count}명`, data.seats && `정원 ${data.seats}명`]
                   .filter(Boolean)
                   .join(" · ")}
               </span>
@@ -157,6 +161,7 @@ export default function ShuttleRunDetail({ routeId, date, today, onClose, onChan
 
           {data.closure && <Banner tone="info" title="휴원일이라 운행하지 않습니다." description={`학원일정: ${data.closure}. 운행하려면 학원일정에서 휴원을 지우거나 시간을 바꾸세요.`} />}
           {!data.closure &&
+            !data.cancelled &&
             data.run_status === "planned" &&
             (date > today ? (
               <p className="shu-hint">운행 날짜가 되면 안전수칙 확인과 운행 시작을 할 수 있습니다.</p>
@@ -165,8 +170,12 @@ export default function ShuttleRunDetail({ routeId, date, today, onClose, onChan
                 안전수칙 확인
               </Button>
             ))}
+          {data.cancelled && data.run_status !== "running" && data.run_status !== "ended" && <Banner tone="info" title="휴강한 수업이라 운행하지 않습니다." />}
+          {data.run_status === "ready" && !data.closure && data.need_vehicle && (
+            <Dropdown label="차량" required placeholder="운행할 차량 선택" options={vehicleOptions} value={vehicleId} onChange={(v) => setVehicleId(v ?? "")} />
+          )}
           {data.run_status === "ready" && !data.closure && (
-            <Button variant="primary" size="lg" fullWidth loading={busy === "start"} onClick={start}>
+            <Button variant="primary" size="lg" fullWidth loading={busy === "start"} disabled={data.need_vehicle && !vehicleId} onClick={start}>
               운행 시작
             </Button>
           )}
@@ -174,42 +183,35 @@ export default function ShuttleRunDetail({ routeId, date, today, onClose, onChan
             <Switch checked={notify} onChange={setNotify} label="하차 알림 보내기" description="하차를 누르면 보호자에게 하차 알림(SHUTTLE_DROPPED)을 보냅니다." />
           )}
 
-          {data.stops.length === 0 && <EmptyState size="sm" title="정류장이 없습니다." description="운행 관리에서 정류장과 학생을 배정합니다." />}
-          {data.stops.map((s) => (
-            <List key={s.id ?? "extra"} variant="card" title={s.seq ? `${s.seq}. ${place(s.location, s.location_detail)}` : s.location}>
-              {s.riders.length === 0 && <ListItem title={<span className="shu-hint">배정된 학생 없음</span>} />}
-              {s.riders.map((x) => {
-                const phone = x.guardian_phone || x.phone;
-                return (
-                  <ListItem
-                    key={x.member_id}
-                    title={x.name}
-                    meta={x.ride_time ?? undefined}
-                    subtitle={[
-                      x.guardian_phone ? `보호자${x.guardian_name ? ` ${x.guardian_name}` : ""} ${tel(x.guardian_phone)}` : x.phone ? `본인 ${tel(x.phone)}` : null,
-                      place(x.location, x.location_detail) !== place(s.location, s.location_detail) ? place(x.location, x.location_detail) : null,
-                      x.memo,
-                      riderTimes(x),
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    trailing={
-                      <span className="shu-inline">
-                        {x.status && <Status tone={RIDER_TONES[x.status]}>{x.status_label}</Status>}
-                        {phone && <Button variant="outline" icon={LuPhone} iconPosition="only" href={`tel:${phone}`} aria-label={`${x.name} 보호자 전화`} />}
-                      </span>
-                    }
-                  >
-                    {running && (
-                      <span className="shu-actions">
-                        <RiderActions x={x} busy={busy} onAct={act} />
-                      </span>
-                    )}
-                  </ListItem>
-                );
-              })}
-            </List>
-          ))}
+          <List variant="card" title={`학생 ${count}명`} empty={<EmptyState size="sm" title="셔틀 학생이 없습니다." description="이 회차에 수강이 잡힌 셔틀 등록 학생이 없습니다." />}>
+            {riders.map((x) => (
+              <ListItem
+                key={x.member_id}
+                title={x.name}
+                subtitle={[
+                  place(x.location, x.location_detail),
+                  x.guardian_phone ? `보호자${x.guardian_name ? ` ${x.guardian_name}` : ""} ${tel(x.guardian_phone)}` : x.phone ? `본인 ${tel(x.phone)}` : null,
+                  x.memo,
+                  riderTimes(x),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                trailing={
+                  <span className="shu-inline">
+                    {x.removed && <Tag size="sm" tone="gray">수업에서 빠짐</Tag>}
+                    {x.status && <Status tone={RIDER_TONES[x.status]}>{x.status_label}</Status>}
+                    {x.call_phone && <Button variant="outline" icon={LuPhone} iconPosition="only" href={`tel:${x.call_phone}`} aria-label={`${x.name} 연락처 전화`} />}
+                  </span>
+                }
+              >
+                {running && (
+                  <span className="shu-actions">
+                    <RiderActions x={x} busy={busy} onAct={act} />
+                  </span>
+                )}
+              </ListItem>
+            ))}
+          </List>
 
           {running && (
             <Button variant="contrast" size="lg" fullWidth onClick={() => setDialog("end")}>

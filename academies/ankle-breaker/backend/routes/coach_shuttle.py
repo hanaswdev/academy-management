@@ -20,11 +20,6 @@ def _day(name="date"):
     return svc.parse_day(request.args.get(name), kst_today())
 
 
-def _int(name):
-    v = request.args.get(name)
-    return int(v) if v and v.lstrip("-").isdigit() else None
-
-
 @bp.get("/options")
 @menu_required(MENU)
 def options():
@@ -57,38 +52,7 @@ def delete_registration(rid):
     return success({"deleted": True})
 
 
-# ── 운행(노선) 관리: 원장・매니저 ──
-@bp.get("/routes")
-@menu_required(MENU)
-def list_routes():
-    return success(svc.list_routes(g.branch_id))
-
-
-@bp.get("/routes/assignable")
-@menu_required(MENU)
-def assignable():
-    return success(svc.assignable(g.branch_id, _int("weekday"), request.args.get("direction"), _int("route_id")))
-
-
-@bp.post("/routes")
-@menu_required(MENU)
-def create_route():
-    return created(svc.create_route(g.branch_id, json_body()))
-
-
-@bp.put("/routes/<int:route_id>")
-@menu_required(MENU)
-def update_route(route_id):
-    return success(svc.update_route(g.branch_id, route_id, json_body()))
-
-
-@bp.delete("/routes/<int:route_id>")
-@menu_required(MENU)
-def delete_route(route_id):
-    return success(svc.delete_route(g.branch_id, route_id))
-
-
-# ── 날짜별 운행 ──
+# ── 운행 = 셔틀 학생이 있는 수업 회차 (코치는 본인 운행, 원장・매니저는 전체) ──
 @bp.get("/week")
 @menu_required(MENU)
 def week():
@@ -97,34 +61,34 @@ def week():
     return success(svc.week(g.branch_id, start))
 
 
-@bp.get("/routes/<int:route_id>/runs/<day>")
+@bp.get("/runs/<int:sid>")
 @menu_required(MENU)
-def get_run(route_id, day):
-    return success(svc.get_run(g.branch_id, route_id, svc.parse_day(day)))
+def get_run(sid):
+    return success(svc.get_run(g.branch_id, sid))
 
 
-@bp.post("/routes/<int:route_id>/runs/<day>/safety")
+@bp.post("/runs/<int:sid>/safety")
 @menu_required(MENU)
-def safety_check(route_id, day):
-    return success(svc.safety_check(g.branch_id, route_id, svc.parse_day(day)))
+def safety_check(sid):
+    return success(svc.safety_check(g.branch_id, sid))
 
 
-@bp.post("/routes/<int:route_id>/runs/<day>/start")
+@bp.post("/runs/<int:sid>/start")
 @menu_required(MENU)
-def start_run(route_id, day):
-    return success(svc.start_run(g.branch_id, route_id, svc.parse_day(day)))
+def start_run(sid):
+    return success(svc.start_run(g.branch_id, sid, request.get_json(silent=True) or {}))
 
 
-@bp.post("/routes/<int:route_id>/runs/<day>/end")
+@bp.post("/runs/<int:sid>/end")
 @menu_required(MENU)
-def end_run(route_id, day):
-    return success(svc.end_run(g.branch_id, route_id, svc.parse_day(day), json_body()))
+def end_run(sid):
+    return success(svc.end_run(g.branch_id, sid, json_body()))
 
 
-@bp.post("/routes/<int:route_id>/runs/<day>/riders/<int:member_id>")
+@bp.post("/runs/<int:sid>/riders/<int:member_id>")
 @menu_required(MENU)
-def rider_action(route_id, day, member_id):
-    return success(svc.rider_action(g.branch_id, route_id, svc.parse_day(day), member_id, json_body()))
+def rider_action(sid, member_id):
+    return success(svc.rider_action(g.branch_id, sid, member_id, json_body()))
 
 
 # ── 안전수칙・정비업체 (04, 조회) ──

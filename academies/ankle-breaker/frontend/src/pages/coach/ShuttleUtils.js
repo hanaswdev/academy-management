@@ -4,14 +4,8 @@ import { ApiError } from "../../utils/api";
 
 // 셔틀(21) 화면 공용: 코드 → 이름, 저장 상태, 폰 시트/PC 창
 
-export const DIRECTIONS = { pickup: "등원", drop: "귀가" };
-export const DIRECTION_ITEMS = [
-  { value: "pickup", label: "등원(픽업)" },
-  { value: "drop", label: "귀가(드롭)" },
-];
 /** ISO 요일 1=월 ~ 7=일 */
 export const WEEKDAY_LABELS = ["월", "화", "수", "목", "금", "토", "일"];
-export const WEEKDAY_OPTIONS = WEEKDAY_LABELS.map((l, i) => ({ value: String(i + 1), label: `${l}요일` }));
 export const RUN_STATUS_TONES = { planned: "gray", ready: "info", running: "warning", ended: "success" };
 export const RIDER_TONES = { boarded: "info", dropped: "success", absent: "gray" };
 export const FREQ_LABELS = { daily: "매일", weekly: "매주", monthly: "매월" };

@@ -353,8 +353,7 @@ def shuttle_today(branch_id, day=None):
                 "health_note": notes.get(r.get("member_id")) or None, "targets": targets, "extras": extras,
             })
         out.append({
-            "route_id": run.get("route_id"), "depart_time": _hm(run.get("depart_time")),
-            "direction_label": run.get("direction_label"), "vehicle_label": run.get("vehicle_label"), "riders": riders,
+            "session_id": run.get("session_id"), "title": run.get("title"), "riders": riders,
         })
     return {"available": True, "runs": out}
 

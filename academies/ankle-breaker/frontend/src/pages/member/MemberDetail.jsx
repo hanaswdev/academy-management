@@ -157,7 +157,7 @@ const clock = (iso) => {
 };
 // 셔틀 실제 운행 기록(예정은 표시하지 않음, 2026-11-27 결정)
 const rideText = (x) =>
-  [x.status_label, clock(x.boarded_at) && `탑승 ${clock(x.boarded_at)}`, clock(x.dropped_at) && `하차 ${clock(x.dropped_at)}`, x.location, x.driver_name && `운전 ${x.driver_name}`]
+  [x.status_label, clock(x.boarded_at) && `탑승 ${clock(x.boarded_at)}`, clock(x.dropped_at) && `하차 ${clock(x.dropped_at)}`, x.location, x.driver_name && `코치 ${x.driver_name}`]
     .filter(Boolean)
     .join(" · ");
 
@@ -224,7 +224,7 @@ function CalendarTab({ m, onMove }) {
             ) : it.type === "competition" ? (
               <Card key={i} variant="subtle" title={`${COMP_TYPES[it.c.type]} · ${it.c.name}`} description={`${it.c.start_date}${it.c.end_date !== it.c.start_date ? ` ~ ${it.c.end_date}` : ""} · ${it.c.venue ?? "-"} · 경기 ${it.c.games}회 · 순위 ${it.c.result_rank ?? "-"} · 참가비 ${won(it.c.fee)}`} />
             ) : it.type === "shuttle" ? (
-              <Card key={i} variant="subtle" title={`셔틀 ${it.x.direction_label} ${it.x.depart_time} · ${it.x.vehicle_label}`} description={rideText(it.x)} />
+              <Card key={i} variant="subtle" title={`셔틀 ${it.x.direction_label} · ${it.x.class_time} ${it.x.class_name}`} description={rideText(it.x)} />
             ) : it.type === "uniform" ? (
               <Card key={i} variant="subtle" title={`유니폼 수령 · ${it.u.label}`} description={uniformText(it.u)} />
             ) : (

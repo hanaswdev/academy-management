@@ -386,19 +386,18 @@ def _shuttle_items(coach_id, branch_ids, start, end):
         except Exception:  # 셔틀 모듈 오류로 이 화면 전체가 멈추지 않게 한다
             log.exception("shuttle_service.coach_runs failed")
             continue
-        for i, r in enumerate(runs):
+        for r in runs:
             day = r["date"] if isinstance(r["date"], date) else date.fromisoformat(str(r["date"]))
-            depart = r.get("depart_time")
-            depart = _hm(depart) if isinstance(depart, time) else (str(depart)[:5] if depart else None)
-            role = SHUTTLE_ROLES.get(r.get("role"), r.get("role"))
             riders = r.get("rider_count")
-            title = " · ".join(x for x in (r.get("direction_label"), r.get("vehicle_label")) if x) or "셔틀 운행"
-            sub = " · ".join(str(x) for x in (role, r.get("stops_text"), f"{riders}명" if riders is not None else None) if x)
+            title = f"셔틀 {r.get('direction_label') or '등원'} · {r.get('class_name') or ''}".strip(" ·")
+            sub = " · ".join(str(x) for x in (f"{r.get('class_time')} 수업 전" if r.get("class_time") else None,
+                                              r.get("locations_text"), f"{riders}명" if riders is not None else None) if x)
             out.append(_item(
-                "shuttle", "shuttle", f"shuttle:{b}:{r.get('route_id')}:{day.isoformat()}:{r.get('direction')}:{i}", title, sub, day,
-                start_time=depart, end_time=None, branch_id=b, link="/coach/shuttle", action="운행",
-                details=[{"label": "역할", "value": role or "-"}, {"label": "정류장", "value": r.get("stops_text") or "-"}],
-                source_type="shuttle_route", source_id=r.get("route_id"), run_status=r.get("run_status"),
+                "shuttle", "shuttle", f"shuttle:{b}:{r.get('session_id')}", title, sub, day,
+                start_time=r.get("class_time"), end_time=None, branch_id=b, link="/coach/shuttle", action="운행",
+                details=[{"label": "수업", "value": f"{r.get('class_name')} {r.get('class_time') or ''}".strip()},
+                         {"label": "픽업 위치", "value": r.get("locations_text") or "-"}],
+                source_type="shuttle_run", source_id=r.get("session_id"), run_status=r.get("run_status"),
             ))
     return out
 

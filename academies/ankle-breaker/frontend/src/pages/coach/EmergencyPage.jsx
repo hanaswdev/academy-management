@@ -123,7 +123,7 @@ function ShuttleTab({ shuttle, today, onOpen }) {
   return (
     <div className="ds-stack ds-stack--section">
       {shuttle.runs.map((r, i) => (
-        <List key={`${r.route_id}-${i}`} title={[r.depart_time && `${r.depart_time} 출발`, r.direction_label, r.vehicle_label].filter(Boolean).join(" · ")} empty={<EmptyState size="sm" title="탑승 학생이 없습니다" description={false} />}>
+        <List key={`${r.session_id}-${i}`} title={r.title || "셔틀 등원"} empty={<EmptyState size="sm" title="탑승 학생이 없습니다" description={false} />}>
           {r.riders.map((s, j) => (
             <StudentRow key={`${s.member_id}-${j}`} s={s} onOpen={onOpen} />
           ))}
