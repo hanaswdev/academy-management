@@ -503,7 +503,7 @@
 | `/` | — | `/academies`로 리다이렉트 |
 | `/academies` | AcademiesPage | 목록 + 검색/상태 필터 + 등록 버튼 |
 | `/academies/new` | AcademyFormPage | 학원 등록 → 완료 후 API Key 1회 표시 다이얼로그 |
-| `/academies/:id` | AcademyDetailPage | 탭: **기본 정보**(수정) · **지점** · **연동**(API Key, 솔라피) · **로그**(해당 학원으로 필터된 로그) |
+| `/academies/:id` | AcademyDetailPage | 탭: **기본 정보**(수정) · **지점** · **연동**(API Key, 솔라피 키・시크릿・카카오 발신 프로필 ID・문자 발신번호 — 발신 프로필 ID・발신번호는 2026-12-01 기본 정보에서 옮김) · **로그**(해당 학원으로 필터된 로그) |
 | `/logs` | LogsPage | 탭: 접속 로그 · 메뉴 로그 · 통계 |
 | `/settings` | SettingsPage | 점검 모드, 학원 기본값 |
 | `/account` | AccountPage | 내 정보, 비밀번호 변경 |

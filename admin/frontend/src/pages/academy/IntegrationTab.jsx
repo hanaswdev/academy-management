@@ -6,6 +6,8 @@ import KeyRevealDialog from "../../components/common/KeyRevealDialog";
 import SecretField from "../../components/common/SecretField";
 import Button from "../../components/ui/Button";
 import Chip from "../../components/ui/Chip";
+import FormField from "../../components/ui/FormField";
+import { Input } from "../../components/ui/Input";
 import { ConfirmDialog } from "../../components/ui/Dialog";
 import { api } from "../../services/api";
 import { formatDateTime } from "../../utils/format";
@@ -15,6 +17,47 @@ export default function IntegrationTab({ academy, onUpdated }) {
   const [confirming, setConfirming] = useState(false);
   const [issuing, setIssuing] = useState(false);
   const [newKey, setNewKey] = useState(null);
+  const sendInfo = (a) => ({ kakao_channel_profile_id: a.kakao_channel_profile_id ?? "", sms_sender_number: a.sms_sender_number ?? "" });
+  const [send, setSend] = useState(() => sendInfo(academy));
+  const [sendErrors, setSendErrors] = useState({});
+  const [savingSend, setSavingSend] = useState(false);
+  const sendDirty = Object.keys(send).some((k) => send[k] !== sendInfo(academy)[k]);
+
+  // 카카오 발신 프로필 ID・문자 발신번호 (학원 서비스가 솔라피로 보낼 때 쓴다)
+  const saveSend = async (e) => {
+    e.preventDefault();
+    const body = { kakao_channel_profile_id: send.kakao_channel_profile_id.trim(), sms_sender_number: send.sms_sender_number.trim() };
+    setSavingSend(true);
+    setSendErrors({});
+    try {
+      const { data } = await api.put(`/academies/${academy.id}`, body);
+      onUpdated(data);
+      setSend(sendInfo(data));
+      toast.success("저장되었습니다.");
+    } catch (err) {
+      if (err.fields) setSendErrors(err.fields);
+      toast.error(err.message);
+    } finally {
+      setSavingSend(false);
+    }
+  };
+  const sendField = (name, label, opts = {}) => (
+    <FormField label={label} hint={opts.hint} error={sendErrors[name]}>
+      {(p) => (
+        <Input
+          {...p}
+          mono={opts.mono}
+          value={send[name]}
+          placeholder={opts.placeholder}
+          inputMode={opts.inputMode}
+          onChange={(ev) => {
+            setSend((s) => ({ ...s, [name]: ev.target.value }));
+            setSendErrors((x) => ({ ...x, [name]: undefined }));
+          }}
+        />
+      )}
+    </FormField>
+  );
 
   const reissue = async () => {
     setIssuing(true);
@@ -120,11 +163,30 @@ export default function IntegrationTab({ academy, onUpdated }) {
         </CardBody>
       </Card>
 
-      <Card title="문자 발송 (솔라피)" description="암호화되어 저장되며 저장된 값은 다시 볼 수 없습니다.">
+      <Card title="메시지 발송 (솔라피)" description="API Key・Secret은 암호화되어 저장되며 저장된 값은 다시 볼 수 없습니다.">
         <CardBody>
-          <div className="form-grid">
-            <SecretField label="솔라피 API Key" masked={academy.solapi_api_key} onSave={saveSolapi("solapi_api_key")} />
-            <SecretField label="솔라피 API Secret" masked={academy.solapi_api_secret} onSave={saveSolapi("solapi_api_secret")} />
+          <div className="stack">
+            <div className="form-grid">
+              <SecretField label="솔라피 API Key" masked={academy.solapi_api_key} onSave={saveSolapi("solapi_api_key")} />
+              <SecretField label="솔라피 API Secret" masked={academy.solapi_api_secret} onSave={saveSolapi("solapi_api_secret")} />
+            </div>
+            <form className="form-grid" onSubmit={saveSend} noValidate>
+              {sendField("kakao_channel_profile_id", "카카오 발신 프로필 ID(pfId)", {
+                mono: true,
+                placeholder: "KA01PF로 시작하는 값",
+                hint: "솔라피 콘솔 > 카카오톡 채널에서 확인. 알림톡・브랜드 메시지 발송과 템플릿 목록 조회에 필요합니다.",
+              })}
+              {sendField("sms_sender_number", "문자 발신번호", {
+                placeholder: "솔라피에 등록한 번호",
+                inputMode: "tel",
+                hint: "문자 발송과 브랜드 메시지 대체 발송에 필요합니다.",
+              })}
+              <div className="form-grid__full">
+                <Button type="submit" size="sm" disabled={!sendDirty} loading={savingSend}>
+                  저장
+                </Button>
+              </div>
+            </form>
           </div>
         </CardBody>
       </Card>

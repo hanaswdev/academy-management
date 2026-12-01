@@ -15,7 +15,7 @@ from flask import g
 
 from handler.db_handler import get_db
 from handler.response_handler import ApiError, iso
-from services import file_service, finance_service, group_class_service, member_service, pricing_service
+from services import file_service, finance_service, group_class_service, member_service, message_service, pricing_service
 from services.menu_service import is_owner
 from utils.clock import KST, now as kst_now, today as kst_today
 from utils.forms import Form
@@ -382,7 +382,7 @@ def slot_has_students(cur, slot_id, after=None):
 
 def cancel_recipients(cur, sid):
     cur.execute(
-        """SELECT DISTINCT m.id, m.name, m.phone, gd.phone AS guardian_phone
+        """SELECT DISTINCT m.id, m.name, m.phone, m.birth_date, gd.phone AS guardian_phone
              FROM ankle_breaker.enrollment_sessions es
              JOIN ankle_breaker.enrollments e ON e.id = es.enrollment_id
              JOIN ankle_breaker.members m ON m.id = e.member_id
@@ -818,6 +818,16 @@ def create_enrollment(branch_id, mid, data, send_payment=True, before_save=None)
     return {"enrollment_id": payer, "sent": sent, "age_warning": v["age_warning"], "slot_warnings": v.get("slot_warnings", [])}
 
 
+def _tel(p):
+    """숫자만 저장한 번호 → 010-1234-5678"""
+    d = "".join(c for c in (p or "") if c.isdigit())
+    if len(d) == 11:
+        return f"{d[:3]}-{d[3:7]}-{d[7:]}"
+    if len(d) == 10:
+        return f"{d[:2]}-{d[2:6]}-{d[6:]}" if d.startswith("02") else f"{d[:3]}-{d[3:6]}-{d[6:]}"
+    return p or ""
+
+
 def create_trial(branch_id, mid, data):
     f = Form(data)
     sid = f.ref("session_id", "체험 수업", required=True)
@@ -828,7 +838,9 @@ def create_trial(branch_id, mid, data):
     with get_db() as cur:
         m = member_service.get_member_row(cur, branch_id, mid)
         cur.execute(
-            """SELECT s.*, gc.capacity, gc.name, gc.level FROM ankle_breaker.class_sessions s JOIN ankle_breaker.group_classes gc ON gc.id = s.group_class_id
+            """SELECT s.*, gc.capacity, gc.name, gc.level, st.name AS coach_name, st.phone AS coach_phone
+                 FROM ankle_breaker.class_sessions s JOIN ankle_breaker.group_classes gc ON gc.id = s.group_class_id
+                 LEFT JOIN ankle_breaker.staff st ON st.id = s.coach_id
                 WHERE s.id = %s AND s.branch_id = %s FOR UPDATE OF s""",
             (sid, branch_id),
         )
@@ -859,6 +871,9 @@ def create_trial(branch_id, mid, data):
         sent = member_service.notify(branch_id, m, "TRIAL_CONFIRMED", {
             "수업명": group_class_service.short_name(s["name"], s["level"]),
             "일시": f"{s['session_date'].isoformat()}({WEEKDAYS[s['session_date'].weekday()]}) {_hm(s['start_time'])}", "준비물": "",
+            # 코치 연락처가 없으면 지점 연락처로 보낸다(빈 변수는 발송 실패)
+            "코치명": s["coach_name"] or "담당 코치",
+            "코치연락처": _tel(s["coach_phone"]) or message_service.branch_phone(branch_id),
         }, automatic=False, soft=True, source=(SOURCE, eid))
     return {"enrollment_id": eid, "sent": sent}
 

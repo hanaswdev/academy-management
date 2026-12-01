@@ -14,8 +14,6 @@ export const EMPTY_ACADEMY = {
   homepage: "",
   address: "",
   address_detail: "",
-  kakao_channel_profile_id: "",
-  sms_sender_number: "",
   note: "",
 };
 

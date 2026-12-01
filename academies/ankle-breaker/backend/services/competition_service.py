@@ -943,15 +943,16 @@ def _recipient(p):
 
 
 def _comp_vars(comp, timeline):
+    # 알림톡 변수는 비면 발송 실패라 공지에 쓰는 값은 기본 문구를 넣는다
     gather = next((t for t in timeline if t["kind"] == "gather" and t["event_time"] and t["event_date"] == _d(comp["start_date"])), None)
     period = _d(comp["start_date"]) if comp["start_date"] == comp["end_date"] else f"{_d(comp['start_date'])} ~ {_d(comp['end_date'])}"
     return {
         "대회명": comp["name"],
         "일시": period,
-        "장소": comp["venue"] or "",
-        "집결시간": f"{gather['event_time']} {gather['title']}" if gather else "",
-        "준비물": comp["supplies"] or "",
-        "공지사항": comp["notice"] or "",
+        "장소": comp["venue"] or "추후 안내",
+        "집결시간": f"{gather['event_time']} {gather['title']}" if gather else "추후 안내",
+        "준비물": comp["supplies"] or "없음",
+        "공지사항": comp["notice"] or "없음",
         "참가비": _money(comp["fee"]),
         "동반자참가비": _money(comp["companion_fee"]),
         "입금계좌": comp["bank_account"] or "",

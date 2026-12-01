@@ -12,7 +12,7 @@ from flask import g
 
 from handler.db_handler import get_db
 from handler.response_handler import ApiError, iso
-from services import member_service, message_service
+from services import member_service
 from utils.clock import KST, today as kst_today
 from utils.forms import Form
 
@@ -296,18 +296,6 @@ def delete_note(branch_id, cid, nid):
         if not cur.rowcount:
             raise ApiError(404, "NOT_FOUND", "상담 기록을 찾을 수 없습니다.")
     return get_counsel(branch_id, cid)
-
-
-def send_channel_guide(branch_id, cid):
-    with get_db() as cur:
-        r = _get(cur, branch_id, cid)
-    logs = message_service.send(
-        "COUNSEL_CHANNEL_GUIDE", branch_id,
-        [{"name": r["counselor_name"], "phone": r["phone"], "member_id": r["member_id"],
-          "variables": {"이름": r["counselor_name"], "채널링크": ""}}],
-        source_type="counsel", source_id=cid,
-    )
-    return {"count": len(logs or [])}
 
 
 def member_prefill(branch_id, cid):

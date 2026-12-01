@@ -263,12 +263,6 @@ def delete_note(cid, nid):
     return success(counsel_svc.delete_note(g.branch_id, cid, nid))
 
 
-@bp.post("/counsels/<int:cid>/channel-guide")
-@menu_required(COUNSEL)
-def channel_guide(cid):
-    return success(counsel_svc.send_channel_guide(g.branch_id, cid))
-
-
 @bp.get("/counsels/<int:cid>/member-prefill")
 @menu_required(COUNSEL)
 def member_prefill(cid):

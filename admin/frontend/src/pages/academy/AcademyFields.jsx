@@ -51,8 +51,6 @@ export default function AcademyFields({ values, errors, onChange, slugSlot, befo
             {field("homepage", "홈페이지", { placeholder: "https://" })}
             {field("phone", "전화번호(유선)", { placeholder: "02-000-0000", inputMode: "tel" })}
             {field("mobile", "전화번호(휴대폰)", { placeholder: "010-0000-0000", inputMode: "tel" })}
-            {field("kakao_channel_profile_id", "카카오 발신 프로필 ID(pfId)", { placeholder: "솔라피의 KA01PF로 시작하는 값" })}
-            {field("sms_sender_number", "문자 발신번호", { placeholder: "솔라피에 등록한 번호", inputMode: "tel" })}
             {field("address", "주소", { full: true })}
             {field("address_detail", "세부 주소", { full: true, placeholder: "동・호수 등" })}
           </div>

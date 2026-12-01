@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LuPencil, LuPlus, LuSearch, LuSend, LuTrash2, LuUserPlus } from "react-icons/lu";
+import { LuPencil, LuPlus, LuSearch, LuTrash2, LuUserPlus } from "react-icons/lu";
 import {
   Banner,
   Button,
@@ -167,9 +167,6 @@ function CounselDetail({ id, options, onClose, onChanged }) {
               )}
               <Button variant="secondary" size="sm" onClick={() => setDialog({ type: "trial" })} disabled={!c.member_id}>
                 체험 예약
-              </Button>
-              <Button variant="outline" size="sm" icon={LuSend} onClick={() => run(() => api(`/api/member/counsels/${id}/channel-guide`, { method: "POST" }), "채널 가입 안내를 보냈습니다.")}>
-                채널 가입 안내 보내기
               </Button>
               <Button variant="outline" size="sm" icon={LuPencil} onClick={() => setDialog({ type: "edit" })}>
                 수정

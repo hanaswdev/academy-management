@@ -77,8 +77,11 @@ def get_member_row(cur, branch_id, mid):
 
 
 def contact(r):
-    """메시지 받을 연락처: 본인 연락처, 없으면 대표 보호자"""
-    return r["phone"] or r["guardian_phone"]
+    """메시지 받을 연락처: 미성년(만 19세 미만)은 대표 보호자 먼저, 성인은 본인 먼저. 없으면 다른 쪽."""
+    a = age(r.get("birth_date"))
+    if a is not None and a < 19:
+        return r.get("guardian_phone") or r["phone"]
+    return r["phone"] or r.get("guardian_phone")
 
 
 def member_status(enrollments):

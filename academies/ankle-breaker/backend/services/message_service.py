@@ -314,6 +314,11 @@ def _common_vars(branch_id):
     }
 
 
+def branch_phone(branch_id):
+    """지점 연락처(없으면 학원 대표 번호)"""
+    return _common_vars(branch_id).get("지점연락처", "")
+
+
 def _render(text, values):
     return VAR_RE.sub(lambda m: str(values.get(m.group(1).strip(), "")), text or "")
 
@@ -451,6 +456,8 @@ def send(trigger_code, branch_id, recipients, source_type=None, source_id=None, 
 def _dispatch(batch):
     """솔라피로 보내고 로그에 그룹・메시지 ID를 적는다. 실패해도 예외를 던지지 않는다."""
     now = datetime.now(timezone.utc)
+    for log_id, m in batch:
+        m["customFields"] = {"logId": str(log_id)}  # 결과 조회 때 로그와 맞추는 키
     try:
         body = solapi_client.send_many([m for _, m in batch])
     except (SolapiError, ApiError) as e:
@@ -558,7 +565,7 @@ def refresh_results(branch_ids=None, limit=200):
     """접수(queued) 상태 로그의 결과를 솔라피에서 받아 갱신한다."""
     with get_db() as cur:
         cur.execute(
-            """SELECT id, channel, solapi_group_id, solapi_message_id FROM ankle_breaker.message_logs
+            """SELECT id, channel, solapi_group_id, solapi_message_id, recipient_phone FROM ankle_breaker.message_logs
                 WHERE status = 'queued' AND solapi_group_id IS NOT NULL
                   AND (%s::bigint[] IS NULL OR branch_id = ANY(%s))
                 ORDER BY id LIMIT %s""",
@@ -576,12 +583,23 @@ def refresh_results(branch_ids=None, limit=200):
             logger.warning("solapi result %s: %s", gid, getattr(e, "code", e))
             continue
         ml = body.get("messageList") or {}
-        items = ml if isinstance(ml, dict) else {m.get("messageId"): m for m in ml}
+        msgs = list(ml.values()) if isinstance(ml, dict) else list(ml)
+        by_id = {m.get("messageId"): m for m in msgs}
+        by_log = {str((m.get("customFields") or {}).get("logId")): m for m in msgs if (m.get("customFields") or {}).get("logId")}
+        by_to = {}
+        for m in msgs:
+            by_to.setdefault(m.get("to"), []).append(m)
         with get_db() as cur:
             for r in logs:
-                m = items.get(r["solapi_message_id"])
+                # 접수 응답에 메시지 ID가 없을 수 있어 로그 ID(customFields) → 받는 번호(한 건일 때) 순으로 맞춘다
+                m = by_id.get(r["solapi_message_id"]) or by_log.get(str(r["id"]))
+                if not m:
+                    same = by_to.get(r["recipient_phone"]) or []
+                    m = same[0] if len(same) == 1 and len(logs) == 1 else None
                 if not m:
                     continue
+                if not r["solapi_message_id"] and m.get("messageId"):
+                    _update_log(cur, r["id"], solapi_message_id=m["messageId"])
                 status, fb, code, reason = _result_status(m, r["channel"])
                 if status == "queued":
                     _update_log(cur, r["id"], result_checked_at=datetime.now(timezone.utc))
