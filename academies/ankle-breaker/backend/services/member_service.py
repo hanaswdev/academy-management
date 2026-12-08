@@ -23,6 +23,7 @@ AGREE_METHODS = {"in_person": "대면", "message": "메시지"}
 ADULT_AGE = 19
 GUARDIAN_CONSENT_AGE = 14
 PAGE_SIZE = 20
+PAGE_SIZES = (10, 20, 50, 100)
 
 
 def _digits(v):
@@ -102,7 +103,7 @@ def member_status(enrollments):
 
 # ── 목록 ────────────────────────────────────────────────────────────────
 
-def list_members(branch_id, status=None, q=None, page=1):
+def list_members(branch_id, status=None, q=None, page=1, page_size=None):
     from services import enrollment_service
 
     q = (q or "").strip()
@@ -129,10 +130,11 @@ def list_members(branch_id, status=None, q=None, page=1):
         # 지금 듣는 수업이 있으면 그것만, 없으면 가장 최근 등록 하나
         current = [e for e in shown if e["remaining"] > 0 and e["status"] in ("waiting_payment", "paid")]
         items.append({**_base(r), "status": st, "enrollments": current or shown[:1], "shuttle": r["id"] in shuttle})
-    page = max(1, int(page or 1))
+    size = page_size if page_size in PAGE_SIZES else PAGE_SIZE
     total = len(items)
+    page = min(max(1, int(page or 1)), max(1, -(-total // size)))
     return {
-        "items": items[(page - 1) * PAGE_SIZE: page * PAGE_SIZE], "total": total, "page": page, "page_size": PAGE_SIZE,
+        "items": items[(page - 1) * size: page * size], "total": total, "page": page, "page_size": size,
         "counts": {**counts, "all": sum(counts.values())},
     }
 

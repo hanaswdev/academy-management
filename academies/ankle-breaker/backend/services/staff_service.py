@@ -346,6 +346,8 @@ def update_staff(academy, actor, staff_id, body):
     )
     turning_off = target["login_allowed"] and not data["login_allowed"]
     turning_on = not target["login_allowed"] and data["login_allowed"]
+    # 이메일은 로그인 ID다. 바뀌면 새 주소로 비밀번호를 다시 설정하게 한다
+    email_changed = data["login_allowed"] and data["email"] != normalize_email(target["email"])
     send = None
     try:
         with get_db() as cur:
@@ -363,14 +365,14 @@ def update_staff(academy, actor, staff_id, body):
             )
             staff = cur.fetchone()
             _replace_memberships(cur, staff_id, data["memberships"])
-            if turning_off:
-                # 로그인을 끄면 비밀번호를 지우고 발급된 세션・링크도 모두 무효로 한다
+            if turning_off or email_changed:
+                # 로그인을 끄거나 이메일(로그인 ID)을 바꾸면 비밀번호를 지우고 발급된 세션・링크도 모두 무효로 한다
                 cur.execute(
                     "UPDATE ankle_breaker.staff SET password_hash = NULL, password_changed_at = now() WHERE id = %s",
                     (staff_id,),
                 )
                 password_service.revoke_tokens(cur, staff_id)
-            elif turning_on and staff["is_active"]:
+            if (turning_on or email_changed) and staff["is_active"]:
                 send = password_service.issue_setup_link(cur, dict(staff), academy["name"])
     except psycopg2.errors.UniqueViolation:
         raise _EMAIL_TAKEN from None

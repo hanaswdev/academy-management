@@ -178,15 +178,29 @@ function PrivatePicker({ coachId, courts, slots, setSlots }) {
   const dayBusy = (busy.data ?? []).filter((b) => b.date === date);
   const dayAvail = (avail.data?.days ?? []).find((x) => x.date === date);
   const span = (x) => (x.all_day ? "하루 종일" : `${x.start}~${x.end}`);
+  // 고른 시간(50분)이 코치 일정・불가 시간과 겹치면 추가를 막는다
+  const end = time && addMin(time, 50);
+  const overlaps = (s, e) => time && s.slice(0, 5) < end && time < e.slice(0, 5);
+  const dayOff = dayAvail?.unavailable.find((x) => x.all_day);
+  const clash = coachId && time && !dayOff
+    ? dayBusy.find((b) => overlaps(b.start_time, b.end_time))
+      ?? dayAvail?.unavailable.find((x) => overlaps(x.start, x.end))
+    : null;
+  const dateError = coachId && dayOff ? `코치 불가일: 하루 종일${dayOff.memo ? ` (${dayOff.memo})` : ""}` : null;
+  const timeError = clash
+    ? clash.start_time
+      ? `코치 일정과 겹침: ${clash.start_time.slice(0, 5)}~${clash.end_time.slice(0, 5)} ${clash.title}`
+      : `코치 불가 시간: ${span(clash)}${clash.memo ? ` (${clash.memo})` : ""}`
+    : null;
   return (
     <div className="ds-stack ds-stack--item">
       <div className="mbr-slot-add">
-        <DatePicker label="날짜" value={date} onChange={setDate} min={todayStr()} />
-        <TimePicker label="시작 시간" minuteStep={10} value={time} onChange={setTime} />
+        <DatePicker label="날짜" value={date} onChange={setDate} min={todayStr()} error={dateError} />
+        <TimePicker label="시작 시간" minuteStep={10} value={time} onChange={setTime} error={timeError} />
         <Dropdown label="코트" options={courts.map((c) => ({ value: String(c.id), label: `${c.parent_id ? "└ " : ""}${c.name}` }))} value={court} onChange={(x) => setCourt(x ?? NONE)} />
         <span className="mbr-inline">
           <TextField size="md" aria-label="반복 주 수" inputMode="numeric" suffix="주" value={repeat} onValueChange={setRepeat} style={{ width: "calc(var(--spacing-3xl) * 2)" }} />
-          <Button variant="secondary" icon={LuPlus} onClick={add} disabled={!date || !time || !court}>
+          <Button variant="secondary" icon={LuPlus} onClick={add} disabled={!date || !time || !court || !!dateError || !!timeError}>
             추가
           </Button>
         </span>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { LuPlus, LuSearch } from "react-icons/lu";
-import { Banner, Button, Drawer, Pagination, Status, Table, Tabs, TextField, nfc, useToast } from "../../design-system";
+import { LuPlus } from "react-icons/lu";
+import { Banner, Button, Drawer, FilterBar, Pagination, Status, Table, Tabs, Tag, TextField, nfc, useToast } from "../../design-system";
 import { MEMBER_STATUSES, MEMBER_STATUS_TONES, pct, tel, yn } from "../../constants/members";
 import { useApiData } from "../../hooks/useApiData";
 import MemberDetail from "./MemberDetail";
@@ -9,6 +9,8 @@ import MemberFormModal from "./MemberFormModal";
 import "./MemberPage.css";
 
 const FILTERS = ["all", "none", "trial", "trial_ended", "active", "ended"];
+const PAGE_SIZES = [10, 20, 50, 100];
+const ADULT_AGE = 19; // 미성년 = 만 19세 미만 (19_MEMBERS.md)
 
 /** 멤버 상세 Drawer: 상세를 불러와 MemberDetail로 그린다. */
 function MemberDrawer({ id, onClose, onChanged }) {
@@ -29,10 +31,11 @@ export default function MembersPage() {
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZES[1]);
   const [adding, setAdding] = useState(false);
   const openId = params.get("member");
   const open = (id) => setParams(id ? { member: String(id) } : {}, { replace: true });
-  const res = useApiData(`/api/member/members?page=${page}${status !== "all" ? `&status=${status}` : ""}${query ? `&q=${encodeURIComponent(query)}` : ""}`);
+  const res = useApiData(`/api/member/members?page=${page}&page_size=${pageSize}${status !== "all" ? `&status=${status}` : ""}${query ? `&q=${encodeURIComponent(query)}` : ""}`);
   const d = res.data;
   const counts = d?.counts ?? {};
 
@@ -45,7 +48,7 @@ export default function MembersPage() {
   const ecell = (fn) => (r) => (r.e ? fn(r.e) : "-");
   const columns = [
     { key: "name", label: "이름", render: mcell((m) => <span className="mbr-strong">{m.name}</span>) },
-    { key: "age", label: "나이", align: "right", render: mcell((m) => m.age ?? "-") },
+    { key: "age", label: "나이", align: "right", render: mcell((m) => (m.age != null && m.age < ADULT_AGE ? <Tag tone="amber" size="sm">{m.age} 미성년</Tag> : m.age ?? "-")) },
     { key: "phone", label: "연락처", render: mcell((m) => tel(m.phone)) },
     { key: "guardian_phone", label: "보호자 연락처", render: mcell((m) => tel(m.guardian_phone)) },
     { key: "relation", label: "관계", render: mcell((m) => m.guardian_relation ?? "-") },
@@ -67,26 +70,55 @@ export default function MembersPage() {
   return (
     <div className="ds-stack ds-stack--card">
       {res.error && <Banner tone="error" title={res.error} action={{ label: "다시 시도", onClick: res.reload }} />}
-      <div className="mbr-toolbar">
-        <Tabs
-          variant="segment"
-          label="상태"
-          items={FILTERS.map((f) => ({ value: f, label: `${f === "all" ? "전체" : MEMBER_STATUSES[f]}${counts[f] != null ? ` ${counts[f]}` : ""}` }))}
-          value={status}
-          onChange={(v) => {
-            setStatus(v);
-            setPage(1);
-          }}
-        />
-        <span className="mbr-inline">
-          <TextField aria-label="멤버 검색" icon={LuSearch} placeholder="이름・연락처 검색" value={q} onValueChange={setQ} onKeyDown={(e) => e.key === "Enter" && search()} onBlur={search} />
+      <Tabs
+        variant="segment"
+        label="상태"
+        items={FILTERS.map((f) => ({ value: f, label: `${f === "all" ? "전체" : MEMBER_STATUSES[f]}${counts[f] != null ? ` ${counts[f]}` : ""}` }))}
+        value={status}
+        onChange={(v) => {
+          setStatus(v);
+          setPage(1);
+        }}
+      />
+      <FilterBar
+        search={
+          <TextField
+            type="search"
+            aria-label="멤버 검색"
+            placeholder="이름 · 연락처 · 보호자 연락처"
+            value={q}
+            onValueChange={(v) => {
+              setQ(v ?? "");
+              if (!v) {
+                setPage(1);
+                setQuery("");
+              }
+            }}
+            onKeyDown={(e) => e.key === "Enter" && search()}
+            onBlur={search}
+          />
+        }
+        actions={
           <Button variant="primary" icon={LuPlus} onClick={() => setAdding(true)}>
             멤버 추가
           </Button>
-        </span>
-      </div>
-      <Table label="멤버" columns={columns} rows={rows} rowKey={(r) => r.key} onRowClick={(r) => open(r.m.id)} empty={res.loading ? "불러오는 중…" : "멤버가 없습니다."} />
-      {d && d.total > d.page_size && <Pagination page={d.page} total={d.total} pageSize={d.page_size} onChange={setPage} showTotal />}
+        }
+      />
+      <Table label="멤버" columns={columns} rows={rows} rowKey={(r) => r.key} onRowClick={(r) => open(r.m.id)} empty={res.loading ? "불러오는 중…" : query ? `「${query}」 검색 결과가 없습니다.` : "멤버가 없습니다."} />
+      {d && d.total > 0 && (
+        <Pagination
+          page={d.page}
+          total={d.total}
+          pageSize={d.page_size}
+          pageSizeOptions={PAGE_SIZES}
+          onChange={setPage}
+          onPageSizeChange={(n) => {
+            setPageSize(n);
+            setPage(1);
+          }}
+          showTotal
+        />
+      )}
       <p className="mbr-note">상태는 수강 등록 기록으로 자동 계산합니다. 수업 횟수 = 진행한 회차 / 등록 회차, 출석률은 출석을 체크한 회차 기준입니다(시간표 수업 창에서 체크).</p>
 
       {adding && (

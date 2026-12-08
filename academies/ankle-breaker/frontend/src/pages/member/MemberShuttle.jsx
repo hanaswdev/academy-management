@@ -73,7 +73,7 @@ function RegistrationForm({ member, reg, classes, onClose, onSaved }) {
   );
 }
 
-/** 멤버 상세 > 정보: 셔틀 등록(수업별 등원 픽업) */
+/** 멤버 상세 > 수강: 셔틀 등록(수업별 등원 픽업) */
 export default function MemberShuttle({ member, onChanged }) {
   const toast = useToast();
   const res = useApiData(`/api/coach/shuttle/members/${member.id}/registrations`);

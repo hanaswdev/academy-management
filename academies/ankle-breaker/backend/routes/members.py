@@ -40,7 +40,8 @@ def _int(name):
 @bp.get("/members")
 @menu_required(MEMBERS)
 def list_members():
-    return success(member_svc.list_members(g.branch_id, request.args.get("status") or None, request.args.get("q"), _int("page") or 1))
+    return success(member_svc.list_members(g.branch_id, request.args.get("status") or None, request.args.get("q"), _int("page") or 1,
+                                            _int("page_size")))
 
 
 @bp.get("/members/search")

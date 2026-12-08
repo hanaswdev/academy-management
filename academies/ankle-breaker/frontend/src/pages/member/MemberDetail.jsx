@@ -399,7 +399,6 @@ export default function MemberDetail({ data, reload, onChanged }) {
             </Card>
           )}
           {t.tuition_amount > t.paid_amount && <p className="mbr-note">총 수업료가 총 납부금액보다 큽니다(미수금 있음).</p>}
-          <MemberShuttle member={m} onChanged={() => { reload(); onChanged(); }} />
         </div>
       )}
 
@@ -412,6 +411,7 @@ export default function MemberDetail({ data, reload, onChanged }) {
             <Checkbox label="지난・취소 등록도 보기" checked={showAll} onChange={setShowAll} />
           </div>
           {shown.length ? shown.map((e) => <EnrollmentCard key={e.id} e={e} onAction={act} onMove={onMove} />) : <p className="mbr-hint">수강 등록이 없습니다.</p>}
+          <MemberShuttle member={m} onChanged={() => { reload(); onChanged(); }} />
           <MemberLessons lessons={m.lessons} />
         </div>
       )}
