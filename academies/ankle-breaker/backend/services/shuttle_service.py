@@ -1,13 +1,14 @@
 """셔틀 (21_SHUTTLE.md). 지점별, 모바일 우선.
 
-수업 연결 셔틀(2026-12-01): 전담 기사 없이 코치가 자기 수업 전에 학생을 학원으로 데려온다(등원만).
-- 셔틀 등록: 멤버 상세(19)에서 수강 중인 그룹 클래스 + 픽업 위치(+세부 주소) + 메모. 요일・시간・기간은 수강 회차에서 온다.
-- 운행 = 셔틀 이용 학생이 있는 수업 회차(class_sessions) 하나. 학생 = 그 회차에 실제 수강이 잡힌(enrollment_sessions active)
-  멤버 중 그 클래스로 셔틀 등록한 멤버. 보강・이월로 옮긴 회차를 따라가고, 휴강 회차는 빠진다.
+수업 연결 셔틀(2026-12-01): 전담 기사 없이 코치가 자기 수업 전에 학생을 데려오고(등원), 수업 뒤에 데려다준다(하원, 2026-12-10).
+- 셔틀 등록: 멤버 상세(19)에서 수강 중인 그룹 클래스 + 이용(픽업・드랍) + 장소 명칭 + 메모. 요일・시간・기간은 수강 회차에서 온다.
+- 운행 = 셔틀 이용 학생이 있는 수업 회차(class_sessions) 하나 × 방향(등원 pickup은 수업 시작 시각, 하원 dropoff는 끝나는 시각).
+  학생 = 그 회차에 실제 수강이 잡힌(enrollment_sessions active) 멤버 중 그 클래스로 그 방향 셔틀을 등록한 멤버.
+  보강・이월로 옮긴 회차를 따라가고, 휴강 회차는 빠진다.
 - 운전자 = 그 회차 코치(운행 시작 때 기록). 차량은 지점의 셔틀 차량이 하나면 자동, 여럿이면 시작할 때 고른다.
 - 코치는 자기 수업의 운행만, 원장・매니저는 지점 전체를 본다.
 - 운행 기록: 안전수칙 확인(1회) → 운행 시작 → 학생별 탑승・하차・미탑승(시각 기록) → 운행 종료
-  (차량 내부 잔류 아동 확인 필수, 탑승했는데 하차 기록이 없으면 종료 불가). 하차 시 SHUTTLE_DROPPED 알림(선택, 장소=학원).
+  (차량 내부 잔류 아동 확인 필수, 탑승했는데 하차 기록이 없으면 종료 불가). 하차 시 SHUTTLE_DROPPED 알림(선택, 장소=등원은 학원, 하원은 드랍 장소).
 - 휴원(학원일정 29): 수업 시작 시각이 휴원 시간 안이면 운행하지 않는다.
 - 차량 점검: 정비 항목(04) 중 매일・매주・매월 항목을 기간마다 한 번 체크. 이상 있음은 운영현황(30)용으로 남긴다.
   연・다년 항목은 정비 이력으로 "정비 필요"만 계산한다.
@@ -24,7 +25,7 @@ from services import enrollment_service, file_service, finance_service, group_cl
 from utils.clock import now as kst_now, today as kst_today
 from utils.forms import Form
 
-DIRECTION_LABEL = "등원"
+DIRECTIONS = {"pickup": "등원", "dropoff": "하원"}
 WEEKDAYS = "월화수목금토일"  # ISO 요일 1~7
 RIDER_STATUSES = {"boarded": "탑승", "dropped": "하차", "absent": "미탑승"}
 RUN_STATUSES = {"planned": "예정", "ready": "출발 준비", "running": "운행중", "ended": "운행 종료"}
@@ -119,7 +120,9 @@ def _reg(r, upcoming):
     return {
         "id": r["id"], "member_id": r["member_id"], "member_name": r["member_name"],
         "group_class_id": r["group_class_id"], "class_name": _class_label(r["class_name"], r["class_level"]),
-        "location": r["location"], "location_detail": r["location_detail"], "memo": r["memo"],
+        "pickup": r["pickup"], "dropoff": r["dropoff"],
+        "location": r["location"], "location_detail": r["location_detail"], "dropoff_location": r["dropoff_location"],
+        "memo": r["memo"],
         # 수강 회차에서 온 운행 일정. 없으면 수강이 끝나 운행에 나오지 않는다
         "times": up["times"] if up else None, "next_date": up["next_date"] if up else None,
         "last_date": up["last_date"] if up else None, "session_count": up["count"] if up else 0,
@@ -138,14 +141,23 @@ def member_registrations(branch_id, mid):
 
 
 def _reg_values(data):
+    """이용(픽업・드랍) 중 하나 이상. 장소는 주소 검색 없이 명칭만(세부 주소는 더 받지 않는다)"""
     f = Form(data)
+    pickup, dropoff = f.flag("pickup", True), f.flag("dropoff", False)
     v = {
         "group_class_id": f.ref("group_class_id", "수업", required=True),
-        "location": f.text("location", "픽업 위치", 255, required=True),
-        "location_detail": f.text("location_detail", "세부 주소", 255),
+        "pickup": pickup, "dropoff": dropoff,
+        "location": f.text("location", "픽업 장소", 255, required=pickup),
+        "dropoff_location": f.text("dropoff_location", "드랍 장소", 255, required=dropoff),
         "memo": f.text("memo", "메모", 255),
     }
     f.check()
+    if not (pickup or dropoff):
+        raise _err("pickup", "픽업과 드랍 중 하나 이상 선택하세요.")
+    if not pickup:
+        v["location"] = None
+    if not dropoff:
+        v["dropoff_location"] = None
     return v
 
 
@@ -175,8 +187,10 @@ def create_registration(branch_id, mid, data):
         member_service.get_member_row(cur, branch_id, mid)
         up = _check_class(cur, mid, v["group_class_id"])
         cur.execute(
-            """INSERT INTO ankle_breaker.shuttle_registrations (branch_id, member_id, group_class_id, location, location_detail, memo, created_by)
-               VALUES (%(b)s, %(m)s, %(group_class_id)s, %(location)s, %(location_detail)s, %(memo)s, %(by)s) RETURNING id""",
+            """INSERT INTO ankle_breaker.shuttle_registrations
+                      (branch_id, member_id, group_class_id, pickup, dropoff, location, dropoff_location, memo, created_by)
+               VALUES (%(b)s, %(m)s, %(group_class_id)s, %(pickup)s, %(dropoff)s, %(location)s, %(dropoff_location)s, %(memo)s, %(by)s)
+               RETURNING id""",
             {**v, "b": branch_id, "m": mid, "by": _actor()},
         )
         return _reg(_reg_row(cur, branch_id, cur.fetchone()["id"]), up)
@@ -190,7 +204,8 @@ def update_registration(branch_id, rid, data):
             _check_class(cur, old["member_id"], v["group_class_id"], rid)
         cur.execute(
             """UPDATE ankle_breaker.shuttle_registrations
-                  SET group_class_id = %(group_class_id)s, location = %(location)s, location_detail = %(location_detail)s, memo = %(memo)s
+                  SET group_class_id = %(group_class_id)s, pickup = %(pickup)s, dropoff = %(dropoff)s, location = %(location)s,
+                      location_detail = NULL, dropoff_location = %(dropoff_location)s, memo = %(memo)s, updated_at = now()
                 WHERE id = %(id)s""",
             {**v, "id": rid},
         )
@@ -235,11 +250,13 @@ SELECT rn.*, d.name AS driver_name, v.model, v.plate_no, v.seats
 
 
 def _riders_map(cur, session_ids):
-    """{session_id: [그 회차에 수강이 잡힌 셔틀 등록 학생]} (셔틀 등록 순서)"""
+    """{(session_id, direction): [그 회차에 수강이 잡힌, 그 방향 셔틀 등록 학생]} (셔틀 등록 순서).
+    location은 방향별 장소(등원 = 픽업 장소, 하원 = 드랍 장소)"""
     if not session_ids:
         return {}
     cur.execute(
-        """SELECT es.session_id, sr.id AS registration_id, sr.location, sr.location_detail, sr.memo,
+        """SELECT es.session_id, sr.id AS registration_id, sr.pickup, sr.dropoff, sr.location AS pickup_location,
+                  sr.location_detail, sr.dropoff_location, sr.memo,
                   m.id AS member_id, m.name, m.phone, m.birth_date,
                   gd.name AS guardian_name, gd.phone AS guardian_phone, gd.relation AS guardian_relation
              FROM ankle_breaker.enrollment_sessions es
@@ -253,9 +270,15 @@ def _riders_map(cur, session_ids):
     )
     out = {}
     for r in cur.fetchall():
-        lst = out.setdefault(r["session_id"], [])
-        if all(x["member_id"] != r["member_id"] for x in lst):
-            lst.append(r)
+        for d in DIRECTIONS:
+            if not r[d]:
+                continue
+            lst = out.setdefault((r["session_id"], d), [])
+            if all(x["member_id"] != r["member_id"] for x in lst):
+                if d == "pickup":
+                    lst.append({**r, "location": r["pickup_location"]})
+                else:
+                    lst.append({**r, "location": r["dropoff_location"], "location_detail": None})
     return out
 
 
@@ -311,8 +334,13 @@ def _run_status(run):
     return "planned"
 
 
-def _occurrences(cur, branch_id, start, end, coach_id=None, include_closed=False, session_id=None):
-    """[start, end]의 운행 [(session, run|None, riders)]. 셔틀 학생이 있거나 기록이 있는 회차.
+def _run_time(s):
+    """운행 시각: 등원은 수업 시작, 하원은 수업 끝"""
+    return s["end_time"] if s.get("direction") == "dropoff" else s["start_time"]
+
+
+def _occurrences(cur, branch_id, start, end, coach_id=None, include_closed=False, session_id=None, direction=None):
+    """[start, end]의 운행 [(session+direction, run|None, riders)]. 셔틀 학생이 있거나 기록이 있는 회차×방향.
     휴강 회차와 휴원(수업 시작 시각이 휴원 시간 안)은 빼고(이미 시작한 운행은 남김), include_closed면 휴원 제목을 넣어 남긴다.
     coach_id를 주면 그 코치의 운행(시작했으면 기록된 운전자, 아니면 회차 코치)만"""
     cur.execute(
@@ -327,23 +355,29 @@ def _occurrences(cur, branch_id, start, end, coach_id=None, include_closed=False
     runs = {}
     if ids:
         cur.execute(_RUN_SELECT + " WHERE rn.session_id = ANY(%s)", (ids,))
-        runs = {r["session_id"]: r for r in cur.fetchall()}
+        runs = {(r["session_id"], r["direction"]): r for r in cur.fetchall()}
     cmap = schedule_service.closures(cur, {s["branch_id"] for s in sessions}, start, end)
     out = []
     for s in sessions:
-        run = runs.get(s["id"])
-        started = bool(run and run["started_at"])
-        if not (riders.get(s["id"]) or run):
-            continue
-        if s["status"] == "cancelled" and not started:
-            continue
-        driver = run["driver_id"] if started else s["coach_id"]
-        if coach_id is not None and coach_id != driver:
-            continue
-        closed = None if started else schedule_service.closed_at(cmap, s["branch_id"], s["session_date"], s["start_time"])
-        if closed and not include_closed:
-            continue
-        out.append(({**s, "closure": closed}, run, riders.get(s["id"], [])))
+        for d in DIRECTIONS:
+            if direction and d != direction:
+                continue
+            key = (s["id"], d)
+            run = runs.get(key)
+            started = bool(run and run["started_at"])
+            if not (riders.get(key) or run):
+                continue
+            if s["status"] == "cancelled" and not started:
+                continue
+            driver = run["driver_id"] if started else s["coach_id"]
+            if coach_id is not None and coach_id != driver:
+                continue
+            # 휴원은 수업 시작 시각으로 본다(수업이 없으면 하원도 없다)
+            closed = None if started else schedule_service.closed_at(cmap, s["branch_id"], s["session_date"], s["start_time"])
+            if closed and not include_closed:
+                continue
+            out.append(({**s, "closure": closed, "direction": d}, run, riders.get(key, [])))
+    out.sort(key=lambda x: (x[0]["session_date"], _run_time(x[0]), x[0]["id"]))
     return out
 
 
@@ -360,11 +394,12 @@ def _summary(s, run, riders, vehicles, me=None):
     st = _run_status(run)
     locations = list(dict.fromkeys(r["location"] for r in riders))
     day = s["session_date"]
+    d = s["direction"]
     return {
-        "id": s["id"], "session_id": s["id"], "date": day.isoformat(), "weekday_label": WEEKDAYS[day.isoweekday() - 1],
+        "id": f"{s['id']}-{d}", "session_id": s["id"], "date": day.isoformat(), "weekday_label": WEEKDAYS[day.isoweekday() - 1],
         "class_name": _class_label(s["class_name"], s["class_level"]), "group_class_id": s["group_class_id"],
-        "class_time": _hm(s["start_time"]), "class_end_time": _hm(s["end_time"]),
-        "direction_label": DIRECTION_LABEL,
+        "class_time": _hm(s["start_time"]), "class_end_time": _hm(s["end_time"]), "run_time": _hm(_run_time(s)),
+        "direction": d, "direction_label": DIRECTIONS[d],
         "driver_id": driver_id, "driver_name": run["driver_name"] if started else s["coach_name"],
         "vehicle_id": vehicle["id"] if vehicle else None, "vehicle_label": vehicle["label"] if vehicle else None,
         "seats": vehicle["seats"] if vehicle else None,
@@ -391,7 +426,7 @@ def week(branch_id, start):
     for s, run, riders in occ:
         days[s["session_date"].isoformat()].append(_summary(s, run, riders, vehicles, me))
     for runs in days.values():
-        runs.sort(key=lambda x: (not x["mine"], x["class_time"], x["id"]))
+        runs.sort(key=lambda x: (not x["mine"], x["run_time"], x["id"]))
     return {"start": start.isoformat(), "end": end.isoformat(), "days": [{"date": d, "runs": rs} for d, rs in days.items()]}
 
 
@@ -403,8 +438,14 @@ def _session_row(cur, branch_id, sid):
     return s
 
 
-def _run_row(cur, sid, lock=False):
-    cur.execute(_RUN_SELECT + " WHERE rn.session_id = %s" + (" FOR UPDATE OF rn" if lock else ""), (sid,))
+def _direction(direction):
+    if direction not in DIRECTIONS:
+        raise _not_found("운행")
+    return direction
+
+
+def _run_row(cur, sid, direction, lock=False):
+    cur.execute(_RUN_SELECT + " WHERE rn.session_id = %s AND rn.direction = %s" + (" FOR UPDATE OF rn" if lock else ""), (sid, direction))
     return cur.fetchone()
 
 
@@ -425,13 +466,14 @@ def _merge(x, rec):
     return x
 
 
-def get_run(branch_id, sid):
+def get_run(branch_id, sid, direction="pickup"):
+    direction = _direction(direction)
     with get_db() as cur:
-        s = _session_row(cur, branch_id, sid)
-        run = _run_row(cur, sid)
+        s = {**_session_row(cur, branch_id, sid), "direction": direction}
+        run = _run_row(cur, sid, direction)
         started = bool(run and run["started_at"])
         closure = None if started else _closure(cur, s)
-        riders = _riders_map(cur, [sid]).get(sid, [])
+        riders = _riders_map(cur, [sid]).get((sid, direction), [])
         vehicles = _vehicles(cur, branch_id)
         records, names = {}, {}
         if run:
@@ -472,16 +514,18 @@ def get_run(branch_id, sid):
     return out
 
 
-def _open_run(cur, branch_id, sid):
+def _open_run(cur, branch_id, sid, direction):
     """기록 행을 (없으면 만들어) 잠근다"""
-    s = _session_row(cur, branch_id, sid)
+    direction = _direction(direction)
+    s = {**_session_row(cur, branch_id, sid), "direction": direction}
     if s["session_date"] > kst_today():
         raise ApiError(409, "CONFLICT", "아직 운행할 날짜가 아닙니다.")
     cur.execute(
-        "INSERT INTO ankle_breaker.shuttle_runs (session_id, run_date) VALUES (%s, %s) ON CONFLICT (session_id) DO NOTHING",
-        (sid, s["session_date"]),
+        """INSERT INTO ankle_breaker.shuttle_runs (session_id, direction, run_date) VALUES (%s, %s, %s)
+           ON CONFLICT (session_id, direction) DO NOTHING""",
+        (sid, direction, s["session_date"]),
     )
-    run = _run_row(cur, sid, lock=True)
+    run = _run_row(cur, sid, direction, lock=True)
     if not run["started_at"]:
         if s["status"] == "cancelled":
             raise ApiError(409, "CONFLICT", "휴강한 수업이라 운행하지 않습니다.")
@@ -491,19 +535,19 @@ def _open_run(cur, branch_id, sid):
     return s, run
 
 
-def safety_check(branch_id, sid):
+def safety_check(branch_id, sid, direction="pickup"):
     with get_db() as cur:
-        _s, run = _open_run(cur, branch_id, sid)
+        _s, run = _open_run(cur, branch_id, sid, direction)
         if not run["safety_checked_at"]:
             cur.execute("UPDATE ankle_breaker.shuttle_runs SET safety_checked_at = now(), safety_checked_by = %s WHERE id = %s",
                         (_actor(), run["id"]))
-    return get_run(branch_id, sid)
+    return get_run(branch_id, sid, direction)
 
 
-def start_run(branch_id, sid, data):
+def start_run(branch_id, sid, data, direction="pickup"):
     data = data if isinstance(data, dict) else {}
     with get_db() as cur:
-        s, run = _open_run(cur, branch_id, sid)
+        s, run = _open_run(cur, branch_id, sid, direction)
         if not run["safety_checked_at"]:
             raise ApiError(409, "CONFLICT", "운행 전에 안전수칙 확인을 하세요.")
         if run["started_at"]:
@@ -521,14 +565,14 @@ def start_run(branch_id, sid, data):
             "UPDATE ankle_breaker.shuttle_runs SET started_at = now(), started_by = %s, driver_id = %s, vehicle_id = %s WHERE id = %s",
             (_actor(), s["coach_id"], vid, run["id"]),
         )
-    return get_run(branch_id, sid)
+    return get_run(branch_id, sid, direction)
 
 
-def end_run(branch_id, sid, data):
+def end_run(branch_id, sid, data, direction="pickup"):
     if not (isinstance(data, dict) and data.get("inside_checked") is True):
         raise _err("inside_checked", "차량 내부 잔류 아동 확인을 체크하세요.")
     with get_db() as cur:
-        _s, run = _open_run(cur, branch_id, sid)
+        _s, run = _open_run(cur, branch_id, sid, direction)
         if not run["started_at"]:
             raise ApiError(409, "CONFLICT", "시작하지 않은 운행입니다.")
         if run["ended_at"]:
@@ -545,20 +589,20 @@ def end_run(branch_id, sid, data):
             "UPDATE ankle_breaker.shuttle_runs SET inside_checked_at = now(), ended_at = now(), ended_by = %s WHERE id = %s",
             (_actor(), run["id"]),
         )
-    return get_run(branch_id, sid)
+    return get_run(branch_id, sid, direction)
 
 
 RIDER_ACTIONS = ("board", "drop", "absent", "reset")
 
 
-def rider_action(branch_id, sid, member_id, data):
+def rider_action(branch_id, sid, member_id, data, direction="pickup"):
     data = data if isinstance(data, dict) else {}
     action = data.get("action")
     if action not in RIDER_ACTIONS:
         raise _err("action", "처리할 내용을 선택하세요.")
     sent = None
     with get_db() as cur:
-        _s, run = _open_run(cur, branch_id, sid)
+        _s, run = _open_run(cur, branch_id, sid, direction)
         if not run["started_at"]:
             raise ApiError(409, "CONFLICT", "운행을 시작한 뒤 체크하세요.")
         if run["ended_at"]:
@@ -568,7 +612,7 @@ def rider_action(branch_id, sid, member_id, data):
         rec = cur.fetchone()
         reg = None
         if not rec:
-            reg = next((x for x in _riders_map(cur, [sid]).get(sid, []) if x["member_id"] == member_id), None)
+            reg = next((x for x in _riders_map(cur, [sid]).get((sid, run["direction"]), []) if x["member_id"] == member_id), None)
             if not reg:
                 raise _not_found("이 운행의 학생")
         st = rec["status"] if rec else None
@@ -591,12 +635,13 @@ def rider_action(branch_id, sid, member_id, data):
             if data.get("notify"):
                 m = member_service.get_member_row(cur, branch_id, member_id)
                 sent = member_service.notify(
-                    branch_id, m, "SHUTTLE_DROPPED", {"하차시각": kst_now().strftime("%H:%M"), "장소": "학원"},
+                    branch_id, m, "SHUTTLE_DROPPED", {"하차시각": kst_now().strftime("%H:%M"),
+                                                      "장소": rec["location"] if run["direction"] == "dropoff" and rec["location"] else "학원"},
                     automatic=False, soft=True, source=("shuttle_run_rider", rec["id"]),
                 )
                 if sent and not sent.get("error"):
                     cur.execute("UPDATE ankle_breaker.shuttle_run_riders SET notified_at = now() WHERE id = %s", (rec["id"],))
-    out = get_run(branch_id, sid)
+    out = get_run(branch_id, sid, direction)
     out["sent"] = sent
     return out
 
@@ -619,12 +664,13 @@ def _upsert_rider(cur, run, rec, reg, member_id, sets):
 # ── 다른 기능용 (코치 일정 23, 긴급 25, 운영현황 30, 멤버 19) ──────────────
 
 def coach_runs(branch_id, coach_id, start, end):
-    """코치가 운전하는 운행(자기 수업 전 등원). branch_id=None이면 전 지점"""
+    """코치가 운전하는 운행(자기 수업 전 등원・수업 뒤 하원). branch_id=None이면 전 지점"""
     with get_db() as cur:
         occ = _occurrences(cur, branch_id, start, end, coach_id=coach_id)
     return [{
         "date": s["session_date"].isoformat(), "session_id": s["id"], "class_time": _hm(s["start_time"]),
-        "class_name": _class_label(s["class_name"], s["class_level"]), "direction_label": DIRECTION_LABEL,
+        "run_time": _hm(_run_time(s)), "direction": s["direction"],
+        "class_name": _class_label(s["class_name"], s["class_level"]), "direction_label": DIRECTIONS[s["direction"]],
         "locations_text": " · ".join(dict.fromkeys(r["location"] for r in riders)), "rider_count": len(riders),
         "run_status": _run_status(run),
     } for s, run, riders in occ]
@@ -633,8 +679,8 @@ def coach_runs(branch_id, coach_id, start, end):
 def member_rides(cur, member_id):
     """멤버의 셔틀 실제 운행 기록(탑승・하차・미탑승). 멤버 상세 캘린더(19)에 표시한다(예정은 넣지 않음)"""
     cur.execute(
-        """SELECT rr.status, rr.location, rr.boarded_at, rr.dropped_at, rr.absent_at, rn.run_date, rn.session_id,
-                  s.start_time, gc.name AS class_name, gc.level AS class_level, v.model, v.plate_no, d.name AS driver_name
+        """SELECT rr.status, rr.location, rr.boarded_at, rr.dropped_at, rr.absent_at, rn.run_date, rn.session_id, rn.direction,
+                  s.start_time, s.end_time, gc.name AS class_name, gc.level AS class_level, v.model, v.plate_no, d.name AS driver_name
              FROM ankle_breaker.shuttle_run_riders rr
              JOIN ankle_breaker.shuttle_runs rn ON rn.id = rr.run_id
              JOIN ankle_breaker.class_sessions s ON s.id = rn.session_id
@@ -642,12 +688,13 @@ def member_rides(cur, member_id):
              LEFT JOIN ankle_breaker.vehicles v ON v.id = rn.vehicle_id
              LEFT JOIN ankle_breaker.staff d ON d.id = rn.driver_id
             WHERE rr.member_id = %s
-            ORDER BY rn.run_date, s.start_time""",
+            ORDER BY rn.run_date, s.start_time, rn.direction DESC""",
         (member_id,),
     )
     return [{
         "date": r["run_date"].isoformat(), "session_id": r["session_id"], "class_time": _hm(r["start_time"]),
-        "class_name": _class_label(r["class_name"], r["class_level"]), "direction_label": DIRECTION_LABEL,
+        "run_time": _hm(r["end_time"] if r["direction"] == "dropoff" else r["start_time"]), "direction": r["direction"],
+        "class_name": _class_label(r["class_name"], r["class_level"]), "direction_label": DIRECTIONS[r["direction"]],
         "vehicle_label": f"{r['model']} {r['plate_no']}" if r["plate_no"] else None, "driver_name": r["driver_name"],
         "location": r["location"], "status": r["status"], "status_label": RIDER_STATUSES[r["status"]],
         "boarded_at": iso(r["boarded_at"]), "dropped_at": iso(r["dropped_at"]), "absent_at": iso(r["absent_at"]),
@@ -662,9 +709,11 @@ def riders_on(branch_id, day):
     for s, run, riders in occ:
         name = _class_label(s["class_name"], s["class_level"])
         driver = run["driver_name"] if run and run["started_at"] else s["coach_name"]
+        d = s["direction"]
         out.append({
-            "session_id": s["id"], "class_time": _hm(s["start_time"]), "class_name": name, "driver_name": driver,
-            "title": f"셔틀 {DIRECTION_LABEL} · {name} {_hm(s['start_time'])} 수업 · {driver}",
+            "session_id": s["id"], "direction": d, "direction_label": DIRECTIONS[d], "key": f"{s['id']}-{d}",
+            "class_time": _hm(s["start_time"]), "run_time": _hm(_run_time(s)), "class_name": name, "driver_name": driver,
+            "title": f"셔틀 {DIRECTIONS[d]} · {name} {_hm(s['start_time'])} 수업 · {driver}",
             "riders": [{"member_id": r["member_id"], "name": r["name"], "location": _place(r["location"], r["location_detail"]),
                         "phone": r["phone"], "guardian_phone": r["guardian_phone"], "guardian_name": r["guardian_name"]} for r in riders],
         })

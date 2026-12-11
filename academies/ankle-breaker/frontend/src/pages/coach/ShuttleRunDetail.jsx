@@ -78,10 +78,10 @@ function RiderActions({ x, busy, onAct }) {
   return [undo];
 }
 
-/** 운행 상세(수업 회차 하나 = 수업 전 등원): 학생 목록, 안전수칙 확인 → 운행 시작 → 탑승・하차・미탑승 → 운행 종료 */
-export default function ShuttleRunDetail({ sessionId, options, onClose, onChanged }) {
+/** 운행 상세(수업 회차 하나 × 방향 — 수업 전 등원・수업 뒤 하원): 학생 목록, 안전수칙 확인 → 운행 시작 → 탑승・하차・미탑승 → 운행 종료 */
+export default function ShuttleRunDetail({ sessionId, direction = "pickup", options, onClose, onChanged }) {
   const toast = useToast();
-  const path = `/api/coach/shuttle/runs/${sessionId}`;
+  const path = `/api/coach/shuttle/runs/${sessionId}/${direction}`;
   const res = useApiData(path);
   const [override, setOverride] = useState(null);
   const [dialog, setDialog] = useState(null); // safety | end
@@ -120,7 +120,7 @@ export default function ShuttleRunDetail({ sessionId, options, onClose, onChange
     setBusy(null);
   };
 
-  const title = data ? `${data.class_time} 수업 · ${data.class_name}` : "운행";
+  const title = data ? `${data.run_time} ${data.direction_label} · ${data.class_name}` : "운행";
   const running = data?.run_status === "running";
   const riders = data?.riders ?? [];
   const count = riders.filter((x) => !x.removed).length;
@@ -128,7 +128,7 @@ export default function ShuttleRunDetail({ sessionId, options, onClose, onChange
   const vehicleOptions = options.vehicles.map((v) => ({ value: String(v.id), label: v.label, description: v.seats ? `${v.seats}인승` : undefined }));
 
   return (
-    <ShuttlePanel title={title} description={data ? `${date} (${data.weekday_label}) · 셔틀 ${data.direction_label}` : undefined} onClose={onClose} size="lg">
+    <ShuttlePanel title={title} description={data ? `${date} (${data.weekday_label}) · ${data.class_time} 수업 ${data.direction === "dropoff" ? "후" : "전"}` : undefined} onClose={onClose} size="lg">
       {res.error && <Banner tone="error" title={res.error} action={{ label: "다시 시도", onClick: res.reload }} />}
       {!data && !res.error && <SkeletonPreset preset="list" rows={4} />}
       {data && (
@@ -180,7 +180,7 @@ export default function ShuttleRunDetail({ sessionId, options, onClose, onChange
             </Button>
           )}
           {running && (
-            <Switch checked={notify} onChange={setNotify} label="하차 알림 보내기" description="하차를 누르면 보호자에게 하차 알림(SHUTTLE_DROPPED)을 보냅니다." />
+            <Switch checked={notify} onChange={setNotify} label="하차 알림 보내기" description={`하차를 누르면 보호자에게 하차 알림(SHUTTLE_DROPPED)을 보냅니다. 장소는 ${data.direction === "dropoff" ? "드랍 장소" : "학원"}로 갑니다.`} />
           )}
 
           <List variant="card" title={`학생 ${count}명`} empty={<EmptyState size="sm" title="셔틀 학생이 없습니다." description="이 회차에 수강이 잡힌 셔틀 등록 학생이 없습니다." />}>

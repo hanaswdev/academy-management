@@ -1,23 +1,37 @@
 import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
-import { Banner, Button, Dropdown, List, ListItem, Menu, Modal, TextField, nfc, useToast } from "../../design-system";
-import AddressField from "../../components/AddressField";
+import { Banner, Button, Dropdown, List, ListItem, Menu, Modal, RadioGroup, TextField, nfc, useToast } from "../../design-system";
 import { useApiData } from "../../hooks/useApiData";
 import { api } from "../../utils/api";
 import { place, useSubmit } from "../coach/ShuttleUtils";
 
-/** 셔틀 등록 추가・수정: 수강 중인 그룹 수업 + 픽업 위치(+세부 주소) + 메모. 요일・시간・기간은 수강 회차에서 온다 */
+const USES = [
+  { value: "both", label: "픽업 + 드랍", description: "수업 전 데려오고, 수업 뒤 데려다줌" },
+  { value: "pickup", label: "픽업만", description: "수업 전 학원으로 데려옴(등원)" },
+  { value: "dropoff", label: "드랍만", description: "수업 뒤 데려다줌(하원)" },
+];
+const useOf = (reg) => (!reg ? "both" : reg.pickup && reg.dropoff ? "both" : reg.dropoff ? "dropoff" : "pickup");
+/** 목록 한 줄: 픽업 ○○ · 드랍 ○○ */
+const placesText = (r) =>
+  [r.pickup && `픽업 ${place(r.location, r.location_detail)}`, r.dropoff && `드랍 ${r.dropoff_location}`].filter(Boolean).join(" · ");
+
+/** 셔틀 등록 추가・수정: 수강 중인 그룹 수업 + 이용(픽업・드랍) + 장소 명칭 + 메모. 요일・시간・기간은 수강 회차에서 온다 */
 function RegistrationForm({ member, reg, classes, onClose, onSaved }) {
   const free = classes.filter((c) => !c.registered || c.value === reg?.group_class_id);
   const [v, setV] = useState(() => ({
     group_class_id: String(reg?.group_class_id ?? (free.length === 1 ? free[0].value : "")),
-    // 새 등록은 멤버 주소를 기본 픽업 위치로 (19 주소 = 셔틀 픽업 위치 기본값)
-    location: reg?.location ?? member.address ?? "",
-    location_detail: reg?.location_detail ?? (reg ? "" : member.address_detail ?? ""),
+    use: useOf(reg),
+    // 장소는 주소 검색 없이 명칭만(예: 나곡초 정문). 예전 등록의 세부 주소는 명칭 뒤에 붙인다
+    location: reg ? place(reg.location, reg.location_detail) : "",
+    dropoff_location: reg?.dropoff_location ?? "",
     memo: reg?.memo ?? "",
   }));
   const [s, run] = useSubmit(onSaved);
   const set = (k) => (val) => setV((o) => ({ ...o, [k]: val ?? "" }));
+  const pickup = v.use !== "dropoff";
+  const dropoff = v.use !== "pickup";
+  // 드랍을 켤 때 드랍 장소가 비어 있으면 픽업 장소를 그대로 채운다
+  const setUse = (use) => setV((o) => ({ ...o, use, dropoff_location: use !== "pickup" && !o.dropoff_location ? o.location : o.dropoff_location }));
   const options = free.map((c) => ({ value: String(c.value), label: c.label, description: c.times }));
   if (reg && !options.some((o) => o.value === String(reg.group_class_id))) {
     options.unshift({ value: String(reg.group_class_id), label: reg.class_name, description: "수강 종료" });
@@ -26,8 +40,10 @@ function RegistrationForm({ member, reg, classes, onClose, onSaved }) {
     run(async () => {
       const body = {
         group_class_id: v.group_class_id ? Number(v.group_class_id) : null,
-        location: nfc(v.location.trim()),
-        location_detail: nfc(v.location_detail.trim()) || null,
+        pickup,
+        dropoff,
+        location: pickup ? nfc(v.location.trim()) : null,
+        dropoff_location: dropoff ? nfc(v.dropoff_location.trim()) : null,
         memo: nfc(v.memo.trim()) || null,
       };
       const path = reg ? `/api/coach/shuttle/registrations/${reg.id}` : `/api/coach/shuttle/members/${member.id}/registrations`;
@@ -56,24 +72,37 @@ function RegistrationForm({ member, reg, classes, onClose, onSaved }) {
           onChange={set("group_class_id")}
           error={s.errors.group_class_id}
         />
-        <AddressField
-          label="픽업 위치"
-          address={v.location}
-          detail={v.location_detail}
-          onAddressChange={set("location")}
-          onDetailChange={set("location_detail")}
-          error={s.errors.location}
-          detailError={s.errors.location_detail}
-          required
-        />
-        <TextField label="메모" value={v.memo} onValueChange={set("memo")} limit={255} placeholder="예: 아파트 정문 앞" />
-        <p className="mbr-hint">요일・시간・기간은 수강 회차를 따릅니다. 보강・이월・휴강도 자동으로 반영되고, 수업 담당 코치가 수업 전에 데리러 갑니다.</p>
+        <RadioGroup label="이용" options={USES} value={v.use} onChange={setUse} />
+        {pickup && (
+          <TextField
+            label="픽업 장소"
+            required
+            value={v.location}
+            onValueChange={set("location")}
+            limit={255}
+            placeholder="예: 나곡초 정문"
+            error={s.errors.location}
+          />
+        )}
+        {dropoff && (
+          <TextField
+            label="드랍 장소"
+            required
+            value={v.dropoff_location}
+            onValueChange={set("dropoff_location")}
+            limit={255}
+            placeholder="예: 효성해링톤 후문"
+            error={s.errors.dropoff_location}
+          />
+        )}
+        <TextField label="메모" value={v.memo} onValueChange={set("memo")} limit={255} placeholder="예: 동생과 함께 탑승" />
+        <p className="mbr-hint">요일・시간・기간은 수강 회차를 따릅니다. 보강・이월・휴강도 자동으로 반영되고, 수업 담당 코치가 수업 전에 데려오고 수업 뒤에 데려다줍니다.</p>
       </div>
     </Modal>
   );
 }
 
-/** 멤버 상세 > 수강: 셔틀 등록(수업별 등원 픽업) */
+/** 멤버 상세 > 수강: 셔틀 등록(수업별 등원 픽업・하원 드랍) */
 export default function MemberShuttle({ member, onChanged }) {
   const toast = useToast();
   const res = useApiData(`/api/coach/shuttle/members/${member.id}/registrations`);
@@ -120,7 +149,7 @@ export default function MemberShuttle({ member, onChanged }) {
             title={r.class_name}
             meta={r.times ?? "수강 종료"}
             subtitle={[
-              place(r.location, r.location_detail),
+              placesText(r),
               r.next_date ? `다음 ${r.next_date} · ${r.session_count}회 남음` : "남은 수업 없음",
               r.memo,
             ]

@@ -17,14 +17,16 @@
 
 ### 운행 (셔틀 일정) — 수업 연결 (2026-12-01 결정)
 
-앵클브레이커는 전담 셔틀 기사가 없고, **코치가 자기 수업 전에 학생을 학원으로 데려온다(등원만)**. 그래서 셔틀은 수업에 붙인다.
+앵클브레이커는 전담 셔틀 기사가 없고, **코치가 자기 수업 전에 학생을 학원으로 데려오고(등원), 수업 뒤에 데려다준다(하원, 2026-12-10 추가)**. 그래서 셔틀은 수업에 붙인다.
 
-- **셔틀 등록**(멤버 상세 > 수강 탭 > 셔틀, 2026-12-01 정보 탭에서 옮김): 수강 중인 그룹 수업 선택 + 픽업 위치(+세부 주소, 기본값은 멤버 주소) + 메모. 요일・시간・시작일・종료일은 입력하지 않는다. 한 멤버는 한 수업에 한 번만 등록한다. 개인 레슨은 대상이 아니다.
-- **운행 = 셔틀 학생이 있는 수업 회차 하나.** 학생은 그 회차에 실제 수강이 잡힌 멤버 중 그 수업으로 셔틀 등록한 멤버다. 보강・이월로 옮긴 회차를 따라가고, 휴강한 회차와 수강이 끝난 뒤는 빠진다. 재등록으로 수강이 이어지면 다시 등록하지 않아도 된다.
+- **셔틀 등록**(멤버 상세 > 수강 탭 > 셔틀, 2026-12-01 정보 탭에서 옮김): 수강 중인 그룹 수업 선택 + 이용(픽업 + 드랍 / 픽업만 / 드랍만, 새 등록 기본은 픽업 + 드랍) + 픽업 장소・드랍 장소 + 메모. 요일・시간・시작일・종료일은 입력하지 않는다. 한 멤버는 한 수업에 한 번만 등록한다. 개인 레슨은 대상이 아니다.
+- **장소는 주소 검색 없이 명칭만** 적는다(예: 나곡초 정문). 고른 이용의 장소만 필수이고, 드랍을 켤 때 드랍 장소가 비어 있으면 픽업 장소를 채운다. 세부 주소는 더 받지 않는다(2026-12-10).
+- **운행 = 셔틀 학생이 있는 수업 회차 하나 × 방향.** 등원은 수업 시작 시각, 하원은 수업 끝나는 시각에 운행한다. 학생은 그 회차에 실제 수강이 잡힌 멤버 중 그 수업으로 그 방향 셔틀을 등록한 멤버다. 보강・이월로 옮긴 회차를 따라가고, 휴강한 회차와 수강이 끝난 뒤는 빠진다. 재등록으로 수강이 이어지면 다시 등록하지 않아도 된다.
 - **운전자 = 그 회차의 담당 코치**(운행 시작 때 기록). 동승자는 없다.
 - **차량**: 지점의 셔틀용 차량(없으면 전체 차량)이 한 대면 자동으로 쓰고, 여러 대면 운행 시작 때 고른다. 탑승 인원이 승차정원을 넘으면 경고만 한다.
 - 주간 띠로 보여 주고 오늘이 기본이다. **코치는 자기 수업의 운행만, 원장・매니저는 지점 전체**를 본다(내 운행 먼저).
-- 운행을 누르면 학생 목록(셔틀 등록 순서): 이름, 픽업 위치, 보호자 연락처, 전화 버튼(미성년은 보호자, 성인은 본인 먼저).
+- 운행 목록은 운행 시각 순으로 "22:30 등원 · 수업명", "23:20 하원 · 수업명"처럼 보여 준다.
+- 운행을 누르면 학생 목록(셔틀 등록 순서): 이름, 장소(등원은 픽업 장소, 하원은 드랍 장소), 보호자 연락처, 전화 버튼(미성년은 보호자, 성인은 본인 먼저).
 - 노선・정류장・배정(매니저의 운행 관리)은 없앴다.
 
 | 날짜 | 수업 | 코치(운전) | 차량 | 픽업 위치 | 학생 |
@@ -37,7 +39,7 @@
 - 운행 종료 버튼을 누르면 **차량 내부 잔류 아동 확인**(안전수칙 11번) 체크를 반드시 해야 종료된다.
 - 운행 종료 시 탑승했는데 하차 기록이 없는 학생이 있으면 종료할 수 없다.
 - 어린이통학버스는 하차 확인 의무가 있으므로(도로교통법 제53조), 이 기록을 보관한다.
-- (선택) 하차 시 보호자에게 하차 알림 메시지(`SHUTTLE_DROPPED`, 27)를 보낸다.
+- (선택) 하차 시 보호자에게 하차 알림 메시지(`SHUTTLE_DROPPED`, 27)를 보낸다. 장소는 등원이면 "학원", 하원이면 그 학생의 드랍 장소.
 
 ### 안전수칙
 
@@ -67,11 +69,19 @@
 
 | 테이블 | 주요 컬럼 |
 |---|---|
-| `shuttle_registrations` | branch_id, member_id, group_class_id(UNIQUE member+class), location, location_detail, memo |
-| `shuttle_runs` | session_id(UNIQUE, class_sessions), run_date, vehicle_id, driver_id, safety_checked_at, started_at, ended_at, inside_checked_at |
+| `shuttle_registrations` | branch_id, member_id, group_class_id(UNIQUE member+class), pickup, dropoff, location(픽업 장소), dropoff_location, memo |
+| `shuttle_runs` | session_id + direction(pickup/dropoff, UNIQUE), run_date, vehicle_id, driver_id, safety_checked_at, started_at, ended_at, inside_checked_at |
 | `shuttle_run_riders` | run_id, member_id, boarded_at, dropped_at, status(boarded/dropped/absent) |
 | `vehicle_daily_checks` | vehicle_id, item_id, check_date, period_key, result(ok/issue), mileage, note, photo_file_id, checked_by |
 | `schedule_events` | (29) type=`vehicle_maintenance`, vehicle_id, item_ids |
+
+## 구현 메모 (2026-12-10, 하원 운행)
+
+- `sql/34_shuttle_dropoff.sql`: 셔틀 등록에 `pickup`・`dropoff`(하나 이상)・`dropoff_location`, `location`은 픽업 장소(픽업일 때만 필수). 기존 세부 주소는 명칭 뒤에 합쳤다. `shuttle_runs.direction`(기본 pickup), 유일키는 `(session_id, direction)`.
+- API: 운행 경로에 방향을 붙인다 — `/runs/<session_id>/<pickup|dropoff>` (+ `/safety`・`/start`・`/end`・`/riders/<member_id>`). 방향 없는 예전 경로는 등원.
+- 응답: 운행 `id` = `"<session_id>-<direction>"`, `direction`・`direction_label`(등원/하원)・`run_time`(등원 = 수업 시작, 하원 = 수업 끝). 휴원은 두 방향 모두 수업 시작 시각으로 판단한다.
+- 코치 일정(23)・대시보드・긴급연락처(25)・멤버 캘린더(19)에도 등원/하원을 나눠 표시한다.
+- 테스트: `sht.py`(61개).
 
 ## 구현 메모 (2026-12-01, 수업 연결)
 

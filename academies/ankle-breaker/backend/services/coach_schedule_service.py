@@ -389,14 +389,15 @@ def _shuttle_items(coach_id, branch_ids, start, end):
         for r in runs:
             day = r["date"] if isinstance(r["date"], date) else date.fromisoformat(str(r["date"]))
             riders = r.get("rider_count")
+            drop = r.get("direction") == "dropoff"
             title = f"셔틀 {r.get('direction_label') or '등원'} · {r.get('class_name') or ''}".strip(" ·")
-            sub = " · ".join(str(x) for x in (f"{r.get('class_time')} 수업 전" if r.get("class_time") else None,
-                                              r.get("locations_text"), f"{riders}명" if riders is not None else None) if x)
+            when = f"{r.get('class_time')} 수업 {'후' if drop else '전'}" if r.get("class_time") else None
+            sub = " · ".join(str(x) for x in (when, r.get("locations_text"), f"{riders}명" if riders is not None else None) if x)
             out.append(_item(
-                "shuttle", "shuttle", f"shuttle:{b}:{r.get('session_id')}", title, sub, day,
-                start_time=r.get("class_time"), end_time=None, branch_id=b, link="/coach/shuttle", action="운행",
+                "shuttle", "shuttle", f"shuttle:{b}:{r.get('session_id')}:{r.get('direction') or 'pickup'}", title, sub, day,
+                start_time=r.get("run_time") or r.get("class_time"), end_time=None, branch_id=b, link="/coach/shuttle", action="운행",
                 details=[{"label": "수업", "value": f"{r.get('class_name')} {r.get('class_time') or ''}".strip()},
-                         {"label": "픽업 위치", "value": r.get("locations_text") or "-"}],
+                         {"label": "드랍 장소" if drop else "픽업 장소", "value": r.get("locations_text") or "-"}],
                 source_type="shuttle_run", source_id=r.get("session_id"), run_status=r.get("run_status"),
             ))
     return out

@@ -5,10 +5,10 @@ import ShuttleRunDetail from "./ShuttleRunDetail";
 import { RUN_STATUS_TONES, WEEKDAY_LABELS, addDays, monday } from "./ShuttleUtils";
 
 /** 운행 탭: 주간 띠(오늘 기본) → 그날 운행(내 운행 먼저) → 운행 상세.
- *  운행 = 셔틀 학생이 있는 수업 회차(수업 전 등원). 코치는 본인 수업만, 원장・매니저는 전체 */
+ *  운행 = 셔틀 학생이 있는 수업 회차 × 방향(수업 전 등원・수업 뒤 하원). 코치는 본인 수업만, 원장・매니저는 전체 */
 export default function ShuttleRunsTab({ options }) {
   const [day, setDay] = useState(options.today);
-  const [open, setOpen] = useState(null); // 수업 회차 id
+  const [open, setOpen] = useState(null); // 운행 { session_id, direction }
   const start = monday(day);
   const res = useApiData(`/api/coach/shuttle/week?start=${start}`);
   const days = res.data?.days ?? [];
@@ -45,12 +45,12 @@ export default function ShuttleRunsTab({ options }) {
             {runs.map((r) => (
               <ListItem
                 key={r.id}
-                title={`${r.class_time} 수업 · ${r.class_name}`}
+                title={`${r.run_time} ${r.direction_label} · ${r.class_name}`}
                 meta={`${r.rider_count}명`}
-                subtitle={[r.closure && `휴원: ${r.closure}`, r.locations_text, r.driver_name && `코치 ${r.driver_name}`, r.vehicle_label].filter(Boolean).join(" · ")}
+                subtitle={[r.closure && `휴원: ${r.closure}`, `${r.class_time} 수업 ${r.direction === "dropoff" ? "후" : "전"}`, r.locations_text, r.driver_name && `코치 ${r.driver_name}`, r.vehicle_label].filter(Boolean).join(" · ")}
                 subMeta={r.closure ? <Status tone="gray">휴원</Status> : <Status tone={RUN_STATUS_TONES[r.run_status]}>{r.run_status_label}</Status>}
                 chevron
-                onClick={() => setOpen(r.id)}
+                onClick={() => setOpen({ session_id: r.session_id, direction: r.direction })}
               >
                 {(r.mine || r.warning) && (
                   <span className="shu-inline">
@@ -63,7 +63,7 @@ export default function ShuttleRunsTab({ options }) {
           </List>
         )}
       </div>
-      {open && <ShuttleRunDetail sessionId={open} options={options} onClose={() => setOpen(null)} onChanged={res.reload} />}
+      {open && <ShuttleRunDetail sessionId={open.session_id} direction={open.direction} options={options} onClose={() => setOpen(null)} onChanged={res.reload} />}
     </div>
   );
 }

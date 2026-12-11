@@ -62,33 +62,38 @@ def week():
 
 
 @bp.get("/runs/<int:sid>")
+@bp.get("/runs/<int:sid>/<any(pickup, dropoff):direction>")
 @menu_required(MENU)
-def get_run(sid):
-    return success(svc.get_run(g.branch_id, sid))
+def get_run(sid, direction="pickup"):
+    return success(svc.get_run(g.branch_id, sid, direction))
 
 
 @bp.post("/runs/<int:sid>/safety")
+@bp.post("/runs/<int:sid>/<any(pickup, dropoff):direction>/safety")
 @menu_required(MENU)
-def safety_check(sid):
-    return success(svc.safety_check(g.branch_id, sid))
+def safety_check(sid, direction="pickup"):
+    return success(svc.safety_check(g.branch_id, sid, direction))
 
 
 @bp.post("/runs/<int:sid>/start")
+@bp.post("/runs/<int:sid>/<any(pickup, dropoff):direction>/start")
 @menu_required(MENU)
-def start_run(sid):
-    return success(svc.start_run(g.branch_id, sid, request.get_json(silent=True) or {}))
+def start_run(sid, direction="pickup"):
+    return success(svc.start_run(g.branch_id, sid, request.get_json(silent=True) or {}, direction))
 
 
 @bp.post("/runs/<int:sid>/end")
+@bp.post("/runs/<int:sid>/<any(pickup, dropoff):direction>/end")
 @menu_required(MENU)
-def end_run(sid):
-    return success(svc.end_run(g.branch_id, sid, json_body()))
+def end_run(sid, direction="pickup"):
+    return success(svc.end_run(g.branch_id, sid, json_body(), direction))
 
 
 @bp.post("/runs/<int:sid>/riders/<int:member_id>")
+@bp.post("/runs/<int:sid>/<any(pickup, dropoff):direction>/riders/<int:member_id>")
 @menu_required(MENU)
-def rider_action(sid, member_id):
-    return success(svc.rider_action(g.branch_id, sid, member_id, json_body()))
+def rider_action(sid, member_id, direction="pickup"):
+    return success(svc.rider_action(g.branch_id, sid, member_id, json_body(), direction))
 
 
 # ── 안전수칙・정비업체 (04, 조회) ──
