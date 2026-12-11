@@ -8,7 +8,7 @@ import os
 import smtplib
 import ssl
 from email.message import EmailMessage
-from email.utils import formataddr
+from email.utils import formataddr, parseaddr
 
 from config import Config
 
@@ -30,20 +30,28 @@ def is_configured():
     return bool(Config.SMTP_USER and Config.SMTP_PASSWORD)
 
 
+def _from_header():
+    """SMTP_FROM은 주소만("a@b.com") 또는 이름과 주소("이름 <a@b.com>") 둘 다 받는다.
+    이름이 없으면 SENDER_NAME을 붙인다. 이름이 한글이어도 formataddr가 인코딩한다."""
+    name, addr = parseaddr(os.getenv("SMTP_FROM") or Config.SMTP_USER or "")
+    if not addr:
+        addr = Config.SMTP_USER
+    return formataddr((name or SENDER_NAME, addr))
+
+
 def send_mail(to, subject, text, html=None):
     """보냈으면 True. 설정이 없거나 실패하면 False (예외를 던지지 않는다)."""
     if not is_configured():
         logger.warning("SMTP not configured; mail to %s skipped (%s)", mask_email(to), subject)
         return False
-    sender = os.getenv("SMTP_FROM") or Config.SMTP_USER
-    msg = EmailMessage()
-    msg["Subject"] = subject
-    msg["From"] = formataddr((SENDER_NAME, sender))
-    msg["To"] = to
-    msg.set_content(text)
-    if html:
-        msg.add_alternative(html, subtype="html")
     try:
+        msg = EmailMessage()
+        msg["Subject"] = subject
+        msg["From"] = _from_header()
+        msg["To"] = to
+        msg.set_content(text)
+        if html:
+            msg.add_alternative(html, subtype="html")
         if Config.SMTP_PORT == 465:
             with smtplib.SMTP_SSL(Config.SMTP_HOST, Config.SMTP_PORT, context=ssl.create_default_context(), timeout=15) as s:
                 s.login(Config.SMTP_USER, Config.SMTP_PASSWORD)
@@ -53,7 +61,7 @@ def send_mail(to, subject, text, html=None):
                 s.starttls(context=ssl.create_default_context())
                 s.login(Config.SMTP_USER, Config.SMTP_PASSWORD)
                 s.send_message(msg)
-    except (smtplib.SMTPException, OSError) as e:
+    except (smtplib.SMTPException, OSError, ValueError) as e:
         logger.error("mail to %s failed: %s", mask_email(to), type(e).__name__)
         return False
     logger.info("mail sent to %s (%s)", mask_email(to), subject)
