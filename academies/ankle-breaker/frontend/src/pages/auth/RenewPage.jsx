@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Banner, Button, Card, DescriptionList, EmptyState, Loading } from "../../design-system";
+import { Banner, Button, Card, DescriptionList, EmptyState, Link, Loading } from "../../design-system";
 import { ApiError, api } from "../../utils/api";
 import { closeWindow } from "../../utils/closeWindow";
 import emblem from "../../assets/images/icon_ankle-breaker_mark.png";
@@ -129,7 +129,10 @@ export default function RenewPage() {
         </Button>
         <p className="agree-page__note">
           {check.until ? `${check.until}까지 신청할 수 있습니다. ` : ""}
-          수업 일정이나 금액이 다르면 학원으로 문의해 주세요.
+          수업 일정이나 금액이 다르면 학원으로 문의해 주세요.{" "}
+          <Link href={`${import.meta.env.BASE_URL}refund-policy`} external underline>
+            환불정책
+          </Link>
         </p>
       </div>
     );

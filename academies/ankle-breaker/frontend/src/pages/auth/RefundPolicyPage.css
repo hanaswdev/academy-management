@@ -1,0 +1,26 @@
+/* 환불정책 — 로그인 화면(LoginPage.css)의 가운데 틀을 쓰되, 글이 길어 폭을 넓힌다 */
+
+.refund-policy__panel {
+  width: 100%;
+  max-width: var(--dialog-width-md);
+}
+
+.refund-policy__subtitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.refund-policy__list {
+  margin: 0;
+  padding-left: var(--spacing-lg);
+  color: var(--color-text-primary);
+  line-height: var(--line-height-relaxed);
+}
+
+.refund-policy__formula {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}

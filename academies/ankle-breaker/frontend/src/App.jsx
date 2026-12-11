@@ -19,6 +19,7 @@ import { MenuProvider, useMenus } from "./context/MenuContext.jsx";
 import { useAuth } from "./hooks/useAuth";
 import AgreePage from "./pages/auth/AgreePage";
 import RenewPage from "./pages/auth/RenewPage";
+import RefundPolicyPage from "./pages/auth/RefundPolicyPage";
 import PasswordSetupPage from "./pages/auth/PasswordSetupPage";
 import BranchesPage from "./pages/branches/BranchesPage";
 import CourtsPage from "./pages/courts/CourtsPage";
@@ -203,6 +204,7 @@ export default function App() {
           <Route path="/reset-password" element={<PasswordSetupPage />} />
           <Route path="/agree/:code" element={<AgreePage />} />
           <Route path="/renew/:code" element={<RenewPage />} />
+          <Route path="/refund-policy" element={<RefundPolicyPage />} />
           <Route path="/*" element={<ProtectedLayout />} />
         </Routes>
       </BrowserRouter>
