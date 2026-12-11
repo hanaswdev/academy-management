@@ -17,6 +17,7 @@
 ## 높음
 
 ### H1. 운영 `/app/`가 Vite 개발 서버(5173)로 서비스됨
+- **처리 (2026-12-11):** 배포 모드로 전환했다. nginx가 `frontend/dist`를 바로 주고, 개발 서버는 내렸다. CSP(M2)는 아직 넣지 않았다.
 - `/etc/nginx/sites-enabled/ankle-breaker`의 "개발 모드 (지금)" 블록이 운영 도메인에 켜져 있습니다. 실제로 `vite` 프로세스가 돌고 있습니다.
 - 확인한 결과
   - `/app/src/utils/api.js`, `/app/package.json` 등 **원본 소스가 그대로 응답(200)**됩니다.

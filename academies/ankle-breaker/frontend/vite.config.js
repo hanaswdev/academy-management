@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
+// 운영은 배포 모드(nginx가 dist를 바로 준다, 2026-12-11~). 아래 개발 서버는 개발 모드로 되돌릴 때만 쓴다.
 // 개발 서버는 서버 안(127.0.0.1:5173)에서만 듣고, 바깥에서는 nginx를 거쳐
 // https://ankle-breaker.sports-academy.net/app/ 으로 본다 (ankle-breaker-nginx의 개발 블록).
 // 5010은 nginx가 쓰므로 개발 서버가 쓰지 않는다.

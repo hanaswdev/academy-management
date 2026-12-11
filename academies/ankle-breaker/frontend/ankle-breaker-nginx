@@ -78,27 +78,28 @@ server {
         autoindex off;
     }
 
-    # ── 개발 모드 (지금): Vite 개발 서버(127.0.0.1:5173)로 넘긴다. HMR 웹소켓도 같은 경로로 간다.
-    #    cd frontend && npm run dev  — 개발 서버가 꺼져 있으면 /app/ 은 502다.
+    # ── 배포 모드 (2026-12-11부터): frontend/dist 빌드본을 바로 준다. 화면을 고치면 npm run build.
+    #    빌드 산출물은 파일명에 해시가 있어 오래 캐시하고, index.html은 매번 새로 확인한다.
+    location /app/assets/ {
+        alias /srv/academy-management/academies/ankle-breaker/frontend/dist/assets/;
+        expires 1y;
+        try_files $uri =404;
+    }
     location /app/ {
-        proxy_pass http://127.0.0.1:5173;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
-        proxy_read_timeout 1h;
-        expires off;
+        alias /srv/academy-management/academies/ankle-breaker/frontend/dist/;
+        expires -1;
+        try_files $uri $uri/ /app/index.html;
     }
 
-    # ── 배포 모드: 위 개발 블록을 지우고 아래 두 블록의 주석을 푼다 (npm run build 후).
-    # location /app/assets/ {
-    #     alias /srv/academy-management/academies/ankle-breaker/frontend/dist/assets/;
-    #     expires 1y;
-    # }
+    # 개발 모드로 되돌릴 때: 위 두 블록 대신 아래를 쓰고 cd frontend && npm run dev
     # location /app/ {
-    #     alias /srv/academy-management/academies/ankle-breaker/frontend/dist/;
-    #     expires -1;
-    #     try_files $uri $uri/ /app/index.html;
+    #     proxy_pass http://127.0.0.1:5173;
+    #     proxy_http_version 1.1;
+    #     proxy_set_header Upgrade $http_upgrade;
+    #     proxy_set_header Connection "upgrade";
+    #     proxy_set_header Host $host;
+    #     proxy_read_timeout 1h;
+    #     expires off;
     # }
 
     # 회원 링크(동의・재등록・결제)를 /app 없이 등록한 메시지 버튼도 열리게 한다.

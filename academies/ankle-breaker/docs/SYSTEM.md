@@ -45,7 +45,7 @@
 
 | 용도 | 개발 | 운영 |
 |------|------|------|
-| Frontend (외부 노출) | Vite dev server `:5010` | Nginx `:443` `https://ankle-breaker.sports-academy.net` (dist + `/api`·`/uploads` 프록시). `:80`과 예전 `:5010`은 HTTPS로 301 이동 |
+| Frontend (외부 노출) | (개발 모드로 되돌릴 때만) Vite dev server `127.0.0.1:5173` | Nginx `:443` `https://ankle-breaker.sports-academy.net` (dist + `/api`·`/uploads` 프록시). `:80`과 예전 `:5010`은 HTTPS로 301 이동 |
 | Backend | `flask run` → `127.0.0.1:5011` | Gunicorn `127.0.0.1:5011` |
 
 - 개발 환경에서는 Vite `server.proxy`가 `/api`와 `/uploads`를 `http://127.0.0.1:5011`로 넘긴다. 프론트엔드와 API가 같은 출처이므로 **CORS를 쓰지 않는다**.
@@ -58,6 +58,7 @@
 | `api.sports-academy.net` | academy-management의 학원 서비스용 API만 (`/api/service/*`, `POST /api/logs/*`). 다른 서버의 학원 서비스용 |
 
 - ankle-breaker 백엔드는 같은 서버이므로 admin API를 **`http://127.0.0.1:5001`** 로 직접 부른다(외부 도메인을 거치지 않는다).
+- 접속 로그 연동 (2026-12-11): 로그인·로그아웃은 admin 접속 로그(`POST /api/logs/access`), 화면 이동은 메뉴 접속 로그(`POST /api/logs/menu`)로 보낸다. 사용자 ID는 직원 로그인 이메일, 메뉴 경로는 `/app/...`, 체류 시간은 화면을 떠날 때 잰다. 브라우저 → `POST /api/logs/menu`(이 서비스, Bearer) → 서버가 API Key로 admin에 넘긴다. 보내기는 워커별 뒤 스레드가 맡아 admin이 꺼져도 로그인·화면은 영향이 없다 (`services/activity_log.py`, `hooks/useMenuLog.js`). 조회는 `https://admin.sports-academy.net/logs`.
 - 운영 배포 파일: Nginx `frontend/ankle-breaker-nginx`(→ `/etc/nginx/sites-available/ankle-breaker`), systemd `backend/ankle-breaker-api.service`. 인증서는 Let's Encrypt `api.sports-academy.net`(SAN에 `ankle-breaker.` 포함), `certbot.timer`가 자동 갱신한다.
 
 ### 시스템 구성
@@ -272,19 +273,19 @@ cd /srv/academy-management/academies/ankle-breaker/frontend
 npm install
 ```
 
-### 개발 서버
+### 화면 반영 (배포 모드, 2026-12-11부터)
+
+운영 `/app/`은 Nginx가 `frontend/dist` 빌드본을 바로 준다. 고객이 쓰는 중이므로 개발 서버는 띄우지 않고,
+화면을 고치면 빌드해서 반영한다. 백엔드를 고치면 API를 재시작한다.
 
 ```bash
-# Backend (API — 127.0.0.1에만 바인딩)
-cd /srv/academy-management/academies/ankle-breaker/backend
-source venv/bin/activate
-flask --app app run --host=127.0.0.1 --port=5011
-
-# Frontend (Vite dev server — /api, /uploads → 5011 프록시)
 cd /srv/academy-management/academies/ankle-breaker/frontend
-npm run dev
-# → http://<host>:5010/app/
+npm run lint && npm run build        # 빌드가 끝나면 바로 반영된다 (index.html은 캐시하지 않는다)
+sudo systemctl restart ankle-breaker-api   # 백엔드 변경 시
 ```
+
+개발 모드(Vite HMR)로 되돌리려면 `frontend/ankle-breaker-nginx`의 `/app/` 두 블록을 주석에 적힌 개발 블록으로 바꾸고
+`npm run dev`(127.0.0.1:5173)를 띄운다. 이때 개발 서버가 꺼지면 `/app/` 전체가 502다.
 
 ### 운영
 

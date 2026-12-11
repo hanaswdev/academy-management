@@ -17,6 +17,7 @@ import Sidebar from "./components/Sidebar";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { MenuProvider, useMenus } from "./context/MenuContext.jsx";
 import { useAuth } from "./hooks/useAuth";
+import { useMenuLog } from "./hooks/useMenuLog";
 import AgreePage from "./pages/auth/AgreePage";
 import RenewPage from "./pages/auth/RenewPage";
 import RefundPolicyPage from "./pages/auth/RefundPolicyPage";
@@ -119,6 +120,7 @@ function Shell() {
   const phone = useIsPhone();
   const wide = useMedia("(min-width: 1024px)");
   const [menuOpen, setMenuOpen] = useState(false);
+  useMenuLog(location.pathname);
 
   const menu = menus.find((m) => m.path === location.pathname);
   const title = menu?.name ?? "";

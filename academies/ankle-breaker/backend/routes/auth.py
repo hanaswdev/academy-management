@@ -10,6 +10,7 @@ from handler.jwt_handler import (
     token_required,
 )
 from handler.response_handler import ApiError, success
+from services import activity_log
 from services.academy_service import get_active_academy, serialize_academy
 from services.auth_service import authenticate, serialize_staff
 from services.branch_service import list_accessible_branches, try_ensure_head_branch
@@ -56,6 +57,7 @@ def login():
         # 원장 첫 로그인 때 본점 행이 없으면 만든다 (01_BRANCH.md). 실패해도 로그인은 계속한다.
         try_ensure_head_branch(academy["id"])
     branches = list_accessible_branches(staff, academy["id"])
+    activity_log.access("login", staff)
     return success({
         **_access_payload(staff),
         "refresh_token": create_refresh_token(staff),
@@ -80,6 +82,7 @@ def logout():
         payload = decode_refresh_token(refresh_token)
         if payload and payload["sub"] == g.token["sub"]:
             revoke_token(payload)
+    activity_log.access("logout", g.current_user)
     return success({"logged_out": True})
 
 
